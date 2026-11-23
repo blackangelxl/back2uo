@@ -311,9 +311,10 @@ back2uo_admin_thunder()
 =============
 back2uo_admin_weather
 
-Turns rain or snow on or off. If this weather is running it is stopped, otherwise the running
-weather (if any) is stopped and this one started, also on maps that did not roll weather.
-Lasts until the round ends; the next round uses the normal per-map weather again.
+Turns rain or snow on or off. If this weather is running it is cleared at once, otherwise
+full weather of this type starts at once (replacing the running weather, if any).
+The weather cycle continues from there (see _back2uo_weather.gsc): forced weather fades out
+normally after its full phase, a cleared sky can bring weather again later.
 Called on: self = player (gets the messages)
 Params: type - "rain" or "snow"
 =============
@@ -330,24 +331,22 @@ back2uo_admin_weather(type)
 	running = false;
 	if(isdefined(level.back2uo_weatherart) && level.back2uo_weatherart == type) running = true;
 
-	// Stop the running weather loop; also ends the sd spawn weather (back2uo_weather_startup).
-	level notify("back2uo_weather_stop");
-	level.back2uo_weatherart = undefined;
+	// Ends the sd spawn weather (back2uo_weather_startup).
 	level.rain_startup = false;
 
 	if(running)
 	{
+		back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(undefined);
+
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=off");
 		self iprintln("Back2Uo: " + type + " off");
 		return;
 	}
 
-	level.back2uo_weatherart = type;
+	back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(type);
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=on");
 	self iprintln("Back2Uo: " + type + " on");
-
-	level thread back2uo\weatherfx\_back2uo_weather::back2uo_weatherdraw(true);
 }
 
 /*

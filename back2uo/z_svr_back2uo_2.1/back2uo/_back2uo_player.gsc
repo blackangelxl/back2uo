@@ -51,7 +51,7 @@ back2uo_start_gametype()
 	// Random triggers for mortars, tracers and airplanes (send the events above).
 	back2uo\warfx\_back2uo_warfx::back2uo_warfx_random();
 
-	// Roll whether this map gets weather, then start rain/snow.
+	// Set up the weather cycle (first round of the map), then run it for this round.
 	back2uo\weatherfx\_back2uo_weather::back2uo_weather_randomallow();
 
 	back2uo\weatherfx\_back2uo_weather::back2uo_weathercontrol();

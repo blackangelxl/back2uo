@@ -11,8 +11,9 @@
 =============
 back2uo_thunder_draw
 
-Plays a lightning flash with thunder at random intervals of 0-29 seconds.
-Rain maps only (not on winter maps).
+Plays a lightning flash with thunder at random intervals of 1-30 seconds, but only while the
+weather cycle has a storm at 60 % intensity or more (back2uo_weather_stormy). Storms only come
+with rain, never on winter maps.
 Called on: level
 =============
 */
@@ -20,27 +21,17 @@ back2uo_thunder_draw()
 {
 	if(!game["back2uo_weatherfx_enable"] || !game["back2uo_thunderfx_enable"]) return;
 
-	if(!isdefined(game["weather_allow"]))
-	{
-		back2uo\_back2uo_cvars::back2uo_logevent("thunder", "skip", "reason=notallowed");
-		return;
-	}
-
-	if(game["german_soldiertype"] == "winterlight" || game["german_soldiertype"] == "winterdark")
-	{
-		back2uo\_back2uo_cvars::back2uo_logevent("thunder", "skip", "reason=winter");
-		return;
-	}
-
 	back2uo\_back2uo_cvars::back2uo_logprint("Thunder Play", "Run");
 
-	back2uo\_back2uo_cvars::back2uo_logevent("thunder", "start", "maxwait=29");
+	back2uo\_back2uo_cvars::back2uo_logevent("thunder", "start", "maxwait=30");
 
 	level endon("back2uo_killthreads");
 
 	for (;;)
 	{
 		wait RandomFloatRange(1, 30);
+
+		if(!back2uo\weatherfx\_back2uo_weather::back2uo_weather_stormy()) continue;
 
 		// Not threaded: the next wait starts after the flash sequence is done.
 		back2uo_lightningflash();

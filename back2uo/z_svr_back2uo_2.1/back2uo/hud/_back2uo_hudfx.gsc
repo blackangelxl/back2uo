@@ -24,8 +24,6 @@ back2uo_hudfx_draw()
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Hud Fx Icons", "Run");
 
-	if(!isdefined(level.back2uo_weather_allow)) level.back2uo_weather_allow = false;
-
 	back2uo_hudfx_clear();
 
 	// Start position before the first icon; each icon moves 16 px to the right.
@@ -46,26 +44,7 @@ back2uo_hudfx_draw()
 		self.hud_weatherfx.sort = 1;
 		self.hud_weatherfx.archived = true;
 
-		if(isdefined(game["weather_allow"]) && game["back2uo_weatherfx_enable"])
-		{
-			// Snow on winter maps, rain without thunder, or thunder.
-			if(game["back2uo_snowfx_enable"] && game["german_soldiertype"] == "winterlight" || game["german_soldiertype"] == "winterdark")
-			{
-				self.hud_weatherfx setShader("gfx/custom/back2uo_hud_snowfx.tga", 16, 16);
-			}
-			else if(game["back2uo_rainfx_enable"] && !game["back2uo_thunderfx_enable"] && game["german_soldiertype"] != "winterlight" && game["german_soldiertype"] != "winterdark")
-			{
-				self.hud_weatherfx setShader("gfx/custom/back2uo_hud_rainfx.tga", 16, 16);
-			}
-			else if(game["back2uo_thunderfx_enable"])
-			{
-				self.hud_weatherfx setShader("gfx/custom/back2uo_hud_thunderfx.tga", 16, 16);
-			}
-		}
-		else
-		{
-			self.hud_weatherfx setShader("gfx/custom/back2uo_hud_noweatherfx.tga", 16, 16);
-		}
+		self back2uo_hudfx_weathericon();
 	}
 
 	// Impact icon (mortar), only with war FX enabled
@@ -135,13 +114,45 @@ back2uo_hudfx_draw()
 		airplane = 0;
 		if(isdefined(level.back2uo_airplanedimo_allow)) airplane = level.back2uo_airplanedimo_allow;
 
-		weather = 0;
-		if(isdefined(game["weather_allow"])) weather = 1;
+		weather = back2uo\weatherfx\_back2uo_weather::back2uo_weather_iconkey();
 
 		soldiertype = "none";
 		if(isdefined(game["german_soldiertype"])) soldiertype = game["german_soldiertype"];
 
 		back2uo\_back2uo_cvars::back2uo_logevent("hudfx", "init", "weather=" + weather + " soldiertype=" + soldiertype + " warfx=" + game["back2uo_warfx_enable"] + " mortar=" + game["back2uo_mortarfx_enable"] + " airplane=" + airplane + " flak=" + game["back2uo_flakfx_enable"]);
+	}
+}
+
+/*
+=============
+back2uo_hudfx_weathericon
+
+Sets the weather icon to the current weather of the cycle (none, snow, rain or thunder,
+see back2uo_weather_iconkey). Called on spawn and by the weather cycle when the weather changes.
+Called on: self = player
+=============
+*/
+back2uo_hudfx_weathericon()
+{
+	if(!isDefined(self.hud_weatherfx)) return;
+
+	key = "none";
+	if(game["back2uo_weatherfx_enable"]) key = back2uo\weatherfx\_back2uo_weather::back2uo_weather_iconkey();
+
+	switch(key)
+	{
+	case "snow":
+		self.hud_weatherfx setShader("gfx/custom/back2uo_hud_snowfx.tga", 16, 16);
+		break;
+	case "rain":
+		self.hud_weatherfx setShader("gfx/custom/back2uo_hud_rainfx.tga", 16, 16);
+		break;
+	case "thunder":
+		self.hud_weatherfx setShader("gfx/custom/back2uo_hud_thunderfx.tga", 16, 16);
+		break;
+	default:
+		self.hud_weatherfx setShader("gfx/custom/back2uo_hud_noweatherfx.tga", 16, 16);
+		break;
 	}
 }
 

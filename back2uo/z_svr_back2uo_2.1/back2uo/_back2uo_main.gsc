@@ -432,6 +432,11 @@ back2uo_main()
 	level.back2uo_weatherfx_random = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_random", 20 ,1, 100, "int");
 	level.back2uo_weatherfx_strength = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_str", 30 ,1, 100, "int");
 
+	// Weather cycle: average phase lengths in seconds (each phase is 50 - 150 % of it).
+	level.back2uo_weather_clear = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_clear", 300, 30, 3600, "int");
+	level.back2uo_weather_duration = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_duration", 300, 30, 3600, "int");
+	level.back2uo_weather_change = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_change", 90, 20, 600, "int");
+
 	// --- Cold breath ---
 
 	game["back2uo_coldbreath_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_coldbreath_active", 1, 0, 1);
@@ -443,6 +448,8 @@ back2uo_main()
 	game["back2uo_rainfx_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfx_active", 1, 0, 1);
 
 	level.back2uo_effect["rain"]	= loadfx ("fx/back2uo/rain.efx");
+
+	game["back2uo_rainfog_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfog_active", 1, 0, 1);
 
 	// --- Snow ---
 
