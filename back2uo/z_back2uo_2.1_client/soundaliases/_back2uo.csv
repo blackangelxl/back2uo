@@ -124,6 +124,9 @@ artillery_explod,1,back2uo/warfx/explosions/mrk_building_big_explod_1b.wav,1,1,e
 artillery_explod,2,back2uo/warfx/explosions/mrk_building_big_explod_2b.wav,1,1,explosion,0.9,0.9,3000,6000,auto,loaded,,0.5
 artillery_explod,3,back2uo/warfx/explosions/mrk_building_big_explod_3b.wav,1,1,explosion,0.9,0.9,3000,6000,auto,loaded,,0.5
 
+#MG Overheat - hissing barrel while it cools down (loop cut from the stock smoke grenade hiss)
+mg_overheat_hiss,,back2uo/warfx/weapons/mg_overheat_hiss.wav,0.45,0.45,,1.15,1.15,60,1000,auto,loaded,looping
+
 ###################
 ## Player Sounds ##
 ###################

@@ -38,6 +38,9 @@ back2uo_start_gametype()
 
 	thread back2uo\_back2uo_weaponsystem::back2uo_turret_inradius();
 
+	// MG overheat (needs zk_libcod), one heat loop per MG position.
+	back2uo\_back2uo_weaponsystem::back2uo_turret_overheat_init();
+
 	back2uo\tools\_back2uo_maprotation::back2uo_getmaprotation_control();
 
 	// War FX listeners first: they wait for the level events "back2uo_warfx_*" and a notify

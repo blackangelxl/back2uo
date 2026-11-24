@@ -11,7 +11,8 @@
 	when the "libcod" dvar of zk_libcod is missing.
 
 	Some functions come from extra modules compiled into zk_libcod by server/Dockerfile, so this
-	file needs that build: setBinocularsBlocked (server/extra/back2uo_binoculars.cpp), and the
+	file needs that build: setBinocularsBlocked and setTurretFireBlocked
+	(server/extra/back2uo_*.cpp), and the
 	graph* functions and getPlayersByViewOriginInRange of the cod2-server extra module
 	(github.com/rutkowski-tomasz/cod2-server, server/extra).
 */
@@ -449,6 +450,39 @@ Called on: self = player
 back2uo_libcod_setbinocularsblocked(on)
 {
 	if(back2uo_libcod_active()) self setBinocularsBlocked(on);
+}
+
+// --- Turrets ---
+
+/*
+=============
+back2uo_libcod_getturretowner
+
+Returns the player using the turret, undefined if nobody uses it or without zk_libcod.
+Called on: self = turret entity
+=============
+*/
+back2uo_libcod_getturretowner()
+{
+	if(back2uo_libcod_active()) return self getTurretOwner();
+
+	return undefined;
+}
+
+/*
+=============
+back2uo_libcod_setturretfireblocked
+
+Blocks (true) or allows (false) the fire key of the player while on a turret (overheated MG).
+Needs the Back2Uo extra module of zk_libcod (server/extra/back2uo_turret.cpp); the block
+only works while the player uses a turret, the hand weapon is never blocked.
+Without zk_libcod nothing happens.
+Called on: self = player
+=============
+*/
+back2uo_libcod_setturretfireblocked(on)
+{
+	if(back2uo_libcod_active()) self setTurretFireBlocked(on);
 }
 
 // --- Buttons ---

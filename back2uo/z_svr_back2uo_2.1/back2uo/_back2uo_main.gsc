@@ -524,6 +524,14 @@ back2uo_main()
 	level.back2uo_pistel_unammo = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistolonly_unammo", 1, 0, 1, "int");
 	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "float");
 	level.back2uo_turret_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_allow", 1, 0, 1, "float");
+
+	// MG overheat: seconds of continuous fire until the MG stops, seconds to cool down from
+	// fully overheated (needs zk_libcod, see back2uo_turret_overheat_init)
+	level.back2uo_turret_overheat = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_overheat", 1, 0, 1, "int");
+	level.back2uo_turret_firetime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_firetime", 12, 1, 120, "float");
+	level.back2uo_turret_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_cooldown", 25, 1, 300, "float");
+
+	if(level.back2uo_turret_allow && level.back2uo_turret_overheat) level.back2uo_effect["turret_overheat"] = loadfx("fx/back2uo/mg_overheat_smoke.efx");
 	level.back2uo_binocular_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_binocular_allow", 1, 0, 1, "float");
 	level.back2uo_shotgunteam_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_shotgun_allow", 1, 0, 1, "float");
 
