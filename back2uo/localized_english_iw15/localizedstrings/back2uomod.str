@@ -30,7 +30,7 @@ LANG_ENGLISH		"^7You were banished into Spectator Mode."
 /////////////////////////
 
 REFERENCE			CAMPING_WARNING_MSG
-LANG_ENGLISH		"^1Camper Warning !!!\n ^7Move your Ass, Camping is not allow."
+LANG_ENGLISH		"^1Warning!\n ^7Keep moving - camping is not allowed."
 
 REFERENCE			CAMPING_MARKED_MSG
 LANG_ENGLISH		"^7You was marked for &&1 Seconds on Compass!"
