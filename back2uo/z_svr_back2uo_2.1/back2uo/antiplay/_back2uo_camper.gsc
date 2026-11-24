@@ -14,6 +14,7 @@ Anti-camper monitor. Counts about one tick per second while the player stays wit
 level.back2uo_antiplay_cmp_radius units. At level.back2uo_antiplay_cmp_timer the player is
 warned; 20 ticks later he is marked on the compass of all players for
 level.back2uo_antiplay_cmp_objtime seconds. Leaving the radius resets the counter and pauses 5 seconds.
+Using a turret (back2uo_playerdo == "turret_use") also resets the counter: manning an MG is not camping.
 Called on: self = player (threaded on connect)
 =============
 */
@@ -41,8 +42,8 @@ back2uo_antiplay_camper()
 
 	for(;;)
 	{
-		// Not counted while already marked
-		if(isdefined(self) && isPlayer(self) && isAlive(self) && self.pers["team"] != "spectator" && !self.back2uo_antiplay_camper_marked)
+		// Not counted while already marked or while on a turret (manning an MG is not camping)
+		if(isdefined(self) && isPlayer(self) && isAlive(self) && self.pers["team"] != "spectator" && !self.back2uo_antiplay_camper_marked && !(isdefined(self.back2uo_playerdo) && self.back2uo_playerdo == "turret_use"))
 		{
 			// Blocks for 1 second
 			self_org = back2uo\_back2uo_cvars::back2uo_player_origin();
