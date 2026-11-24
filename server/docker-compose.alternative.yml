@@ -1,4 +1,26 @@
 services:
+  cod2_main_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: "${cod2_setup_dir:?cod2_setup_dir ist nicht gesetzt (docker compose --env-file ../.env)}/main"
+        target: /source
+        read_only: true
+      - cod2_main:/dest
+    command: ["cp", "-au", "/source/.", "/dest/"]
+    restart: "no"
+
+  cod2_back2uo_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: ../dist/back2uo
+        target: /source
+        read_only: true
+      - back2uo:/dest
+    command: ["cp", "-au", "/source/.", "/dest/"]
+    restart: "no"
+
   cod2_server:
     # You can chose a different server version, see available image tags:
     # https://hub.docker.com/r/bgauduch/cod2server/tags
@@ -14,6 +36,11 @@ services:
       - "28961:28960/tcp"
       - "28961:28960/udp"
     # Mount required game files
+    depends_on:
+      cod2_main_sync:
+        condition: service_completed_successfully
+      cod2_back2uo_sync:
+        condition: service_completed_successfully
     volumes:
       - cod2_main:/home/cod2/main:ro
       - back2uo:/home/cod2/back2uo:ro
@@ -43,6 +70,6 @@ services:
 
 volumes:
   cod2_main:
-    external: true
+    ame: cod2_main
   back2uo:
-    external: true
+    name: back2uo
