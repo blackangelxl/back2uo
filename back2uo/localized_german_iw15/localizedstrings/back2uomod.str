@@ -16,7 +16,7 @@ LANG_GERMAN         "^7&&1 tritt dem Spiel bei."
 
 REFERENCE			PLAYER_DISCONNECT
 LANG_ENGLISH		"^7&&1 leaves the Server."
-LANG_GERMAN         "^7&&1 verlï¿½sst den Server." 
+LANG_GERMAN         "^7&&1 verlässt den Server." 
 
 ////////////////////////
 //-Anti Player "AFK"-//
@@ -40,11 +40,11 @@ LANG_GERMAN         "^1Warnung!\n ^7Bleib in Bewegung - Campen wird nicht geduld
 
 REFERENCE			CAMPING_MARKED_MSG
 LANG_ENGLISH		"^7You was marked for &&1 Seconds on Compass!"
-LANG_GERMAN			"^7Du wirst fï¿½r &&1 Sekunden auf dem Compass markiert!"
+LANG_GERMAN			"^7Du wirst für &&1 Sekunden auf dem Compass markiert!"
 
 REFERENCE			CAMPING_SURVIVED_MSG
 LANG_ENGLISH		"^1Nice Luck !!!\n ^7You have Camping survived."
-LANG_GERMAN			"^1Glï¿½ck gehabt !!!\n ^7Du hast das Campen ï¿½berlebt."
+LANG_GERMAN			"^1Glück gehabt !!!\n ^7Du hast das Campen überlebt."
 
 //////////////////////
 //-Spawn Protektor-//
@@ -72,7 +72,7 @@ LANG_GERMAN         "^7Artillerie ist bereit!"
 
 REFERENCE			ARTILLERY_USE
 LANG_ENGLISH		"^7Push USE [[{+activate}]] to request Artillery."
-LANG_GERMAN         "^7Drï¿½cken Sie BENUTZEN [[{+activate}]], um Artillerie anzufordern." 
+LANG_GERMAN         "^7Drücken Sie BENUTZEN [[{+activate}]], um Artillerie anzufordern." 
 
 REFERENCE			ARTILLERY_FIRING
 LANG_ENGLISH		"^7Artillery was request!"
@@ -80,7 +80,7 @@ LANG_GERMAN         "^7Artillerie wurde angefordert!"
 
 REFERENCE			ARTILLERY_DANGER
 LANG_ENGLISH		"^1Attention !!!\n ^7The Artillery has Impact in your topical Position."
-LANG_GERMAN         "^1Achtung !!!\n ^7Die Artillerie wird in ihrer Nï¿½he einschlagen." 
+LANG_GERMAN         "^1Achtung !!!\n ^7Die Artillerie wird in ihrer Nähe einschlagen." 
 
 ////////////////
 // Binocular //
@@ -124,11 +124,11 @@ LANG_GERMAN         "Nacken"
 
 REFERENCE			HIT_TORSO_UPPER
 LANG_ENGLISH		"Torso upper"
-LANG_GERMAN         "Oberkï¿½rper"
+LANG_GERMAN         "Oberkörper"
 
 REFERENCE			HIT_TORSO_LOWER
 LANG_ENGLISH		"Torso lower"
-LANG_GERMAN         "Unterkï¿½rper"
+LANG_GERMAN         "Unterkörper"
 
 REFERENCE			HIT_LEFT_ARM_UPPER
 LANG_ENGLISH		"left Arm upper"
@@ -172,11 +172,11 @@ LANG_GERMAN         "unteres rechtes Bein"
 
 REFERENCE			HIT_LEFT_FOOT
 LANG_ENGLISH		"left Foot"
-LANG_GERMAN         "linker Fuï¿½"
+LANG_GERMAN         "linker Fuß"
 
 REFERENCE			HIT_RIGHT_FOOT
 LANG_ENGLISH		"right Foot"
-LANG_GERMAN         "rechter Fuï¿½"
+LANG_GERMAN         "rechter Fuß"
 
 //////////////
 // Ranking //
@@ -205,7 +205,7 @@ LANG_GERMAN         "^7Sie erhalten mehr Granaten!"
 
 REFERENCE			NEXT_MAP
 LANG_ENGLISH		"^7Next Map: ( ^2"
-LANG_GERMAN         "^7Nï¿½chste Map: ( ^2" 
+LANG_GERMAN         "^7Nächste Map: ( ^2" 
 
 ///////////////
 //-Map Name-//
@@ -313,7 +313,7 @@ LANG_GERMAN         "^4Back^12^4Uo ^1Mod ^7v.2.1 ^3Rebuild"
 
 REFERENCE			NOSPRINT_TAST
 LANG_ENGLISH		"Sprinting is not possible"
-LANG_GERMAN         "Sprinten ist nicht mï¿½glich !!!" 
+LANG_GERMAN         "Sprinten ist nicht möglich !!!" 
 
 ////////////////////
 //-Object Pickup-//
@@ -321,7 +321,7 @@ LANG_GERMAN         "Sprinten ist nicht mï¿½glich !!!"
 
 REFERENCE           SWAPWEAPONS
 LANG_ENGLISH        "Press USE [[{+activate}]] to swap for"
-LANG_GERMAN         "Drï¿½cken Sie BENUTZEN [[{+activate}]] zum Wechseln:"
+LANG_GERMAN         "Drücken Sie BENUTZEN [[{+activate}]] zum Wechseln:"
 
 REFERENCE           HEALTHPACK_PICKUP
 LANG_ENGLISH        "A Healthpack to pickup."
@@ -337,7 +337,7 @@ LANG_GERMAN         "Mittlere -"
 
 REFERENCE           HEALTHPACK_LARGE
 LANG_ENGLISH        "Large -"
-LANG_GERMAN         "Groï¿½e -"
+LANG_GERMAN         "Große -"
 
 ///////////////////
 //-Point System-//
@@ -345,11 +345,11 @@ LANG_GERMAN         "Groï¿½e -"
 
 REFERENCE           RANKINGPOINTS_ADD
 LANG_ENGLISH        "They receive Points for "
-LANG_GERMAN         "Sie erhalten Punkte fï¿½r das "
+LANG_GERMAN         "Sie erhalten Punkte für das "
 
 REFERENCE           RANKINGPOINTS_SUB
 LANG_ENGLISH        "They lose Points for the "
-LANG_GERMAN         "Sie verlieren Punkte fï¿½r den "
+LANG_GERMAN         "Sie verlieren Punkte für den "
 
 REFERENCE           RANKINGPOINTS_FOR_PLANT
 LANG_ENGLISH        "Bomb planted!"
@@ -357,7 +357,7 @@ LANG_GERMAN         "Bombe legen!"
 
 REFERENCE           RANKINGPOINTS_FOR_DEFUSE
 LANG_ENGLISH        "Bomb defused!"
-LANG_GERMAN         "Bombe entschï¿½rfen!"
+LANG_GERMAN         "Bombe entschärfen!"
 
 REFERENCE           RANKINGPOINTS_FOR_CAPTURE
 LANG_ENGLISH        "Capture a Flag!"
@@ -369,7 +369,7 @@ LANG_GERMAN         "Verteidigen einer Flagge!"
 
 REFERENCE           RANKINGPOINTS_FOR_SURVIVE
 LANG_ENGLISH        "Survive a Round!"
-LANG_GERMAN         "ï¿½berleben einer Runde!"
+LANG_GERMAN         "Überleben einer Runde!"
 
 REFERENCE           RANKINGPOINTS_FOR_SUICIDE
 LANG_ENGLISH        "Suicide!"
