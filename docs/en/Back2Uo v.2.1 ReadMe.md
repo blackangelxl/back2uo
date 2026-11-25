@@ -128,6 +128,8 @@ has an inline comment with the allowed values and the default value.
 /openscriptmenu -1 b2u_thunderfx:<password>           Plays one lightning flash with thunder
 /openscriptmenu -1 b2u_rainfx:<password>              Rain on / off for the current round (replaces snow)
 /openscriptmenu -1 b2u_snowfx:<password>              Snow on / off for the current round (replaces rain)
+/openscriptmenu -1 b2u_botattack:<0|1>:<password>     Test bots attack (1) or only walk the map (0)
+/openscriptmenu -1 b2u_botskill:<1-3>:<password>      Test bot skill 1 = Easy to 3 = Hard, also for living bots
 ```
 
 - After 3 wrong passwords the player is locked out of the commands for the current map.
@@ -140,6 +142,7 @@ has an inline comment with the allowed values and the default value.
   and fight like players, including melee attacks.
 - The bot skill (reaction, aim and turn speed) can be set from 1 = Easy to 3 = Hard
   (`back2uo_testbots_skill`).
+- With `back2uo_testbots_attack "0"` the bots do not attack and only walk the map.
 - Bots get names that match their team.
 - The test bots require zk_libcod. Without zk_libcod they stand still.
 
