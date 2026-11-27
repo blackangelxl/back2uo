@@ -1,0 +1,73 @@
+/* Back2Uo Doku: Farben angelehnt an Feldgrau / Oliv und das Rot aus dem Back2Uo-Banner */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #4b5320;
+  --md-primary-fg-color--light: #6b7535;
+  --md-primary-fg-color--dark: #343a14;
+  --md-accent-fg-color: #b3261e;
+  --md-accent-fg-color--transparent: rgba(179, 38, 30, 0.1);
+  --b2u-cvar-bg: rgba(75, 83, 32, 0.10);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #3d4420;
+  --md-primary-fg-color--light: #5a6430;
+  --md-primary-fg-color--dark: #262a12;
+  --md-accent-fg-color: #e0574d;
+  --md-accent-fg-color--transparent: rgba(224, 87, 77, 0.12);
+  --md-default-bg-color: #1b1d17;
+  --b2u-cvar-bg: rgba(170, 185, 110, 0.14);
+  --md-typeset-a-color: #b9c77a;
+}
+
+/* Cvar-Namen in den Tabellen */
+.md-typeset code.b2u-cvar {
+  background: var(--b2u-cvar-bg);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.md-typeset .b2u-meta {
+  opacity: 0.8;
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.68rem;
+}
+
+.md-typeset table:not([class]) td {
+  vertical-align: top;
+}
+
+/* Startseite */
+.b2u-hero {
+  text-align: center;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.b2u-hero img {
+  max-width: 100%;
+  height: auto;
+}
+
+[data-md-color-scheme="slate"] .b2u-hero img {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.15));
+}
+
+.b2u-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.b2u-shots img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+@media screen and (max-width: 600px) {
+  .md-typeset code.b2u-cvar {
+    white-space: normal;
+    word-break: break-all;
+  }
+}

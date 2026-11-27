@@ -1,0 +1,117 @@
+# Back2Uo Dokumentations-Webseite (MkDocs + Material)
+# Lokal ansehen:  pip install -r website/requirements.txt  &&  mkdocs serve
+# Die Cvar-Tabellen erzeugt website/hooks/cvars.py beim Bauen aus back2uo/back2uomod.cfg.
+
+site_name: Back2Uo Mod – Dokumentation
+site_description: Alle Funktionen und Einstellungen der Back2Uo Mod für Call of Duty 2
+site_url: https://blackangelxl.github.io/back2uo/
+repo_url: https://github.com/blackangelxl/back2uo
+repo_name: blackangelxl/back2uo
+edit_uri: edit/feature/test-driven/website/docs/
+copyright: Back2Uo v2.1 · [GCF]Wulf, [LE|Style]Lejack, -]GCF[-Tool · MIT-Lizenz (ohne Infinity-Ward-Inhalte)
+
+docs_dir: website/docs
+site_dir: site
+
+hooks:
+  - website/hooks/cvars.py
+
+theme:
+  name: material
+  language: de
+  icon:
+    logo: material/crosshairs-gps
+    repo: fontawesome/brands/github
+  font:
+    text: Roboto
+    code: Roboto Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dunkles Design
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Helles Design
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - assets/stylesheets/back2uo.css
+
+plugins:
+  - search:
+      lang: [de, en]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Start: index.md
+  - Erste Schritte:
+      - Installation: erste-schritte/installation.md
+      - Einstellungen ändern: erste-schritte/konfiguration.md
+      - Admin-Befehle: erste-schritte/admin-befehle.md
+  - Funktionen:
+      - features/index.md
+      - Server & Grundlagen:
+          - Grundeinstellungen: features/grundeinstellungen.md
+          - Test-Bots: features/test-bots.md
+          - Menü & Abstimmungen: features/menue.md
+          - Nachrichten: features/nachrichten.md
+          - Erkennung & Schutz: features/schutz.md
+      - Atmosphäre:
+          - Wetter: features/wetter.md
+          - Kriegs-Ambience: features/kriegs-ambience.md
+          - Blut & Spieler-Sounds: features/blut-und-sounds.md
+      - Spieler:
+          - Sprint: features/sprint.md
+          - Energie & Medipacks: features/energie.md
+          - HUD-Anzeigen: features/hud.md
+          - CoD2-Elemente: features/cod2-elemente.md
+      - Ränge & Artillerie:
+          - Punktesystem: features/punkte.md
+          - Ranking-System: features/ranking.md
+          - Fernglas & Artillerie: features/artillerie.md
+      - Waffen:
+          - Waffensystem: features/waffen.md
+          - Waffenstärke: features/waffenstaerke.md
+          - MG-Überhitzung: features/mg-ueberhitzung.md
+          - Bullet Drop: features/bullet-drop.md
+  - Referenz:
+      - Alle Einstellungen: referenz/alle-einstellungen.md
+      - In Arbeit: referenz/in-arbeit.md
+      - Bekannte Probleme: referenz/bekannte-probleme.md
+      - An der Doku mitarbeiten: referenz/doku-pflegen.md
