@@ -14,11 +14,17 @@ Pass --test to build the test server instead: the output goes to dist-test/back2
 and adds z_svr_back2uo_2.1_test.iwd (the GSC test runner from tests/gsc/, which overrides the
 release stub back2uo/_back2uo_test.gsc) and tests/server_test.cfg. See tests/README.md.
 
+The release number is written into the BACK2UO_CREDITS string of every menu.str
+("v.2.1 Rebuild" -> "v.2.1 Rebuild 15"). It is taken from the newest git tag
+2.1-Rebuild-NNN; pass --rebuild N to set it by hand.
+
 Usage:
-    python tools/build.py [--no-minify] [--test]
+    python tools/build.py [--no-minify] [--test] [--rebuild N]
 """
 import os
+import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -55,7 +61,52 @@ def minify_gsc(text):
     return '\n'.join(line for line in text.splitlines() if line.strip()) + '\n'
 
 
-def build_iwd(src_dir, iwd_path, minify):
+TAG_PREFIX = "2.1-Rebuild-"
+
+
+def release_number():
+    """Number of the newest 2.1-Rebuild-NNN git tag (e.g. 15), or None if there is none."""
+    try:
+        out = subprocess.run(["git", "tag", "--list", TAG_PREFIX + "*"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    numbers = [int(t[len(TAG_PREFIX):]) for t in out.split() if t[len(TAG_PREFIX):].isdigit()]
+    return max(numbers) if numbers else None
+
+
+def stamp_credits(text, rebuild):
+    """Append the release number to "v.2.1 Rebuild" in the BACK2UO_CREDITS block of a menu.str."""
+    def stamp(block):
+        return re.sub(r"(v\.2\.1 Rebuild)(?: \d+)?", rf"\g<1> {rebuild}", block.group(0))
+    return re.sub(r"REFERENCE\s+BACK2UO_CREDITS\r?\n(?:LANG_.*(?:\r?\n)?)+", stamp, text)
+
+
+SOUND_CSV = os.path.join(SRC, "z_back2uo_2.1_client", "soundaliases", "_back2uo.csv")
+
+
+def check_sound_aliases():
+    """The mod's own sounds (files under back2uo/) must be type "loaded" in the csv: streamed
+    sounds are read from the .iwd on every play and caused hitches on the clients.
+    Returns a list of error messages."""
+    errors = []
+    header = False
+    with open(SOUND_CSV, encoding="latin-1") as f:
+        for line in f.read().splitlines():
+            if not line or line.startswith("#"):
+                continue
+            cols = line.split(",")
+            if cols[0] == "name":
+                header = True
+                continue
+            if not header or len(cols) < 12 or not cols[2].lower().startswith("back2uo/"):
+                continue
+            if cols[11] != "loaded":
+                errors.append(f"alias {cols[0]} ({cols[2]}) is '{cols[11]}', own sounds must be 'loaded'")
+    return errors
+
+
+def build_iwd(src_dir, iwd_path, minify, rebuild=None):
     """Zip src_dir into iwd_path. Entry names use forward slashes, as the engine expects."""
     count = 0
     saved = 0
@@ -65,7 +116,11 @@ def build_iwd(src_dir, iwd_path, minify):
             for name in sorted(files):
                 full = os.path.join(base, name)
                 arcname = os.path.relpath(full, src_dir).replace(os.sep, "/")
-                if minify and name.lower().endswith(".gsc"):
+                if rebuild is not None and name.lower() == "menu.str":
+                    with open(full, "r", encoding="latin-1", newline="") as f:
+                        source = f.read()
+                    zf.writestr(arcname, stamp_credits(source, rebuild).encode("latin-1"))
+                elif minify and name.lower().endswith(".gsc"):
                     with open(full, "r", encoding="latin-1", newline="") as f:
                         source = f.read().replace("\r\n", "\n").replace("\r", "\n")
                     try:
@@ -85,8 +140,25 @@ def main():
     test = "--test" in sys.argv[1:]
     dist = TEST_DIST if test else DIST
 
+    args = sys.argv[1:]
+    if "--rebuild" in args:
+        i = args.index("--rebuild")
+        if i + 1 >= len(args) or not args[i + 1].isdigit():
+            sys.exit("--rebuild needs a number")
+        rebuild = int(args[i + 1])
+    else:
+        rebuild = release_number()
+    if rebuild is None:
+        print(f"  warning: no {TAG_PREFIX}* git tag found, credits keep plain 'v.2.1 Rebuild'")
+    else:
+        print(f"  credits: v.2.1 Rebuild {rebuild}")
+
     if not os.path.isdir(SRC):
         sys.exit(f"Source folder not found: {SRC}")
+
+    errors = check_sound_aliases()
+    if errors:
+        sys.exit("Sound alias check failed:\n  " + "\n  ".join(errors))
 
     if os.path.isdir(dist):
         shutil.rmtree(dist)
@@ -96,7 +168,7 @@ def main():
         path = os.path.join(SRC, entry)
         if os.path.isdir(path):
             target = os.path.join(dist, entry + ".iwd")
-            n, saved = build_iwd(path, target, minify)
+            n, saved = build_iwd(path, target, minify, rebuild)
             info = f", gsc -{saved // 1024} KB" if saved else ""
             print(f"  {entry}.iwd ({n} files{info})")
         elif entry.lower().endswith(".cfg"):
