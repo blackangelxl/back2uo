@@ -5,7 +5,6 @@
 # but nothing here is required.
 
 subs:
-  "Wellcome Messages": "Welcome Messages"
 
 values:
   "0 = Orginal": "0 = Original"
@@ -16,9 +15,8 @@ cvars:
   back2uo_ctf_waitrespawn: "Respawn Time for Capture the Flag"
   back2uo_snowfx_active: "Snow Effect Active"
   back2uo_mapmsg_active: "Next Map Message Display Active"
-  back2uo_wellm_active: "Welcome Message Display"
   back2uo_clanm_0: "Clan Message 1"
   back2uo_clanm_1: "Clan Message 2 (more with _2, _3 …)"
-  back2uo_wellm_0: "Welcome Message 1"
-  back2uo_wellm_1: "Welcome Message 2 (more with _2, _3 …)"
+  back2uo_welm_0: "Welcome Message 1"
+  back2uo_welm_1: "Welcome Message 2 (more with _2, _3 …)"
   back2uo_hostname: "Server Message text (with color codes ^1 … ^7)"

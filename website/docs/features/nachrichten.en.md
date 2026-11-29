@@ -34,8 +34,8 @@ set back2uo_clanm_repeatwait "45"
 set back2uo_clanm_0 "^3Welcome to the ^1GCF^3 team"
 set back2uo_clanm_1 "^7www.gcf-team.de"
 
-set back2uo_wellm_active "1"
-set back2uo_wellm_0 "Welcome to our Back2Uo server!"
+set back2uo_welm_active "1"
+set back2uo_welm_0 "Welcome to our Back2Uo server!"
 
 set back2uo_servermsg_active "1"
 set back2uo_hostname "^4Back^12^4Uo ^1Mod ^7Server"
