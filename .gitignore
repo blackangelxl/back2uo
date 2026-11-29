@@ -7,13 +7,18 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
-.vscode/
+
+# Local paths (tools/test.py)
+/.env
 
 # Test build (python tools/build.py --test)
 dist-test/
 
 # Raw output of tools/wpgen.py
 dist-wpgen/
+
+# Raw output of tools/tcgen.py
+dist-tcgen/
 
 # Release zips (python tools/release.py)
 dist-release/

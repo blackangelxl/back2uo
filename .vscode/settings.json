@@ -1,0 +1,10 @@
+{
+    // CoD2 localized strings (*.str) are Windows-1252 / Latin-1, not UTF-8.
+    "files.associations": {
+        "*.str": "plaintext"
+    },
+    "[plaintext]": {
+        "files.encoding": "windows1252",
+        "files.autoGuessEncoding": false
+    }
+}

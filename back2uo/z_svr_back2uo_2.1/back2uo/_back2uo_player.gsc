@@ -38,6 +38,9 @@ back2uo_start_gametype()
 
 	thread back2uo\_back2uo_weaponsystem::back2uo_turret_inradius();
 
+	// MG overheat (needs zk_libcod), one heat loop per MG position.
+	back2uo\_back2uo_weaponsystem::back2uo_turret_overheat_init();
+
 	back2uo\tools\_back2uo_maprotation::back2uo_getmaprotation_control();
 
 	// War FX listeners first: they wait for the level events "back2uo_warfx_*" and a notify
@@ -51,7 +54,7 @@ back2uo_start_gametype()
 	// Random triggers for mortars, tracers and airplanes (send the events above).
 	back2uo\warfx\_back2uo_warfx::back2uo_warfx_random();
 
-	// Roll whether this map gets weather, then start rain/snow.
+	// Set up the weather cycle (first round of the map), then run it for this round.
 	back2uo\weatherfx\_back2uo_weather::back2uo_weather_randomallow();
 
 	back2uo\weatherfx\_back2uo_weather::back2uo_weathercontrol();

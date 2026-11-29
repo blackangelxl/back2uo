@@ -79,15 +79,17 @@ def main():
     target = os.path.join(read_target(), "back2uo")
     bash = find_bash()
 
-    run("Stop server", ["docker", "compose", "down", "-v"], SERVER)
+    # docker-compose.yml reads cod2_setup_dir from the .env in the repository root
+    compose = ["docker", "compose", "--env-file", ENV_FILE]
+
+    run("Stop server", compose + ["down"], SERVER)
     run("Build", [sys.executable, os.path.join(ROOT, "tools", "build.py"), "--no-minify"], ROOT)
-    # sync_mod.sh looks for ../dist/back2uo, so it has to run inside server/
-    run("Sync docker volume", [bash, "sync_mod.sh"], SERVER)
+
 
     print(f"\n=== Copy to {target} ===", flush=True)
     shutil.copytree(DIST, target, dirs_exist_ok=True)
 
-    run("Start server", ["docker", "compose", "up", "-d"], SERVER)
+    run("Start server", compose + ["up", "-d"], SERVER)
     print("\nDone.")
 
 

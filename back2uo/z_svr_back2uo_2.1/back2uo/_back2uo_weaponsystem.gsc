@@ -1140,6 +1140,246 @@ back2uo_turret_trigger()
 
 /*
 =============
+back2uo_turret_overheat_init
+
+MG overheat: an MG fires at most back2uo_turret_firetime seconds in a row, then it stops
+and smoke rises from it until it has cooled down for back2uo_turret_cooldown seconds. No HUD.
+The heat belongs to the MG position, not to the player: all turret entities at the same
+origin (stand/duck/prone variants) share one heat value, a new gunner gets a hot MG.
+Needs zk_libcod (getTurretOwner and the fire block of server/extra/back2uo_turret.cpp);
+without it the feature stays off.
+Called on: level (from _back2uo_player.gsc)
+=============
+*/
+back2uo_turret_overheat_init()
+{
+	if(!level.back2uo_turret_allow || !level.back2uo_turret_overheat) return;
+
+	if(!back2uo\_back2uo_libcod::back2uo_libcod_active())
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("turret", "overheat", "state=off reason=nolibcod");
+		return;
+	}
+
+	turrets = getentarray("misc_turret", "classname");
+	mg42 = getentarray("misc_mg42", "classname");
+	for(i = 0; i < mg42.size; i++) turrets[turrets.size] = mg42[i];
+
+	// Group by origin; the first turret of a group holds the shared heat.
+	leaders = [];
+	for(i = 0; i < turrets.size; i++)
+	{
+		leader = undefined;
+		for(l = 0; l < leaders.size; l++)
+		{
+			if(leaders[l].origin == turrets[i].origin)
+			{
+				leader = leaders[l];
+				break;
+			}
+		}
+
+		if(!isdefined(leader))
+		{
+			leader = turrets[i];
+			leader.back2uo_turretgroup = [];
+			leaders[leaders.size] = leader;
+		}
+
+		leader.back2uo_turretgroup[leader.back2uo_turretgroup.size] = turrets[i];
+	}
+
+	for(l = 0; l < leaders.size; l++) leaders[l] thread back2uo_turret_overheat();
+
+	back2uo\_back2uo_cvars::back2uo_logevent("turret", "overheat", "state=on positions=" + leaders.size + " firetime=" + level.back2uo_turret_firetime + " cooldown=" + level.back2uo_turret_cooldown);
+}
+
+/*
+=============
+back2uo_turret_heatstep
+
+One step of the MG heat. heat is in seconds of continuous fire (0 .. firetime). Firing adds
+dt; otherwise the MG cools down at firetime/cooldown per second, so a fully hot MG needs
+exactly cooldown seconds. Once heat reaches firetime the MG is overheated and stays so until
+heat is back at 0. Returns [0] = new heat, [1] = overheated.
+=============
+*/
+back2uo_turret_heatstep(heat, overheated, firing, dt, firetime, cooldown)
+{
+	if(!overheated && firing)
+	{
+		heat += dt;
+
+		if(heat >= firetime)
+		{
+			heat = firetime;
+			overheated = true;
+		}
+	}
+	else
+	{
+		heat -= dt * firetime / cooldown;
+
+		if(heat <= 0)
+		{
+			heat = 0;
+			overheated = false;
+		}
+	}
+
+	result = [];
+	result[0] = heat;
+	result[1] = overheated;
+	return result;
+}
+
+/*
+=============
+back2uo_turret_overheat
+
+Heat loop of one MG position (every 0.1 s). Finds the gunner of the group with
+getTurretOwner, counts the time the fire key is held, blocks the fire key while overheated
+and plays the smoke from 60 % heat (denser the hotter, see back2uo_turret_smokeinterval)
+and a hissing loop (mg_overheat_hiss) for the whole cooldown.
+The block is taken back from a gunner who leaves the MG or once it has cooled down.
+Called on: first turret entity of an MG position (back2uo_turretgroup)
+=============
+*/
+back2uo_turret_overheat()
+{
+	dt = 0.1;
+	heat = 0;
+	overheated = false;
+	blocked = undefined;	// player whose fire key this MG blocks
+	smoketime = 0;
+	hiss = undefined;	// script_origin with the hissing loop while overheated
+	aim = self.angles;	// barrel direction, from the gunner's view while manned
+
+	while(isdefined(self))
+	{
+		wait dt;
+
+		gunner = undefined;
+		for(i = 0; i < self.back2uo_turretgroup.size; i++)
+		{
+			turret = self.back2uo_turretgroup[i];
+			if(!isdefined(turret)) continue;
+
+			owner = turret back2uo\_back2uo_libcod::back2uo_libcod_getturretowner();
+			if(isdefined(owner) && isplayer(owner) && isAlive(owner))
+			{
+				gunner = owner;
+				break;
+			}
+		}
+
+		firing = (isdefined(gunner) && gunner attackButtonPressed());
+		was_overheated = overheated;
+
+		step = back2uo_turret_heatstep(heat, overheated, firing, dt, level.back2uo_turret_firetime, level.back2uo_turret_cooldown);
+		heat = step[0];
+		overheated = step[1];
+
+		if(overheated && !was_overheated)
+		{
+			gunner_name = "none";
+			if(isdefined(gunner)) gunner_name = back2uo\_back2uo_cvars::back2uo_logplayer(gunner);
+			back2uo\_back2uo_cvars::back2uo_logevent("turret", "overheated", gunner_name + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
+		}
+		else if(!overheated && was_overheated)
+		{
+			back2uo\_back2uo_cvars::back2uo_logevent("turret", "cooled", "pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
+		}
+
+		// Fire block: only the current gunner, only while overheated.
+		want = undefined;
+		if(overheated) want = gunner;
+
+		if(isdefined(blocked) && (!isdefined(want) || blocked != want))
+		{
+			blocked back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(false);
+			blocked = undefined;
+		}
+
+		if(isdefined(want) && !isdefined(blocked))
+		{
+			want back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(true);
+			blocked = want;
+		}
+
+		// The barrel follows the gunner's aim. An unmanned MG keeps its yaw and tips back
+		// (muzzle up) by 45 degrees.
+		if(isdefined(gunner)) aim = gunner getPlayerAngles();
+		else aim = (self.angles[0] - 45, aim[1], 0);
+
+		smokeorigin = self.origin + maps\mp\_utility::vectorScale(anglestoforward(aim), 16) + (0,0,10);
+
+		// Hissing barrel in a loop for the whole cooldown.
+		if(overheated)
+		{
+			if(!isdefined(hiss))
+			{
+				hiss = spawn("script_origin", smokeorigin);
+				hiss back2uo\_back2uo_sounds::back2uo_playloopsound("mg_overheat_hiss");
+			}
+			else if(hiss.origin != smokeorigin)
+			{
+				hiss.origin = smokeorigin;
+			}
+		}
+		else if(isdefined(hiss))
+		{
+			hiss stopLoopSound();
+			hiss delete();
+			hiss = undefined;
+		}
+
+		ratio = heat / level.back2uo_turret_firetime;
+		smokeinterval = back2uo_turret_smokeinterval(ratio, overheated);
+
+		// Smoke from the barrel jacket: starts as a warning at 60 % heat and gets denser
+		// the hotter the barrel is.
+		if(smokeinterval > 0)
+		{
+			smoketime -= dt;
+			if(smoketime <= 0)
+			{
+				playfx(level.back2uo_effect["turret_overheat"], smokeorigin);
+				smoketime = smokeinterval;
+			}
+		}
+		else
+		{
+			smoketime = 0;
+		}
+	}
+
+	if(isdefined(hiss))
+	{
+		hiss stopLoopSound();
+		hiss delete();
+	}
+}
+
+/*
+=============
+back2uo_turret_smokeinterval
+
+Seconds between two smoke puffs for a heat ratio (heat / firetime, 0 .. 1). Below 60 % no
+smoke (returns 0). From 60 % to 100 % the interval goes from 1.0 s down to 0.4 s, an
+overheated barrel smokes every 0.2 s.
+=============
+*/
+back2uo_turret_smokeinterval(ratio, overheated)
+{
+	if(overheated) return 0.2;
+	if(ratio < 0.6) return 0;
+
+	return 1.0 - (ratio - 0.6) * 1.5;
+}
+
+/*
+=============
 back2uo_create_turret
 
 Not in use (its only call in _back2uo_cvars.gsc is commented out). Spawns an MG42

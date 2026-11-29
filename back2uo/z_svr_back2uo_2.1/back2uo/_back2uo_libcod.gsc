@@ -183,6 +183,19 @@ back2uo_libcod_setbinocularsblocked(on)
 {
 }
 
+// --- Turrets ---
+
+// Without zk_libcod the turret user is unknown and the fire key cannot be blocked
+// (the MG overheat in _back2uo_weaponsystem.gsc stays off).
+back2uo_libcod_getturretowner()
+{
+	return undefined;
+}
+
+back2uo_libcod_setturretfireblocked(on)
+{
+}
+
 // --- Time ---
 
 back2uo_libcod_getmicroseconds()

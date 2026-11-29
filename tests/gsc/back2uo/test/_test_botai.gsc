@@ -1,7 +1,7 @@
 /*
 	Back2Uo v2.1 - tests for back2uo\bots\_back2uo_botai.gsc (test build only)
 
-	Needs the test bots (back2uo_testbots_aktiv 1 in back2uomod.cfg). Checks the helper
+	Needs the test bots (back2uo_testbots_active 1 in back2uomod.cfg). Checks the helper
 	functions, then watches the bots on the running map: they must walk away from where they
 	are and, within 90 seconds, kill each other. Prints INFO lines with what the bots did.
 */
@@ -21,7 +21,7 @@ run()
 
 	if(!game["back2uo_testbots_enable"])
 	{
-		back2uo\test\_assert::skip("bots", "back2uo_testbots_aktiv is 0");
+		back2uo\test\_assert::skip("bots", "back2uo_testbots_active is 0");
 		return;
 	}
 
@@ -38,8 +38,91 @@ run()
 		return;
 	}
 
+	test_weapons();
 	test_moving();
 	test_fighting();
+}
+
+/*
+=============
+test_weapons
+
+Bot weapons (maps\mp\gametypes\_teams::TestClient): every bot carries a weapon of its own
+team (nation weapon or the team's shotgun), and no sniper/shotgun limit is exceeded,
+although all bots choose in the same frame. Before the fix, every allied weapon pick became
+shotgun_mp_allies, for axis bots as well, and 13 bots shared a shotgun limited to 1.
+=============
+*/
+test_weapons()
+{
+	// Nation table (no game state needed)
+	back2uo\test\_assert::assert_true("nation american m1garand", maps\mp\gametypes\_teams::TestClient_nationweapon("m1garand_mp", "american"));
+	back2uo\test\_assert::assert_true("nation british m1garand", maps\mp\gametypes\_teams::TestClient_nationweapon("m1garand_mp", "british"));
+	back2uo\test\_assert::assert_true("nation russian ppsh", maps\mp\gametypes\_teams::TestClient_nationweapon("ppsh_mp", "russian"));
+	back2uo\test\_assert::assert_true("nation german mp40", maps\mp\gametypes\_teams::TestClient_nationweapon("mp40_mp", "german"));
+	back2uo\test\_assert::assert_true("nation american no ppsh", !maps\mp\gametypes\_teams::TestClient_nationweapon("ppsh_mp", "american"));
+	back2uo\test\_assert::assert_true("nation german no thompson", !maps\mp\gametypes\_teams::TestClient_nationweapon("thompson_mp", "german"));
+
+	bots = playing_bots();
+	classmode = game["back2uo_weaponsystem_enable"] && level.back2uo_weapon_limit != 0;
+	wrongteam = 0;
+	counts = [];
+	shotguns = 0;
+
+	for(i = 0; i < bots.size; i++)
+	{
+		bot = bots[i];
+		weapon = bot.pers["weapon"];
+		if(!isdefined(weapon)) continue;
+
+		team = bot.pers["team"];
+		if(team == "axis") nation = "german";
+		else nation = game["allies"];
+
+		if(weapon == "shotgun_mp_allies" || weapon == "shotgun_mp_axis")
+		{
+			shotguns++;
+			ok = (weapon == maps\mp\gametypes\_weapons::back2uo_teamshotgun(team));
+		}
+		else
+			ok = classmode || maps\mp\gametypes\_teams::TestClient_nationweapon(weapon, nation);
+
+		if(!ok)
+		{
+			wrongteam++;
+			back2uo\test\_assert::out("INFO;bot " + bot getEntityNumber() + " team " + team + " has " + weapon);
+		}
+
+		if(!isdefined(counts[weapon])) counts[weapon] = 0;
+		counts[weapon]++;
+	}
+
+	back2uo\test\_assert::out("INFO;" + bots.size + " bots, " + shotguns + " with a shotgun");
+	back2uo\test\_assert::assert_eq("bot weapons of own team", wrongteam, 0);
+
+	// Limits, counted over all players like the limiter (humans do not join the test server)
+	over = 0;
+	limited = [];
+	limited[0] = "springfield_mp";
+	limited[1] = "mosin_nagant_sniper_mp";
+	limited[2] = "enfield_scope_mp";
+	limited[3] = "kar98k_sniper_mp";
+	limited[4] = "shotgun_mp_allies";
+	limited[5] = "shotgun_mp_axis";
+
+	for(n = 0; n < limited.size; n++)
+	{
+		limit = back2uo\_back2uo_weaponsystem::back2uo_weaponlimit_get(limited[n]);
+		if(!isdefined(limit) || !isdefined(counts[limited[n]])) continue;
+
+		if(counts[limited[n]] > limit)
+		{
+			over++;
+			back2uo\test\_assert::out("INFO;" + limited[n] + " " + counts[limited[n]] + " bots, limit " + limit);
+		}
+	}
+
+	back2uo\test\_assert::assert_eq("bot weapons within sniper/shotgun limits", over, 0);
 }
 
 /*

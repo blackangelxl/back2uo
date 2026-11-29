@@ -17,15 +17,67 @@ run()
 {
 	back2uo\test\_assert::suite("weaponsystem");
 
+	test_stock_menu_shotgun();
+
 	if(!game["back2uo_weaponsystem_enable"])
 	{
-		back2uo\test\_assert::skip("weaponsystem", "back2uo_weaponsetup_aktiv is 0");
+		back2uo\test\_assert::skip("weaponsystem", "back2uo_weaponsetup_active is 0");
 		return;
 	}
 
 	test_weaponstrength_cvars();
 	test_weaponstrength_clamp();
 	test_weaponstrength_range();
+}
+
+/*
+=============
+test_stock_menu_shotgun
+
+With back2uo_weaponsetup_active 0 the stock weapon menus are used. They send "shotgun_mp",
+which has to become the shotgun of the player's team and obey that team's allow cvar.
+=============
+*/
+test_stock_menu_shotgun()
+{
+	back2uo\test\_assert::assert_eq("teamshotgun allies", maps\mp\gametypes\_weapons::back2uo_teamshotgun("allies"), "shotgun_mp_allies");
+	back2uo\test\_assert::assert_eq("teamshotgun axis", maps\mp\gametypes\_weapons::back2uo_teamshotgun("axis"), "shotgun_mp_axis");
+	back2uo\test\_assert::assert_eq("teamshotgun spectator", maps\mp\gametypes\_weapons::back2uo_teamshotgun("spectator"), "none");
+
+	if(game["back2uo_weaponsystem_enable"])
+	{
+		if(level.back2uo_weapon_limit != 0)
+		{
+			back2uo\test\_assert::skip("stock menu shotgun response", "back2uo_weapons_allow limits the weapon class");
+			return;
+		}
+	}
+
+	saved_allies = back2uo\test\_assert::cvar_save("scr_allow_shotgun_allies");
+	saved_axis = back2uo\test\_assert::cvar_save("scr_allow_shotgun_axis");
+
+	// The player already holds the weapon, so the sniper/shotgun limiter can not refuse it.
+	allies = spawnstruct();
+	allies.pers = [];
+	allies.pers["team"] = "allies";
+	allies.pers["weapon"] = "shotgun_mp_allies";
+
+	axis = spawnstruct();
+	axis.pers = [];
+	axis.pers["team"] = "axis";
+	axis.pers["weapon"] = "shotgun_mp_axis";
+
+	setcvar("scr_allow_shotgun_allies", "1");
+	setcvar("scr_allow_shotgun_axis", "1");
+	back2uo\test\_assert::assert_eq("shotgun_mp -> allies shotgun", allies maps\mp\gametypes\_weapons::restrictWeaponByServerCvars("shotgun_mp"), "shotgun_mp_allies");
+	back2uo\test\_assert::assert_eq("shotgun_mp -> axis shotgun", axis maps\mp\gametypes\_weapons::restrictWeaponByServerCvars("shotgun_mp"), "shotgun_mp_axis");
+
+	setcvar("scr_allow_shotgun_axis", "0");
+	back2uo\test\_assert::assert_eq("shotgun_mp restricted for axis", axis maps\mp\gametypes\_weapons::restrictWeaponByServerCvars("shotgun_mp"), "restricted");
+	back2uo\test\_assert::assert_eq("shotgun_mp still allowed for allies", allies maps\mp\gametypes\_weapons::restrictWeaponByServerCvars("shotgun_mp"), "shotgun_mp_allies");
+
+	back2uo\test\_assert::cvar_restore("scr_allow_shotgun_allies", saved_allies);
+	back2uo\test\_assert::cvar_restore("scr_allow_shotgun_axis", saved_axis);
 }
 
 /*

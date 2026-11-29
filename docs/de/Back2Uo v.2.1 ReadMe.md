@@ -128,6 +128,8 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 /openscriptmenu -1 b2u_thunderfx:<passwort>           Spielt einen Blitz mit Donner ab
 /openscriptmenu -1 b2u_rainfx:<passwort>              Regen an / aus für die aktuelle Runde (ersetzt Schnee)
 /openscriptmenu -1 b2u_snowfx:<passwort>              Schnee an / aus für die aktuelle Runde (ersetzt Regen)
+/openscriptmenu -1 b2u_botattack:<0|1>:<passwort>     Test-Bots greifen an (1) oder laufen nur herum (0)
+/openscriptmenu -1 b2u_botskill:<1-3>:<passwort>      Test-Bot-Skill 1 = Leicht bis 3 = Schwer, auch für lebende Bots
 ```
 
 - Nach 3 falschen Passwörtern ist der Spieler für die aktuelle Map von den Befehlen gesperrt.
@@ -140,6 +142,7 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
   springen und kämpfen wie Spieler, inklusive Nahkampf.
 - Der Bot-Skill (Reaktion, Zielen und Drehgeschwindigkeit) lässt sich von 1 = Leicht bis
   3 = Schwer einstellen (`back2uo_testbots_skill`).
+- Mit `back2uo_testbots_attack "0"` greifen die Bots nicht an und laufen nur die Karte ab.
 - Bots bekommen Namen, die zu ihrem Team passen.
 - Die Test-Bots benötigen zk_libcod. Ohne zk_libcod stehen sie still.
 

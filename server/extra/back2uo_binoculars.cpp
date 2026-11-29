@@ -1,38 +1,25 @@
 /*
-	Back2Uo - Fernglas-Sperre pro Spieler (zk_libcod "extra"-Modul)
+	Back2Uo - binocular key lock per player (zk_libcod "extra" module, see back2uo.hpp)
 
-	Einbau: server/Dockerfile baut libcod aus cod2-server (rutkowski-tomasz) neu, kopiert diese
-	Datei nach code/extra/ und trägt die beiden Methoden per server/back2uo_methods.patch in die
-	methods[]-Tabelle von nl_functions.cpp ein (Prototypen in nl.hpp). doit.sh kompiliert alle
-	.cpp aus code/extra/ automatisch mit.
+	Script methods (self = player):
+	    self setBinocularsBlocked(<bool>)   locks (1) or allows (0) the binoculars
+	    self isBinocularsBlocked()           returns 1 while locked
 
-	Neue Script-Methoden (self = Spieler):
-	    self setBinocularsBlocked(<bool>)   sperrt (1) oder erlaubt (0) das Fernglas
-	    self isBinocularsBlocked()           liefert 1, wenn gesperrt
+	Notify:
+	    self waittill("binoculars_blocked");  once per key press while locked
 
-	Neuer Notify:
-	    self waittill("binoculars_blocked");  kommt einmal pro Tastendruck, solange gesperrt
+	How it works: before every user command (SV_ClientThink) the binocular bit
+	(KEY_MASK_BINOCULARS, 0x4000) is removed from usercmd_t.buttons of locked players. The
+	engine never sees the key pressed and does not raise the binoculars; binoculars already
+	raised are lowered as if the key was released. takeWeapon("binoculars_mp") does not affect
+	the key in CoD2, so this is the only way.
 
-	Funktionsweise: Vor jedem Bewegungsbefehl (SV_ClientThink) wird bei gesperrten Spielern das
-	Fernglas-Bit (KEY_MASK_BINOCULARS, 0x4000) aus usercmd_t.buttons entfernt. Die Engine sieht die
-	Taste dann nie gedrückt und hebt das Fernglas nicht an. Ein bereits gehobenes Fernglas wird
-	wie beim Loslassen der Taste gesenkt. takeWeapon("binoculars_mp") wirkt in CoD2 nicht auf die
-	Taste, darum geht es nur hier.
-
-	Fernglas beim Nachladen: Die Engine ignoriert die Taste während eines Reloads. Bei nicht
-	gesperrten Spielern bricht ein neuer Tastendruck das Nachladen ab (wie ein Waffenwechsel),
-	damit das Fernglas sofort hochkommt.
-
-	Die Sperre wird bei jedem Connect (auch nach Mapwechsel) und beim Disconnect zurückgesetzt.
-
-	Belegt die schwachen Hooks extra_SV_ClientThink_Before, extra_Scr_PlayerConnect_After,
-	extra_SV_DropClient_Before und extra_GScr_LoadGameTypeScript_After aus gsc_extra.hpp
-	(Scr_GetExtraMethod gehört nl_functions.cpp). Die Hooks sind weak deklariert: belegt ein
-	anderes Modul in code/extra/ denselben Hook, gibt es keinen Linker-Fehler, sondern der Linker
-	nimmt stillschweigend eine Definition. Dann beide in einer Datei zusammenführen.
+	Binoculars while reloading: the engine ignores the key during a reload. For players who are
+	not locked a new key press cancels the reload (like a weapon switch), so the binoculars
+	come up right away.
 */
 
-#include "../gsc.hpp"
+#include "back2uo.hpp"
 
 #if COMPILE_PLAYER == 1
 
@@ -40,16 +27,7 @@ static qboolean b2u_binoBlocked[MAX_CLIENTS];
 static qboolean b2u_binoPressed[MAX_CLIENTS];
 static unsigned short b2u_str_binoculars_blocked = 0;
 
-static void b2u_bino_reset(int id)
-{
-	if ( id < 0 || id >= MAX_CLIENTS )
-		return;
-
-	b2u_binoBlocked[id] = qfalse;
-	b2u_binoPressed[id] = qfalse;
-}
-
-/* --- Script-Methoden --- */
+/* --- Script methods --- */
 
 void gsc_back2uo_setbinocularsblocked(scr_entref_t ref)
 {
@@ -91,31 +69,22 @@ void gsc_back2uo_isbinocularsblocked(scr_entref_t ref)
 	stackPushBool(b2u_binoBlocked[id]);
 }
 
-/* --- Hooks --- */
+/* --- Hook handlers (called from back2uo_hooks.cpp) --- */
 
-void extra_GScr_LoadGameTypeScript_After()
+void b2u_binoculars_levelinit()
 {
-	// Notify-String pro Level neu anlegen (Stringtabelle wird beim Levelwechsel geleert)
+	// Allocate the notify string per level (the string table is cleared on level change).
 	b2u_str_binoculars_blocked = GScr_AllocString("binoculars_blocked");
 }
 
-void extra_Scr_PlayerConnect_After(gentity_t *ent)
+void b2u_binoculars_reset(int id)
 {
-	b2u_bino_reset(ent->s.number);
+	b2u_binoBlocked[id] = qfalse;
+	b2u_binoPressed[id] = qfalse;
 }
 
-void extra_SV_DropClient_Before(client_t *drop, const char *reason)
+void b2u_binoculars_clientthink(int id, usercmd_t *ucmd)
 {
-	b2u_bino_reset(drop - svs.clients);
-}
-
-void extra_SV_ClientThink_Before(client_t *client, usercmd_t *ucmd)
-{
-	int id = client - svs.clients;
-
-	if ( id < 0 || id >= MAX_CLIENTS )
-		return;
-
 	qboolean pressed = ( ucmd->buttons & KEY_MASK_BINOCULARS ) ? qtrue : qfalse;
 	qboolean newPress = ( pressed && !b2u_binoPressed[id] ) ? qtrue : qfalse;
 
@@ -127,7 +96,7 @@ void extra_SV_ClientThink_Before(client_t *client, usercmd_t *ucmd)
 		{
 			ucmd->buttons &= ~KEY_MASK_BINOCULARS;
 
-			// Einmal pro Tastendruck melden, damit GSC einen Hinweis zeigen kann
+			// Notify once per key press, so GSC can show a hint.
 			if ( newPress && b2u_str_binoculars_blocked )
 			{
 				gentity_t *ent = &g_entities[id];
@@ -140,12 +109,11 @@ void extra_SV_ClientThink_Before(client_t *client, usercmd_t *ucmd)
 		return;
 	}
 
-	// Die Engine (PM_Weapon) ignoriert die Fernglas-Taste waehrend des Nachladens, Waffenwechsel
-	// und Melee brechen das Nachladen dagegen ab. Darum wird das Nachladen beim Druecken der Taste
-	// hier genauso abgebrochen (Bereich wie isReloading()), damit PM_Weapon im selben Frame das
-	// Fernglas anhebt. Nur auf die Druckflanke, damit eine gehaltene Taste nicht jedes neue
-	// Nachladen sofort wieder abbricht. Bereits nachgeladene Schrotpatronen bleiben erhalten,
-	// das Magazin wird wie beim Waffenwechsel nicht aufgefuellt.
+	// The engine (PM_Weapon) ignores the binocular key while reloading, whereas weapon switch
+	// and melee cancel the reload. So the reload is cancelled here the same way on a key press
+	// (same range as isReloading()), and PM_Weapon raises the binoculars in the same frame.
+	// Only on the press edge, so a held key does not cancel every new reload right away.
+	// Shotgun shells already loaded are kept; like a weapon switch the clip is not refilled.
 	if ( !newPress )
 		return;
 

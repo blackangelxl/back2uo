@@ -46,23 +46,39 @@ run()
 		return;
 	}
 
+	// tools/tcgen.py: generate the trace cache instead of running the tests
+	if(getcvarint("back2uo_tcgen") == 1)
+	{
+		back2uo\test\_tcgen::run();
+		game["back2uo_test_done"] = true;
+		return;
+	}
+
 	back2uo\test\_assert::init();
 	back2uo\test\_assert::out("START;" + getcvar("g_gametype") + ";" + getcvar("mapname"));
 
 	if(!game["back2uo_enable"])
 	{
-		back2uo\test\_assert::skip("all", "back2uo_status is 0");
+		back2uo\test\_assert::skip("all", "back2uo_status_active is 0");
 	}
 	else
 	{
 		back2uo\test\_test_cvars::run();
 		back2uo\test\_test_libcod::run();
+		back2uo\test\_test_sprintkey::run();
 		back2uo\test\_test_weaponsystem::run();
+		back2uo\test\_test_turret::run();
 		back2uo\test\_test_maprotation::run();
 		back2uo\test\_test_waypoints::run();
 		back2uo\test\_test_botai::run();
 		back2uo\test\_test_botnames::run();
 		back2uo\test\_test_admin::run();
+		back2uo\test\_test_weather::run();
+		back2uo\test\_test_dimension::run();
+		back2uo\test\_test_tracecache::run();
+		back2uo\test\_test_ranking::run();
+		back2uo\test\_test_events::run();
+		back2uo\test\_test_pickup::run();
 	}
 
 	game["back2uo_test_done"] = true;

@@ -16,6 +16,10 @@
 			plays one lightning flash with thunder
 		/openscriptmenu -1 b2u_rainfx:<password>, b2u_snowfx:<password>
 			turns rain / snow on or off for the current round (replaces the other weather)
+		/openscriptmenu -1 b2u_botattack:<0|1>:<password>
+			test bots attack (1) or only walk the map (0); sets cvar back2uo_testbots_attack
+		/openscriptmenu -1 b2u_botskill:<1-3>:<password>
+			test bot skill 1 easy, 2 normal, 3 hard, also for living bots; sets cvar back2uo_testbots_skill
 	Handled by back2uo_admin_menuresponse() from maps\mp\gametypes\_menus::onMenuResponse.
 	Results are written to the server log as "B2U;admin;..." (back2uo_logprint 1).
 */
@@ -64,6 +68,8 @@ back2uo_admin_menuresponse(response)
 	case "b2u_thunderfx": self back2uo_admin_thunder(); break;
 	case "b2u_rainfx": self back2uo_admin_weather("rain"); break;
 	case "b2u_snowfx": self back2uo_admin_weather("snow"); break;
+	case "b2u_botattack": self back2uo_admin_botattack(command["value"]); break;
+	case "b2u_botskill": self back2uo_admin_botskill(command["value"]); break;
 	}
 
 	return true;
@@ -73,10 +79,11 @@ back2uo_admin_menuresponse(response)
 =============
 back2uo_admin_command
 
-Splits an admin command at ":": "<name>:<password>" or "b2u_airplanes:<count>:<password>".
+Splits an admin command at ":": "<name>:<password>" or "<name>:<value>:<password>"
+(b2u_airplanes, b2u_botattack, b2u_botskill).
 The password is the rest of the line, so it may contain ":" itself.
 Params: response - menu response
-Returns: array ["name"], ["value"] ("" except for b2u_airplanes), ["password"];
+Returns: array ["name"], ["value"] ("" for commands without a value), ["password"];
 		undefined if it is no admin command
 =============
 */
@@ -100,6 +107,8 @@ back2uo_admin_command(response)
 	case "b2u_thunderfx":
 	case "b2u_rainfx":
 	case "b2u_snowfx":
+	case "b2u_botattack":
+	case "b2u_botskill":
 		break;
 
 	default:
@@ -110,7 +119,7 @@ back2uo_admin_command(response)
 	i++;
 
 	value = "";
-	if(name == "b2u_airplanes")
+	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill")
 	{
 		for(; i < response.size; i++)
 		{
@@ -311,9 +320,10 @@ back2uo_admin_thunder()
 =============
 back2uo_admin_weather
 
-Turns rain or snow on or off. If this weather is running it is stopped, otherwise the running
-weather (if any) is stopped and this one started, also on maps that did not roll weather.
-Lasts until the round ends; the next round uses the normal per-map weather again.
+Turns rain or snow on or off. If this weather is running it is cleared at once, otherwise
+full weather of this type starts at once (replacing the running weather, if any).
+The weather cycle continues from there (see _back2uo_weather.gsc): forced weather fades out
+normally after its full phase, a cleared sky can bring weather again later.
 Called on: self = player (gets the messages)
 Params: type - "rain" or "snow"
 =============
@@ -330,24 +340,100 @@ back2uo_admin_weather(type)
 	running = false;
 	if(isdefined(level.back2uo_weatherart) && level.back2uo_weatherart == type) running = true;
 
-	// Stop the running weather loop; also ends the sd spawn weather (back2uo_weather_startup).
-	level notify("back2uo_weather_stop");
-	level.back2uo_weatherart = undefined;
+	// Ends the sd spawn weather (back2uo_weather_startup).
 	level.rain_startup = false;
 
 	if(running)
 	{
+		back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(undefined);
+
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=off");
 		self iprintln("Back2Uo: " + type + " off");
 		return;
 	}
 
-	level.back2uo_weatherart = type;
+	back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(type);
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=on");
 	self iprintln("Back2Uo: " + type + " on");
+}
 
-	level thread back2uo\weatherfx\_back2uo_weather::back2uo_weatherdraw(true);
+/*
+=============
+back2uo_admin_botattack
+
+Turns the attacks of the test bots on (1) or off (0, bots only walk the map). Also sets the
+cvar back2uo_testbots_attack, so it holds over rounds and map changes until the config is
+executed again.
+Called on: self = player (gets the messages)
+Params: value - "0" or "1"
+=============
+*/
+back2uo_admin_botattack(value)
+{
+	on = back2uo_admin_toint(value);
+
+	if(!isdefined(on) || on > 1)
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
+		self iprintln("Back2Uo: bot attack must be 0 or 1");
+		return;
+	}
+
+	if(!game["back2uo_testbots_enable"])
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
+		self iprintln("Back2Uo: test bots are disabled");
+		return;
+	}
+
+	setcvar("back2uo_testbots_attack", on);
+	back2uo\bots\_back2uo_botai::back2uo_bot_setattack(on);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " attack=" + on);
+
+	if(on) self iprintln("Back2Uo: bots attack");
+	else self iprintln("Back2Uo: bots do not attack");
+}
+
+/*
+=============
+back2uo_admin_botskill
+
+Sets the test bot skill (1 easy, 2 normal, 3 hard), also for the bots alive right now. Also
+sets the cvar back2uo_testbots_skill, so it holds over rounds and map changes until the
+config is executed again.
+Called on: self = player (gets the messages)
+Params: value - "1", "2" or "3"
+=============
+*/
+back2uo_admin_botskill(value)
+{
+	skill = back2uo_admin_toint(value);
+
+	if(!isdefined(skill) || skill < 1 || skill > 3)
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botskill", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
+		self iprintln("Back2Uo: bot skill must be 1-3");
+		return;
+	}
+
+	if(!game["back2uo_testbots_enable"])
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botskill", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
+		self iprintln("Back2Uo: test bots are disabled");
+		return;
+	}
+
+	setcvar("back2uo_testbots_skill", skill);
+	back2uo\bots\_back2uo_botai::back2uo_bot_setskill(skill);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botskill", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " skill=" + skill);
+
+	names[1] = "easy";
+	names[2] = "normal";
+	names[3] = "hard";
+	self iprintln("Back2Uo: bot skill " + skill + " (" + names[skill] + ")");
 }
 
 /*

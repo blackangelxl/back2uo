@@ -19,6 +19,9 @@
 
 	Skill (cvar back2uo_testbots_skill -> level.back2uo_testbots_skill), see bot_skill():
 		1 easy, 2 normal, 3 hard: reaction time, aim error and turn speed.
+	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots ignore
+	enemies and only walk the map. Both can be changed live with the admin commands
+	b2u_botskill / b2u_botattack (_back2uo_admin.gsc).
 
 	State per bot: self.b2ubot (struct), reset on every spawn.
 */
@@ -84,6 +87,39 @@ back2uo_bot_killed()
 		self notify("respawn");
 		wait 1;
 	}
+}
+
+/*
+=============
+back2uo_bot_setskill
+
+Sets the skill of all bots: new lives and the bots alive right now.
+Params: skilllevel - 1 easy, 2 normal, 3 hard
+=============
+*/
+back2uo_bot_setskill(skilllevel)
+{
+	level.back2uo_testbots_skill = skilllevel;
+
+	players = getentarray("player", "classname");
+	for(i = 0; i < players.size; i++)
+	{
+		if(isdefined(players[i].b2ubot)) players[i].b2ubot.skill = bot_skill(skilllevel);
+	}
+}
+
+/*
+=============
+back2uo_bot_setattack
+
+Turns the attacks of all bots on or off. Off: bots drop their enemy in the next frame and
+only walk the map (see bot_find_enemy).
+Params: on - 1 attack, 0 only walk
+=============
+*/
+back2uo_bot_setattack(on)
+{
+	level.back2uo_testbots_attack = on;
 }
 
 /*
@@ -200,6 +236,24 @@ of view and sight are checked here, the sight trace only for a new nearest candi
 */
 bot_find_enemy()
 {
+	// Attacks off (back2uo_testbots_attack / admin b2u_botattack): drop the enemy at once, only walk
+	if(isdefined(level.back2uo_testbots_attack) && !level.back2uo_testbots_attack)
+	{
+		if(isdefined(self.b2ubot.enemy))
+		{
+			self.b2ubot.enemy = undefined;
+			self.b2ubot.path = undefined;
+
+			bot_fire(false);
+			bot_melee(false);
+			bot_zoom(false);
+			self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(0, 0);
+		}
+
+		self.b2ubot.lastseenpos = undefined;
+		return;
+	}
+
 	if(gettime() < self.b2ubot.nextscan) return;
 	self.b2ubot.nextscan = gettime() + 250;
 

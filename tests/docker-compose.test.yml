@@ -3,10 +3,19 @@
 # B2U_GAMETYPE and B2U_MAP choose the gametype and map (defaults: tdm, mp_toujane).
 # B2U_WPGEN=1 generates bot waypoints instead of running the tests (tools/wpgen.py),
 # B2U_WPGEN_GRID sets their spacing, B2U_TESTBOTS=0 turns the test bots off.
+# B2U_TCGEN=1 generates the trace cache of the map (tools/tcgen.py).
 services:
   cod2_test_server:
-    # Same server build as server/docker-compose.yml: CoD2 1.3 with zk_libcod
-    image: bgauduch/cod2server:8.1.1-1_3_nodelay_va_loc-ibuddieat
+    # Same server build as server/docker-compose.yml: CoD2 1.3 with zk_libcod plus the
+    # cod2-server and Back2Uo extra modules (graph*, getPlayersByViewOriginInRange,
+    # setBinocularsBlocked), which z_svr_back2uo_2.1_libcod.iwd needs to compile.
+    # Built from server/Dockerfile when the image is missing.
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+      args:
+        TOMASZ_VERSION: "0.35"
+    image: back2uo-cod2-server:local
     ports:
       - "20500:20500/udp"
       - "20510:20510/udp"
@@ -14,25 +23,29 @@ services:
       - "28961:28960/udp"
     # Mount required game files
     volumes:
-      - cod2_main:/home/cod2/main:ro
-      - back2uo_test:/home/cod2/back2uo:ro
-    # Configure server parameters
-    command:
-      [
-        "+set", "fs_game", "back2uo",
-        "+set", "dedicated", "1",
-        "+set", "loc_language", "2",
-        "+set", "net_port", "28960",
-        "+set", "net_ip", "0.0.0.0",
-        "+set", "sv_cheats", "0",
-        "+set", "sv_punkbuster", "0",
-        "+exec", "server_test.cfg",
-        "+set", "back2uo_wpgen", "${B2U_WPGEN:-0}",
-        "+set", "back2uo_wpgen_grid", "${B2U_WPGEN_GRID:-128}",
-        "+set", "back2uo_testbots_aktiv", "${B2U_TESTBOTS:-1}",
-        "+set", "g_gametype", "${B2U_GAMETYPE:-tdm}",
-        "+map", "${B2U_MAP:-mp_toujane}"
-      ]
+      - cod2_main:/cod2/main:ro
+      - back2uo_test:/cod2/back2uo:ro
+    # Server parameters: the image's entrypoint passes PARAMS to cod2_lnxded. Logs go to
+    # fs_homepath, not into the read-only mod volume.
+    environment:
+      PARAMS: >-
+        +set fs_homepath /cod2/home
+        +set fs_game back2uo
+        +set dedicated 1
+        +set loc_language 2
+        +set net_port 28960
+        +set net_ip 0.0.0.0
+        +set sv_cheats 0
+        +set sv_punkbuster 0
+        +exec server_test.cfg
+        +set back2uo_wpgen ${B2U_WPGEN:-0}
+        +set back2uo_wpgen_grid ${B2U_WPGEN_GRID:-128}
+        +set back2uo_tcgen ${B2U_TCGEN:-0}
+        +set back2uo_testbots_active ${B2U_TESTBOTS:-1}
+        +set g_gametype ${B2U_GAMETYPE:-tdm}
+        +map ${B2U_MAP:-mp_toujane}
+      COD2_SET_fs_homepath: "/cod2/home"
+      COD2_SET_fs_game: "back2uo"
     # Allow server shell interaction
     stdin_open: true
     tty: true

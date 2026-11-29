@@ -35,8 +35,8 @@ LANG_GERMAN			"^7Du wurdest in den Zuschauer Modus verbannt."
 /////////////////////////
 
 REFERENCE			CAMPING_WARNING_MSG
-LANG_ENGLISH		"^1Camper Warning !!!\n ^7Move your Ass, Camping is not allow."
-LANG_GERMAN         "^1Camper Warnung !!!\n ^7Beweg dich, Campen wird nicht geduldet." 
+LANG_ENGLISH		"^1Warning!\n ^7Keep moving - camping is not allowed."
+LANG_GERMAN         "^1Warnung!\n ^7Bleib in Bewegung - Campen wird nicht geduldet."
 
 REFERENCE			CAMPING_MARKED_MSG
 LANG_ENGLISH		"^7You was marked for &&1 Seconds on Compass!"

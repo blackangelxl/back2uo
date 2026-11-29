@@ -267,11 +267,11 @@ back2uo_main()
 	level.back2uo_clanmrepeatwait = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_clanm_repeatwait", 30, 1, 120, "float");
 	game["back2uo_clanmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_clanm");
 
-	// --- Welcome messages (cvar list back2uo_wellm_0, _1, ...) ---
+	// --- Welcome messages (cvar list back2uo_welm_0, _1, ...) ---
 
-	game["back2uo_wellm_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_wellm_active", 1, 0, 1);
+	game["back2uo_welm_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_welm_active", 1, 0, 1);
 
-	game["back2uo_wellmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_wellm");
+	game["back2uo_welmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_welm");
 
 	// --- Health behaviour ---
 
@@ -432,6 +432,11 @@ back2uo_main()
 	level.back2uo_weatherfx_random = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_random", 20 ,1, 100, "int");
 	level.back2uo_weatherfx_strength = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_str", 30 ,1, 100, "int");
 
+	// Weather cycle: average phase lengths in seconds (each phase is 50 - 150 % of it).
+	level.back2uo_weather_clear = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_clear", 300, 30, 3600, "int");
+	level.back2uo_weather_duration = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_duration", 300, 30, 3600, "int");
+	level.back2uo_weather_change = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_change", 90, 20, 600, "int");
+
 	// --- Cold breath ---
 
 	game["back2uo_coldbreath_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_coldbreath_active", 1, 0, 1);
@@ -443,6 +448,8 @@ back2uo_main()
 	game["back2uo_rainfx_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfx_active", 1, 0, 1);
 
 	level.back2uo_effect["rain"]	= loadfx ("fx/back2uo/rain.efx");
+
+	game["back2uo_rainfog_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfog_active", 1, 0, 1);
 
 	// --- Snow ---
 
@@ -467,6 +474,9 @@ back2uo_main()
 
 	// Bot skill 1-3: reaction time, aim error and turn speed, see back2uo\bots\_back2uo_botai.gsc
 	level.back2uo_testbots_skill = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_testbots_skill", 2, 1, 3, "int");
+
+	// Bots attack enemies (0 = bots only walk the map), see back2uo\bots\_back2uo_botai.gsc
+	level.back2uo_testbots_attack = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_testbots_attack", 1, 0, 1, "int");
 
 	// --- Sniper and shotgun limits (players per team) ---
 
@@ -517,6 +527,14 @@ back2uo_main()
 	level.back2uo_pistel_unammo = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistolonly_unammo", 1, 0, 1, "int");
 	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "float");
 	level.back2uo_turret_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_allow", 1, 0, 1, "float");
+
+	// MG overheat: seconds of continuous fire until the MG stops, seconds to cool down from
+	// fully overheated (needs zk_libcod, see back2uo_turret_overheat_init)
+	level.back2uo_turret_overheat = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_overheat", 1, 0, 1, "int");
+	level.back2uo_turret_firetime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_firetime", 12, 1, 120, "float");
+	level.back2uo_turret_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_cooldown", 25, 1, 300, "float");
+
+	if(level.back2uo_turret_allow && level.back2uo_turret_overheat) level.back2uo_effect["turret_overheat"] = loadfx("fx/back2uo/mg_overheat_smoke.efx");
 	level.back2uo_binocular_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_binocular_allow", 1, 0, 1, "float");
 	level.back2uo_shotgunteam_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_shotgun_allow", 1, 0, 1, "float");
 
