@@ -267,11 +267,11 @@ back2uo_main()
 	level.back2uo_clanmrepeatwait = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_clanm_repeatwait", 30, 1, 120, "float");
 	game["back2uo_clanmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_clanm");
 
-	// --- Welcome messages (cvar list back2uo_wellm_0, _1, ...) ---
+	// --- Welcome messages (cvar list back2uo_welm_0, _1, ...) ---
 
-	game["back2uo_wellm_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_wellm_active", 1, 0, 1);
+	game["back2uo_welm_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_welm_active", 1, 0, 1);
 
-	game["back2uo_wellmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_wellm");
+	game["back2uo_welmsg"] = back2uo\_back2uo_cvars::back2uo_getarray("back2uo_welm");
 
 	// --- Health behaviour ---
 

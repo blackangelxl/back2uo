@@ -3171,8 +3171,8 @@ REFERENCE			      BACK2UO_SERVER_MESSAGES
 LANG_ENGLISH		    "Server Messages:"
 LANG_GERMAN 		    "Server Nachrichten:"
  
-REFERENCE			      BACK2UO_WELLCOME_MESSAGES
-LANG_ENGLISH		    "Wellcome Messages:"
+REFERENCE			      BACK2UO_WELCOME_MESSAGES
+LANG_ENGLISH		    "Welcome Messages:"
 LANG_GERMAN 		    "Willkommens Nachrichten:" 
 
 
