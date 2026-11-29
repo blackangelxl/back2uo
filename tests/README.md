@@ -20,6 +20,8 @@ Exit code 0 = all tests passed and no script errors in the console.
 
 1. `python tools/build.py --test --no-minify` writes `dist-test/back2uo/`. It has the normal
    archives plus `z_svr_back2uo_2.1_test.iwd` (built from `tests/gsc/`) and `server_test.cfg`.
+   `run_tests.py` then copies it into the Docker volume `back2uo_test`, which the server loads
+   the mod from. With `--no-build` the existing `dist-test/` is copied.
 2. `_back2uo_main::back2uo_main()` threads `back2uo\_back2uo_test::run()` on every map.
    In the release that file is an empty stub. CoD2 searches `.iwd` files in reverse order
    of their upper-cased names, where `_` sorts after `Z` and `.`. So

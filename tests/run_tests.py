@@ -2,9 +2,10 @@
 
 Steps:
   1. python tools/build.py --test --no-minify  (dist-test/back2uo/, keeps script line numbers)
-  2. start tests/docker-compose.test.yml for each gametype
-  3. read the "B2UTEST;" lines from the server console and games_mp.log
-  4. stop the server, print the results, exit 1 on any failure
+  2. copy dist-test/back2uo/ into the back2uo_test volume, which the server loads the mod from
+  3. start tests/docker-compose.test.yml for each gametype
+  4. read the "B2UTEST;" lines from the server console and games_mp.log
+  5. stop the server, print the results, exit 1 on any failure
 
 The server console is also checked for script compile and runtime errors.
 
@@ -20,7 +21,9 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPOSE = os.path.join(ROOT, "tests", "docker-compose.test.yml")
-GAME_LOG = os.path.join(ROOT, "dist-test", "back2uo", "games_mp.log")
+DIST_TEST = os.path.join(ROOT, "dist-test", "back2uo")
+GAME_LOG = os.path.join(DIST_TEST, "games_mp.log")
+VOLUME = "back2uo_test"
 PROJECT = "back2uo-test"
 PREFIX = "B2UTEST;"
 
@@ -40,6 +43,17 @@ def compose(*args, env=None, capture=False):
         return result.stdout + result.stderr
     subprocess.run(cmd, env=env, check=True)
     return ""
+
+
+def sync_volume():
+    """Copy dist-test/back2uo/ into the volume; without this the server tests an old build."""
+    # Same as tests/sync_mod_test.sh; "bash" would be WSL's on Windows
+    subprocess.run(["docker", "run", "--rm",
+                    "--mount", f"type=bind,source={DIST_TEST},target=/src,readonly",
+                    "--mount", f"type=volume,source={VOLUME},target=/dest",
+                    "alpine:3.24", "sh", "-c",
+                    "apk add --no-cache rsync >/dev/null && rsync -a --delete --chown=1000:1000 /src/ /dest/"],
+                   check=True)
 
 
 def read_game_log():
@@ -130,6 +144,8 @@ def main():
 
     if not args.no_build:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py"), "--test", "--no-minify"], check=True)
+
+    sync_volume()
 
     results = {}
     for gametype in args.gametype or ["tdm"]:
