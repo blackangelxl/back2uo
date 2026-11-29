@@ -1,0 +1,24 @@
+# Corrections for the English cvar texts on the website and in the config builder.
+#
+# The English pages show the comments from back2uo/back2uomod.cfg as they are. Only the entries
+# below are replaced (typos, German words, cvars without a comment). Same format as cfg.de.yml,
+# but nothing here is required.
+
+subs:
+  "Wellcome Messages": "Welcome Messages"
+
+values:
+  "0 = Orginal": "0 = Original"
+  "1 = Ein": "1 = On"
+
+cvars:
+  back2uo_drawmantlehint: "Mantle Hint (e.g. Climbing) Display"
+  back2uo_ctf_waitrespawn: "Respawn Time for Capture the Flag"
+  back2uo_snowfx_active: "Snow Effect Active"
+  back2uo_mapmsg_active: "Next Map Message Display Active"
+  back2uo_wellm_active: "Welcome Message Display"
+  back2uo_clanm_0: "Clan Message 1"
+  back2uo_clanm_1: "Clan Message 2 (more with _2, _3 …)"
+  back2uo_wellm_0: "Welcome Message 1"
+  back2uo_wellm_1: "Welcome Message 2 (more with _2, _3 …)"
+  back2uo_hostname: "Server Message text (with color codes ^1 … ^7)"

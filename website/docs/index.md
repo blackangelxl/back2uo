@@ -37,6 +37,14 @@ werden beim Bauen der Seite automatisch eingelesen, die Tabellen sind also immer
 
     [:octicons-arrow-right-24: Konfiguration](erste-schritte/konfiguration.md)
 
+-   :material-file-cog:{ .lg .middle } **Config-Builder**
+
+    ---
+
+    Alle Einstellungen im Browser zusammenstellen und eine fertige `back2uomod.cfg` herunterladen.
+
+    [:octicons-arrow-right-24: Config-Builder](config-builder.md)
+
 -   :material-view-grid-outline:{ .lg .middle } **Alle Funktionen**
 
     ---

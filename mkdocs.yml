@@ -1,6 +1,7 @@
 # Back2Uo Dokumentations-Webseite (MkDocs + Material)
 # Lokal ansehen:  pip install -r website/requirements.txt  &&  mkdocs serve
 # Die Cvar-Tabellen erzeugt website/hooks/cvars.py beim Bauen aus back2uo/back2uomod.cfg.
+# Zweisprachig: <seite>.md = Deutsch (Standard), <seite>.en.md = Englisch (unter /en/).
 
 site_name: Back2Uo Mod – Dokumentation
 site_description: Alle Funktionen und Einstellungen der Back2Uo Mod für Call of Duty 2
@@ -15,6 +16,10 @@ site_dir: site
 
 hooks:
   - website/hooks/cvars.py
+
+# Kaputte Anker (#...) in Links als Warnung melden, mit --strict ein Fehler
+validation:
+  anchors: warn
 
 theme:
   name: material
@@ -55,9 +60,78 @@ theme:
 extra_css:
   - assets/stylesheets/back2uo.css
 
+extra_javascript:
+  - assets/javascripts/config-builder.js
+
 plugins:
   - search:
       lang: [de, en]
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: de
+          default: true
+          name: Deutsch
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_name: Back2Uo Mod – Documentation
+          site_description: All features and settings of the Back2Uo mod for Call of Duty 2
+          copyright: Back2Uo v2.1 · [GCF]Wulf, [LE|Style]Lejack, -]GCF[-Tool · MIT license (without Infinity Ward content)
+          theme:
+            palette:
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-night
+                  name: Dark mode
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-sunny
+                  name: Light mode
+          nav_translations:
+            Start: Home
+            Erste Schritte: Getting started
+            Einstellungen ändern: Changing settings
+            Admin-Befehle: Admin commands
+            Config-Builder: Config builder
+            Funktionen: Features
+            Server & Grundlagen: Server & basics
+            Grundeinstellungen: Basic settings
+            Test-Bots: Test bots
+            Menü & Abstimmungen: Menu & voting
+            Nachrichten: Messages
+            Erkennung & Schutz: Detection & protection
+            Atmosphäre: Atmosphere
+            Wetter: Weather
+            Kriegs-Ambience: War ambience
+            Blut & Spieler-Sounds: Blood & player sounds
+            Spieler: Player
+            Energie & Medipacks: Health & medipacks
+            HUD-Anzeigen: HUD displays
+            CoD2-Elemente: CoD2 elements
+            Ränge & Artillerie: Ranks & artillery
+            Punktesystem: Points system
+            Ranking-System: Ranking system
+            Fernglas & Artillerie: Binoculars & artillery
+            Waffen: Weapons
+            Waffensystem: Weapon system
+            Waffenstärke: Weapon strength
+            MG-Überhitzung: MG overheating
+            Referenz: Reference
+            Alle Einstellungen: All settings
+            In Arbeit: Work in progress
+            Bekannte Probleme: Known issues
+            An der Doku mitarbeiten: Contributing to the docs
 
 markdown_extensions:
   - admonition
@@ -84,6 +158,7 @@ nav:
       - Installation: erste-schritte/installation.md
       - Einstellungen ändern: erste-schritte/konfiguration.md
       - Admin-Befehle: erste-schritte/admin-befehle.md
+  - Config-Builder: config-builder.md
   - Funktionen:
       - features/index.md
       - Server & Grundlagen:

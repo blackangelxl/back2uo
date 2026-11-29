@@ -6,6 +6,7 @@ in der Reihenfolge der Datei. Diese Seite wird beim Bauen vollständig automatis
 
 !!! tip "Suchen"
     Mit ++ctrl+f++ im Browser oder mit der Suche oben findest du jede Cvar über ihren Namen.
-    Erklärungen in Worten stehen auf den [Funktionsseiten](../features/index.md).
+    Erklärungen in Worten stehen auf den [Funktionsseiten](../features/index.md). Eine eigene
+    Config stellst du im [Config-Builder](../config-builder.md) zusammen.
 
 <!-- cvars all -->

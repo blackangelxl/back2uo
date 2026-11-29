@@ -22,12 +22,18 @@ der Webseite direkt aus der `back2uomod.cfg` erzeugt:
 
 - **Empfohlen**: der Wert aus `Recommended = …`.
 - **Erlaubte Werte**: was die Cvar annimmt.
-- **Beschreibung**: der englische Kommentar aus der cfg, darunter grau:
+- **Beschreibung**: der Kommentar aus der cfg, ins Deutsche übersetzt, darunter grau:
     - *CoD2 1.3*: so verhält sich das Originalspiel.
     - *Repo-cfg*: erscheint nur, wenn die `back2uomod.cfg` im Repository gerade **einen anderen Wert
       als die Empfehlung** hat (z. B. weil dort Testwerte eingetragen sind).
 
 ## Werte ändern
+
+=== "Config-Builder"
+
+    Im [Config-Builder](../config-builder.md) alle Werte einstellen, die fertige
+    `back2uomod.cfg` herunterladen und auf dem Server ersetzen. Eine vorhandene cfg lässt sich
+    dort importieren.
 
 === "Dauerhaft (Config)"
 

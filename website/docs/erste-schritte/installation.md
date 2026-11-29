@@ -25,6 +25,10 @@ Erstelle im Call-of-Duty-2-Hauptverzeichnis den Ordner `back2uo` und kopiere den
     Lass `localized_english_iw15.iwd` **und** `localized_german_iw15.iwd` auf dem Server.
     So bekommt jeder Spieler Texte und Sounds in der Sprache seiner Spielversion.
 
+!!! tip "Eigene Config zusammenklicken"
+    Mit dem [Config-Builder](../config-builder.md) stellst du alle Einstellungen im Browser
+    zusammen und lädst eine fertige `back2uomod.cfg` herunter.
+
 ## Server starten
 
 ```text

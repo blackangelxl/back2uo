@@ -71,3 +71,191 @@
     word-break: break-all;
   }
 }
+
+/* Config-Builder */
+.b2u-bld-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  margin: 0.6rem 0;
+}
+
+.b2u-bld-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.md-typeset .b2u-bld-buttons .md-button {
+  padding: 0.3em 0.9em;
+  font-size: 0.68rem;
+  margin: 0;
+}
+
+.b2u-bld-search {
+  flex: 1 1 14rem;
+}
+
+.b2u-bld-search,
+.b2u-bld-input,
+.b2u-bld-extra,
+.b2u-bld-paste,
+.b2u-bld-preview {
+  font: inherit;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 3px;
+  padding: 0.3em 0.5em;
+}
+
+.b2u-bld-check {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.b2u-bld-statusline {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.b2u-bld-message {
+  font-size: 0.7rem;
+  padding: 0.4em 0.7em;
+  border-left: 3px solid var(--md-accent-fg-color);
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset details.b2u-bld-sec {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 4px;
+  margin: 0.4rem 0;
+  font-size: 0.72rem;
+}
+
+.md-typeset details.b2u-bld-sec > summary {
+  cursor: pointer;
+  padding: 0.5em 0.8em;
+  font-weight: 700;
+  background: var(--b2u-cvar-bg);
+}
+
+.b2u-bld-seccount {
+  color: var(--md-accent-fg-color);
+}
+
+.b2u-bld-secbody {
+  padding: 0 0.8em 0.6em;
+}
+
+.md-typeset .b2u-bld-sub h4 {
+  margin: 0.9em 0 0.3em;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.b2u-bld-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 0.3rem 1rem;
+  padding: 0.45em 0.5em;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 3px solid transparent;
+}
+
+.b2u-bld-row.b2u-bld-changed {
+  border-left-color: var(--md-accent-fg-color);
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.b2u-bld-desc {
+  margin-top: 0.15em;
+}
+
+.b2u-bld-meta {
+  font-size: 0.64rem;
+  opacity: 0.7;
+}
+
+.b2u-bld-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.b2u-bld-control select,
+.b2u-bld-control .b2u-bld-text {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.b2u-bld-control .b2u-bld-num,
+.b2u-bld-control .b2u-bld-other {
+  flex: 1 1 5rem;
+  min-width: 0;
+}
+
+.b2u-bld-reset {
+  cursor: pointer;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  padding: 0.15em 0.5em;
+  visibility: hidden;
+}
+
+.b2u-bld-changed .b2u-bld-reset {
+  visibility: visible;
+}
+
+.b2u-bld-warn {
+  flex-basis: 100%;
+  font-size: 0.64rem;
+  color: var(--md-accent-fg-color);
+}
+
+.b2u-bld-invalid .b2u-bld-input {
+  border-color: var(--md-accent-fg-color);
+}
+
+.b2u-bld-extra,
+.b2u-bld-paste,
+.b2u-bld-preview {
+  width: 100%;
+  font-family: var(--md-code-font-family);
+  box-sizing: border-box;
+}
+
+.b2u-bld-preview {
+  font-size: 0.62rem;
+  white-space: pre;
+}
+
+@media screen and (max-width: 700px) {
+  .b2u-bld-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Material setzt vor <details> ein Admonition-Symbol, im Builder nicht gewünscht */
+.md-typeset details.b2u-bld-sec {
+  box-shadow: none;
+  border-left-width: 1px;
+}
+
+.md-typeset details.b2u-bld-sec > summary {
+  padding-left: 0.8em;
+  border-radius: 4px 4px 0 0;
+}
+
+.md-typeset details.b2u-bld-sec > summary::before {
+  display: none;
+}
+
+.md-typeset details.b2u-bld-sec > summary::after {
+  top: 0.55em;
+}
