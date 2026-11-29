@@ -21,6 +21,59 @@ run()
 	test_getcvardef();
 	test_getcvardef_overrides();
 	test_sprint_length();
+	test_grana_smoke_checker_inactive();
+	test_grenadepickup_limit();
+}
+
+/*
+=============
+test_grenadepickup_limit
+
+back2uo_grenadepickup_limit(): smoke grenades use the smoke allowance, frags the frag
+allowance, each for the grenade's team. Four different values show any mix-up.
+=============
+*/
+test_grenadepickup_limit()
+{
+	// The function only reads the allowance fields, so a plain entity can stand in for the player.
+	dummy = spawn("script_origin", (0, 0, 0));
+	dummy.back2uo_granaten_allow_allies = 3;
+	dummy.back2uo_granaten_allow_axis = 2;
+	dummy.back2uo_smoke_allow_allies = 1;
+	dummy.back2uo_smoke_allow_axis = 4;
+
+	back2uo\test\_assert::assert_eq("pickup limit frag allies", dummy back2uo\objects\_back2uo_grenadepickup::back2uo_grenadepickup_limit("frag_grenade_american_mp", "allies"), 3);
+	back2uo\test\_assert::assert_eq("pickup limit frag axis", dummy back2uo\objects\_back2uo_grenadepickup::back2uo_grenadepickup_limit("frag_grenade_german_mp_special1", "axis"), 2);
+	back2uo\test\_assert::assert_eq("pickup limit smoke allies", dummy back2uo\objects\_back2uo_grenadepickup::back2uo_grenadepickup_limit("smoke_grenade_british_mp", "allies"), 1);
+	back2uo\test\_assert::assert_eq("pickup limit smoke axis", dummy back2uo\objects\_back2uo_grenadepickup::back2uo_grenadepickup_limit("smoke_grenade_german_mp_special1", "axis"), 4);
+
+	dummy delete();
+}
+
+/*
+=============
+test_grana_smoke_checker_inactive
+
+back2uo_grana_smoke_checker() with back2uo_smoke_grana_active 0 still sets the per-player
+allowances. The grenade pickup reads them; undefined values stop it with a runtime error.
+=============
+*/
+test_grana_smoke_checker_inactive()
+{
+	saved = level.back2uo_smoke_grana_active;
+	level.back2uo_smoke_grana_active = 0;
+
+	// The checker returns right away when inactive, so a plain entity can stand in for the player.
+	dummy = spawn("script_origin", (0, 0, 0));
+	dummy back2uo\_back2uo_cvars::back2uo_grana_smoke_checker();
+
+	back2uo\test\_assert::assert_eq("checker off sets frag allies", dummy.back2uo_granaten_allow_allies, level.back2uo_granaten_allow);
+	back2uo\test\_assert::assert_eq("checker off sets frag axis", dummy.back2uo_granaten_allow_axis, level.back2uo_granaten_allow);
+	back2uo\test\_assert::assert_eq("checker off sets smoke allies", dummy.back2uo_smoke_allow_allies, level.back2uo_smoke_allow);
+	back2uo\test\_assert::assert_eq("checker off sets smoke axis", dummy.back2uo_smoke_allow_axis, level.back2uo_smoke_allow);
+
+	dummy delete();
+	level.back2uo_smoke_grana_active = saved;
 }
 
 /*
@@ -32,19 +85,19 @@ back2uo_getstatus(): empty cvar becomes 1, "0" disables, any other number enable
 */
 test_getstatus()
 {
-	saved = back2uo\test\_assert::cvar_save("back2uo_status");
+	saved = back2uo\test\_assert::cvar_save("back2uo_status_active");
 
-	setcvar("back2uo_status", "");
+	setcvar("back2uo_status_active", "");
 	back2uo\test\_assert::assert_eq("getstatus empty returns 1", back2uo\_back2uo_cvars::back2uo_getstatus(), 1);
-	back2uo\test\_assert::assert_eq("getstatus empty sets cvar", getcvar("back2uo_status"), "1");
+	back2uo\test\_assert::assert_eq("getstatus empty sets cvar", getcvar("back2uo_status_active"), "1");
 
-	setcvar("back2uo_status", "0");
+	setcvar("back2uo_status_active", "0");
 	back2uo\test\_assert::assert_eq("getstatus 0 returns 0", back2uo\_back2uo_cvars::back2uo_getstatus(), 0);
 
-	setcvar("back2uo_status", "2");
+	setcvar("back2uo_status_active", "2");
 	back2uo\test\_assert::assert_eq("getstatus 2 returns 1", back2uo\_back2uo_cvars::back2uo_getstatus(), 1);
 
-	back2uo\test\_assert::cvar_restore("back2uo_status", saved);
+	back2uo\test\_assert::cvar_restore("back2uo_status_active", saved);
 }
 
 /*

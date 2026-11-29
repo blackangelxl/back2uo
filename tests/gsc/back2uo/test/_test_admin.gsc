@@ -59,9 +59,8 @@ test_admin_weather()
 	player back2uo\_back2uo_admin::back2uo_admin_weather("snow");
 	back2uo\test\_assert::assert_true("weather snow off", !isdefined(level.back2uo_weatherart));
 
-	// Put the map's own weather back.
-	level.back2uo_weatherart = saved;
-	if(isdefined(saved)) level thread back2uo\weatherfx\_back2uo_weather::back2uo_weatherdraw(true);
+	// Put the weather back (forced weather continues in the cycle).
+	back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(saved);
 }
 
 /*
@@ -131,6 +130,16 @@ test_admin_command()
 	command = back2uo\_back2uo_admin::back2uo_admin_command("b2u_airplanes:secret");
 	back2uo\test\_assert::assert_eq("airplanes without count reads password as count", command["value"], "secret");
 	back2uo\test\_assert::assert_eq("airplanes without count has no password", command["password"], "");
+
+	command = back2uo\_back2uo_admin::back2uo_admin_command("b2u_botattack:0:secret");
+	back2uo\test\_assert::assert_eq("botattack name", command["name"], "b2u_botattack");
+	back2uo\test\_assert::assert_eq("botattack value", command["value"], "0");
+	back2uo\test\_assert::assert_eq("botattack password", command["password"], "secret");
+
+	command = back2uo\_back2uo_admin::back2uo_admin_command("b2u_botskill:3:secret");
+	back2uo\test\_assert::assert_eq("botskill name", command["name"], "b2u_botskill");
+	back2uo\test\_assert::assert_eq("botskill value", command["value"], "3");
+	back2uo\test\_assert::assert_eq("botskill password", command["password"], "secret");
 
 	names[0] = "b2u_mortar";
 	names[1] = "b2u_ambtracer";

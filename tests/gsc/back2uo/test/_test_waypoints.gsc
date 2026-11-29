@@ -3,8 +3,9 @@
 
 	Only the current map's waypoint script is compiled (see tools/wp2gsc.py), so the tests
 	check the waypoints of the map the test server runs. The general tests work on every map
-	with waypoints; mp_toujane and mp_dawnville also get checks against values taken from
-	their generated scripts:
+	with waypoints. On the zk_libcod test server back2uo_wp_path/closest/inrange use the
+	zk_libcod graph; test_graph compares them with the script fallbacks. mp_toujane and
+	mp_dawnville also get checks against values taken from their generated scripts:
 		python tests/run_tests.py --map mp_toujane
 		python tests/run_tests.py --map mp_dawnville
 */
@@ -34,6 +35,7 @@ run()
 	test_special_edges();
 	test_closest();
 	test_paths();
+	test_graph();
 
 	switch(getcvar("mapname"))
 	{
@@ -208,6 +210,202 @@ test_paths()
 	}
 	else
 		back2uo\test\_assert::skip("no path to unreachable node", "every node is reachable from node 0");
+}
+
+/*
+=============
+test_graph
+
+With zk_libcod the waypoints are copied into a graph. Its nearest node, nodes in range and
+paths must match the script fallbacks (wp_closest_script, wp_inrange_script, wp_path_script):
+same node, same ids, path found for the same goals and of the same length (equally long
+paths may differ in their nodes).
+=============
+*/
+test_graph()
+{
+	if(!back2uo\_back2uo_libcod::back2uo_libcod_active())
+	{
+		back2uo\test\_assert::skip("waypoint graph", "zk_libcod not active");
+		return;
+	}
+
+	graph = level.back2uo_wp_graph;
+	back2uo\test\_assert::assert_true("waypoint graph built", isdefined(graph));
+	if(!isdefined(graph)) return;
+
+	count = level.back2uo_wp_count;
+
+	// Nearest node and nodes in range, at nodes and between them
+	closestdiff = 0;
+	inrangediff = 0;
+
+	for(n = 0; n < 20; n++)
+	{
+		id = randomint(count);
+		origin = level.back2uo_wp_origin[id];
+		if(n % 2) origin += (randomintrange(-300, 300), randomintrange(-300, 300), randomintrange(-60, 60));
+
+		if(back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(origin) != back2uo\bots\_back2uo_waypoints::wp_closest_script(origin)) closestdiff++;
+
+		if(!same_ids(back2uo\bots\_back2uo_waypoints::back2uo_wp_inrange(origin, 1000 * 1000), back2uo\bots\_back2uo_waypoints::wp_inrange_script(origin, 1000 * 1000))) inrangediff++;
+	}
+
+	back2uo\test\_assert::assert_eq("graph closest equals script", closestdiff, 0);
+	back2uo\test\_assert::assert_eq("graph nodes in range equal script", inrangediff, 0);
+
+	// Paths from node 0 and from random nodes to random goals
+	founddiff = 0;
+	lengthdiff = 0;
+	invalid = 0;
+	found = 0;
+	graphtime = 0;
+	scripttime = 0;
+
+	for(n = 0; n < 10; n++)
+	{
+		start = 0;
+		if(n % 2) start = randomint(count);
+		goal = randomint(count);
+
+		t = gettime();
+		graphpath = back2uo\bots\_back2uo_waypoints::back2uo_wp_path(start, goal);
+		graphtime += gettime() - t;
+
+		t = gettime();
+		scriptpath = back2uo\bots\_back2uo_waypoints::wp_path_script(start, goal);
+		scripttime += gettime() - t;
+
+		if(isdefined(graphpath) != isdefined(scriptpath))
+		{
+			founddiff++;
+			back2uo\test\_assert::out("INFO;path " + start + " -> " + goal + " graph=" + isdefined(graphpath) + " script=" + isdefined(scriptpath));
+			continue;
+		}
+
+		if(!isdefined(graphpath)) continue;
+		found++;
+
+		if(!path_valid(graphpath) || graphpath[0] != start || graphpath[graphpath.size - 1] != goal) invalid++;
+
+		diff = path_length(graphpath) - path_length(scriptpath);
+		if(diff > 1 || diff < -1)
+		{
+			lengthdiff++;
+			back2uo\test\_assert::out("INFO;path " + start + " -> " + goal + " graph=" + path_length(graphpath) + " script=" + path_length(scriptpath));
+		}
+	}
+
+	back2uo\test\_assert::out("INFO;" + found + " of 10 paths found; graph " + graphtime + " ms, script " + scripttime + " ms");
+	back2uo\test\_assert::assert_eq("graph finds the same goals as script", founddiff, 0);
+	back2uo\test\_assert::assert_eq("graph paths follow edges", invalid, 0);
+	back2uo\test\_assert::assert_eq("graph paths as long as script", lengthdiff, 0);
+
+	bench_graph();
+}
+
+/*
+=============
+bench_graph
+
+Prints INFO lines with the real time (getMicroseconds) of graph and script versions: graph
+build, nearest node, nodes in range, path search. The script path search waits frames, so
+its time is the delay a bot stands still while it plans.
+=============
+*/
+bench_graph()
+{
+	count = level.back2uo_wp_count;
+
+	// Graph build (replaces the graph of the load with an identical one)
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	level.back2uo_wp_graph = back2uo\bots\_back2uo_waypoints::wp_buildgraph(count);
+	back2uo\test\_assert::out("INFO;bench graph build " + count + " nodes: " + usec_since(t) + " us (with waits)");
+
+	origins = [];
+	for(n = 0; n < 50; n++)
+		origins[n] = level.back2uo_wp_origin[randomint(count)] + (randomintrange(-300, 300), randomintrange(-300, 300), 0);
+
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 50; n++) back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(origins[n]);
+	graph = usec_since(t);
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 50; n++) back2uo\bots\_back2uo_waypoints::wp_closest_script(origins[n]);
+	back2uo\test\_assert::out("INFO;bench closest node x50: graph " + graph + " us, script " + usec_since(t) + " us");
+
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 50; n++) back2uo\bots\_back2uo_waypoints::back2uo_wp_inrange(origins[n], 1000 * 1000);
+	graph = usec_since(t);
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 50; n++) back2uo\bots\_back2uo_waypoints::wp_inrange_script(origins[n], 1000 * 1000);
+	back2uo\test\_assert::out("INFO;bench nodes in range x50: graph " + graph + " us, script " + usec_since(t) + " us");
+
+	starts = [];
+	goals = [];
+	for(n = 0; n < 10; n++)
+	{
+		starts[n] = randomint(count);
+		goals[n] = randomint(count);
+	}
+
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 10; n++) back2uo\bots\_back2uo_waypoints::back2uo_wp_path(starts[n], goals[n]);
+	graph = usec_since(t);
+	t = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds();
+	for(n = 0; n < 10; n++) back2uo\bots\_back2uo_waypoints::wp_path_script(starts[n], goals[n]);
+	back2uo\test\_assert::out("INFO;bench path x10: graph " + graph + " us, script " + usec_since(t) + " us (with waits)");
+}
+
+/*
+=============
+usec_since
+
+Microseconds since a getMicroseconds value (zk_libcod masks it to 31 bits).
+=============
+*/
+usec_since(t)
+{
+	d = back2uo\_back2uo_libcod::back2uo_libcod_getmicroseconds() - t;
+	if(d < 0) d += 2147483648.0;
+
+	return d;
+}
+
+/*
+=============
+same_ids
+
+True if two arrays of node ids hold the same ids in the same order.
+=============
+*/
+same_ids(a, b)
+{
+	if(a.size != b.size) return false;
+
+	for(i = 0; i < a.size; i++)
+	{
+		if(a[i] != b[i]) return false;
+	}
+
+	return true;
+}
+
+/*
+=============
+path_length
+
+Sum of the 3D lengths of a path's steps.
+Params: path - array of node ids
+=============
+*/
+path_length(path)
+{
+	total = 0;
+
+	for(i = 1; i < path.size; i++)
+		total += distance(level.back2uo_wp_origin[path[i - 1]], level.back2uo_wp_origin[path[i]]);
+
+	return total;
 }
 
 /*
