@@ -2,6 +2,7 @@
 
 Steps:
     1. python tools/build.py --no-minify
+       then dist/back2uo/cod2server.cfg gets "exec back2uomod.test.cfg" after "exec back2uomod.cfg"
     2. server/sync_mod.sh (dist/back2uo -> docker volume "back2uo")
     3. Copy dist/back2uo into <cod2_setup_dir>/back2uo
     4. docker compose up -d (server/docker-compose.yml)
@@ -22,6 +23,8 @@ SERVER = os.path.join(ROOT, "server")
 DIST = os.path.join(ROOT, "dist", "back2uo")
 ENV_FILE = os.path.join(ROOT, ".env")
 ENV_KEY = "cod2_setup_dir"
+SERVER_CFG = "cod2server.cfg"
+TEST_CFG = "back2uomod.test.cfg"
 
 
 def read_env(path, key):
@@ -65,6 +68,27 @@ def read_target():
     return target
 
 
+def include_test_cfg():
+    """Exec back2uomod.test.cfg right after back2uomod.cfg in dist/back2uo/cod2server.cfg.
+
+    It has to run before maprotation.cfg (map_rotate), so the mod reads the test values at map start.
+    """
+    if not os.path.isfile(os.path.join(DIST, TEST_CFG)):
+        sys.exit(f"{TEST_CFG} not found in {DIST}")
+    path = os.path.join(DIST, SERVER_CFG)
+    with open(path, encoding="utf-8") as f:
+        lines = f.readlines()
+    for i, line in enumerate(lines):
+        if line.split("//")[0].split() == ["exec", "back2uomod.cfg"]:
+            lines.insert(i + 1, f"exec {TEST_CFG}            // Test overrides (tools/test.py)\n")
+            break
+    else:
+        sys.exit(f"'exec back2uomod.cfg' not found in {path}")
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(lines)
+    print(f"  {SERVER_CFG}: exec {TEST_CFG} added", flush=True)
+
+
 def run(title, cmd, cwd):
     """Print title and run cmd in cwd. Exits if the command fails."""
     print(f"\n=== {title} ===", flush=True)
@@ -84,7 +108,7 @@ def main():
 
     run("Stop server", compose + ["down"], SERVER)
     run("Build", [sys.executable, os.path.join(ROOT, "tools", "build.py"), "--no-minify"], ROOT)
-
+    include_test_cfg()
 
     print(f"\n=== Copy to {target} ===", flush=True)
     shutil.copytree(DIST, target, dirs_exist_ok=True)
