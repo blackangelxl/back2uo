@@ -32,6 +32,8 @@ This ReadMe describes the **v.2.1 Rebuild**. The source code is available on Git
 | `z_back2uo_2.1_client.iwd` | Menus, images, effects, weapons, sounds (client) |
 | `z_svr_back2uo_2.1.iwd` | Server scripts |
 | `z_svr_back2uo_2.1_libcod.iwd` | zk_libcod functions (only for servers with zk_libcod, see below) |
+| `z_svr_back2uo_2.1_libcod_ext.iwd` | cod2-server extra module: bot path finding and enemy search in C++ (see below) |
+| `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` | Back2Uo extra modules: binocular lock, MG fire block (`server/Dockerfile` build only, see below) |
 | `localized_english_iw15.iwd` | English texts and sounds |
 | `localized_german_iw15.iwd` | German texts and sounds |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
@@ -65,7 +67,15 @@ The mod uses [zk_libcod](https://github.com/ibuddieat/zk_libcod) if it is instal
 
 - **Server with zk_libcod:** Keep `z_svr_back2uo_2.1_libcod.iwd` and load `zk_libcod.cfg`
   from your server config (`exec zk_libcod.cfg`).
-- **Server without zk_libcod:** Delete `z_svr_back2uo_2.1_libcod.iwd`, otherwise the scripts
+  - **Build from `server/Dockerfile`** (cod2-server by rutkowski-tomasz with the Back2Uo hooks):
+    also keep `z_svr_back2uo_2.1_libcod_ext.iwd` and `z_svr_back2uo_2.1_libcod_ext_b2u.iwd`.
+  - **cod2-server without the Back2Uo hooks** (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`):
+    keep `z_svr_back2uo_2.1_libcod_ext.iwd`, delete `z_svr_back2uo_2.1_libcod_ext_b2u.iwd`.
+    Binocular lock and turret fire block are then missing.
+  - **Plain zk_libcod** (e.g. `bgauduch/cod2server:*-ibuddieat`): delete both `z_svr_back2uo_2.1_libcod_ext*.iwd`.
+    Path finding and enemy search in C++ are then missing as well, the bots use the script.
+  - An ext iwd whose functions the server lacks stops the scripts from compiling.
+- **Server without zk_libcod:** Delete `z_svr_back2uo_2.1_libcod.iwd` and both `z_svr_back2uo_2.1_libcod_ext*.iwd`, otherwise the scripts
   do not compile. The mod then uses its fallback functions:
   - Sprinting swaps to a sprint weapon instead of raising the player speed.
   - Test bots stand still.

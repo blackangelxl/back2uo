@@ -32,6 +32,8 @@ Dieses ReadMe beschreibt den **v.2.1 Rebuild**. Der Quellcode ist auf GitHub ver
 | `z_back2uo_2.1_client.iwd` | Menüs, Bilder, Effekte, Waffen, Sounds (Client) |
 | `z_svr_back2uo_2.1.iwd` | Server-Skripte |
 | `z_svr_back2uo_2.1_libcod.iwd` | zk_libcod Funktionen (nur für Server mit zk_libcod, siehe unten) |
+| `z_svr_back2uo_2.1_libcod_ext.iwd` | cod2-server Extra-Modul: Wegfindung und Gegnersuche der Bots in C++ (siehe unten) |
+| `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` | Back2Uo Extra-Module: Fernglas-Sperre, MG-Feuersperre (nur `server/Dockerfile`-Build, siehe unten) |
 | `localized_english_iw15.iwd` | Englische Texte und Sounds |
 | `localized_german_iw15.iwd` | Deutsche Texte und Sounds |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
@@ -65,7 +67,15 @@ Die Mod nutzt [zk_libcod](https://github.com/ibuddieat/zk_libcod), wenn es auf d
 
 - **Server mit zk_libcod:** `z_svr_back2uo_2.1_libcod.iwd` behalten und `zk_libcod.cfg`
   aus der Serverconfig laden (`exec zk_libcod.cfg`).
-- **Server ohne zk_libcod:** `z_svr_back2uo_2.1_libcod.iwd` löschen, sonst lassen sich
+  - **Build aus `server/Dockerfile`** (cod2-server von rutkowski-tomasz mit den Back2Uo-Hooks):
+    zusätzlich `z_svr_back2uo_2.1_libcod_ext.iwd` und `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` behalten.
+  - **cod2-server ohne Back2Uo-Hooks** (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`):
+    `z_svr_back2uo_2.1_libcod_ext.iwd` behalten, `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` löschen.
+    Dann fehlen Fernglas-Sperre und MG-Feuersperre.
+  - **Reines zk_libcod** (z. B. `bgauduch/cod2server:*-ibuddieat`): beide `z_svr_back2uo_2.1_libcod_ext*.iwd`
+    löschen. Dann fehlen zusätzlich Wegfindung und Gegnersuche in C++, die Bots nutzen das Skript.
+  - Eine ext-iwd, deren Funktionen dem Server fehlen, verhindert das Kompilieren der Skripte.
+- **Server ohne zk_libcod:** `z_svr_back2uo_2.1_libcod.iwd` und beide `z_svr_back2uo_2.1_libcod_ext*.iwd` löschen, sonst lassen sich
   die Skripte nicht kompilieren. Die Mod nutzt dann ihre Ersatzfunktionen:
   - Beim Sprinten wird auf eine Sprint-Waffe gewechselt, statt die Spielergeschwindigkeit zu erhöhen.
   - Test-Bots stehen still.
