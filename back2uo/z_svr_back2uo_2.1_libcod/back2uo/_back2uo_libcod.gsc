@@ -10,11 +10,16 @@
 	then runs the fallbacks of back2uo\_back2uo_libcod_fallback.gsc. They are also used here
 	when the "libcod" dvar of zk_libcod is missing.
 
-	Some functions come from extra modules compiled into zk_libcod by server/Dockerfile, so this
-	file needs that build: setBinocularsBlocked and setTurretFireBlocked
-	(server/extra/back2uo_*.cpp), and the
-	graph* functions and getPlayersByViewOriginInRange of the cod2-server extra module
-	(github.com/rutkowski-tomasz/cod2-server, server/extra).
+	This file only uses functions of the plain zk_libcod, so it also compiles on a server with
+	an unmodified zk_libcod (for example bgauduch/cod2server:*-ibuddieat). Functions of extra
+	modules are called through two more files; the versions in this .iwd use the fallbacks, and
+	an extra .iwd replaces each of them with the version that calls the extra functions:
+	- back2uo\_back2uo_libcod_ext.gsc: graph* and getPlayersByViewOriginInRange of the
+	  cod2-server extra module (github.com/rutkowski-tomasz/cod2-server), replaced by
+	  z_svr_back2uo_2.1_libcod_ext.iwd (cod2-server image or server/Dockerfile build)
+	- back2uo\_back2uo_libcod_b2u.gsc: setBinocularsBlocked and setTurretFireBlocked of the
+	  Back2Uo extra modules (server/extra/back2uo_*.cpp), replaced by
+	  z_svr_back2uo_2.1_libcod_ext_b2u.iwd (server/Dockerfile build only)
 */
 
 /*
@@ -449,7 +454,7 @@ Called on: self = player
 */
 back2uo_libcod_setbinocularsblocked(on)
 {
-	if(back2uo_libcod_active()) self setBinocularsBlocked(on);
+	if(back2uo_libcod_active()) self back2uo\_back2uo_libcod_b2u::back2uo_libcod_b2u_setbinocularsblocked(on);
 }
 
 // --- Turrets ---
@@ -482,7 +487,7 @@ Called on: self = player
 */
 back2uo_libcod_setturretfireblocked(on)
 {
-	if(back2uo_libcod_active()) self setTurretFireBlocked(on);
+	if(back2uo_libcod_active()) self back2uo\_back2uo_libcod_b2u::back2uo_libcod_b2u_setturretfireblocked(on);
 }
 
 // --- Buttons ---
@@ -551,16 +556,16 @@ Returns: array of players
 */
 back2uo_libcod_getplayersbyvieworigininrange(origin, maxdistsq, team)
 {
-	if(back2uo_libcod_active()) return getPlayersByViewOriginInRange(origin, maxdistsq, team);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_getplayersbyvieworigininrange(origin, maxdistsq, team);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getplayersbyvieworigininrange(origin, maxdistsq, team);
 }
 
 // --- Path finding graph ---
 //
-// A* graph of the cod2-server extra module (server/extra/gsc_graph.cpp). Graphs live in the
-// server, not in the script: graphCreate(false, ...) graphs are deleted on the next map load,
-// but survive a round restart (map_restart), so graphcreate removes all graphs first.
+// A* graph of the cod2-server extra module (server/extra/gsc_graph.cpp), called through
+// back2uo\_back2uo_libcod_ext.gsc. Graphs live in the server, not in the script: they are
+// deleted on the next map load, but survive a round restart (map_restart).
 // The other functions must only be called with a graph id from back2uo_libcod_graphcreate and
 // valid node ids: on bad arguments zk_libcod raises a script error.
 
@@ -571,16 +576,15 @@ back2uo_libcod_graphcreate
 Removes all graphs of the server and creates an empty one for this map. Back2Uo is the only
 user of the graph functions.
 Params: nodecount - expected number of nodes (memory reserve, not a limit)
-Returns: graph id, or undefined without zk_libcod (callers then use their script fallback)
+Returns: graph id, or undefined without zk_libcod or its extra module (callers then use
+		their script fallback)
 =============
 */
 back2uo_libcod_graphcreate(nodecount)
 {
 	if(!back2uo_libcod_active()) return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graphcreate();
 
-	graphRemoveAll();
-
-	return graphCreate(false, nodecount);
+	return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphcreate(nodecount);
 }
 
 /*
@@ -597,7 +601,7 @@ Returns: node id
 */
 back2uo_libcod_graphaddnode(graph, id, origin, type)
 {
-	if(back2uo_libcod_active()) return graphAddNode(graph, origin, type, id);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphaddnode(graph, id, origin, type);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graph();
 }
@@ -615,7 +619,7 @@ Returns: true
 */
 back2uo_libcod_graphaddedge(graph, from, to, type)
 {
-	if(back2uo_libcod_active()) return graphAddEdge(graph, from, to, type);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphaddedge(graph, from, to, type);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graph();
 }
@@ -633,7 +637,7 @@ Returns: node ids from start to goal (both included; start == goal gives [start]
 */
 back2uo_libcod_graphfindpath(graph, start, goal)
 {
-	if(back2uo_libcod_active()) return graphFindPath(graph, start, goal);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphfindpath(graph, start, goal);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graph();
 }
@@ -649,7 +653,7 @@ Params: graph - graph id with at least one node
 */
 back2uo_libcod_graphclosestnode(graph, origin)
 {
-	if(back2uo_libcod_active()) return graphFindClosestNode(graph, origin);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphclosestnode(graph, origin);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graph();
 }
@@ -666,7 +670,7 @@ Params: graph - graph id
 */
 back2uo_libcod_graphnodesinrange(graph, origin, maxdistsq)
 {
-	if(back2uo_libcod_active()) return graphGetAllNodes(graph, origin, maxdistsq);
+	if(back2uo_libcod_active()) return back2uo\_back2uo_libcod_ext::back2uo_libcod_ext_graphnodesinrange(graph, origin, maxdistsq);
 
 	return back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_graph();
 }
