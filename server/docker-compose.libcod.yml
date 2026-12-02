@@ -18,17 +18,18 @@ services:
         target: /source
         read_only: true
       - back2uo:/dest
-    command: ["cp", "-au", "/source/.", "/dest/"]
+    # This image has the plain zk_libcod, without the extra modules (graph*,
+    # getPlayersByViewOriginInRange, setBinocularsBlocked, setTurretFireBlocked), so
+    # z_svr_back2uo_2.1_libcod_ext*.iwd would not compile there: leave them out.
+    # z_svr_back2uo_2.1_libcod.iwd only needs the plain zk_libcod.
+    command: ["sh", "-c", "cp -au /source/. /dest/ && rm -f /dest/z_svr_back2uo_2.1_libcod_ext*.iwd"]
     restart: "no"
 
   cod2_server:
     # You can chose a different server version, see available image tags:
     # https://hub.docker.com/r/bgauduch/cod2server/tags
     #
-    build:
-      context: .
-      dockerfile: Dockerfile-alternative
-    image: back2uo-cod2-server:alternative
+    image: bgauduch/cod2server:8.2.1-1_3_nodelay_va_loc-ibuddieat
     restart: unless-stopped
     ports:
       - "20500:20500/udp"
@@ -52,7 +53,7 @@ services:
         "+set", "loc_language", "2",
         "+set", "net_port", "28960",
         "+set", "net_ip", "0.0.0.0",
-        "+set", "sv_cheats", "0",
+        "+set", "sv_cheats", "1",
         "+set", "sv_punkbuster", "0",
         "+exec", "cod2server.cfg"
       ]
@@ -70,6 +71,6 @@ services:
 
 volumes:
   cod2_main:
-    ame: cod2_main
+    name: cod2_main
   back2uo:
     name: back2uo

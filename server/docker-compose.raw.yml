@@ -1,0 +1,75 @@
+services:
+  cod2_main_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: "${cod2_setup_dir:?cod2_setup_dir ist nicht gesetzt (docker compose --env-file ../.env)}/main"
+        target: /source
+        read_only: true
+      - cod2_main:/dest
+    command: ["cp", "-au", "/source/.", "/dest/"]
+    restart: "no"
+
+  cod2_back2uo_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: ../dist/back2uo
+        target: /source
+        read_only: true
+      - back2uo:/dest
+    # This image (bgauduch/cod2server:1_3_nodelay) has no zk_libcod, so neither
+    # z_svr_back2uo_2.1_libcod.iwd nor z_svr_back2uo_2.1_libcod_ext.iwd would compile there:
+    # leave both out, the mod then uses the fallbacks of z_svr_back2uo_2.1.iwd.
+    command: ["sh", "-c", "cp -au /source/. /dest/ && rm -f /dest/z_svr_back2uo_2.1_libcod*.iwd"]
+    restart: "no"
+
+  cod2_server:
+    # You can chose a different server version, see available image tags:
+    # https://hub.docker.com/r/bgauduch/cod2server/tags
+    #
+    image: bgauduch/cod2server:1_3_nodelay
+    restart: unless-stopped
+    ports:
+      - "20500:20500/udp"
+      - "20510:20510/udp"
+      - "28961:28960/tcp"
+      - "28961:28960/udp"
+    # Mount required game files
+    depends_on:
+      cod2_main_sync:
+        condition: service_completed_successfully
+      cod2_back2uo_sync:
+        condition: service_completed_successfully
+    volumes:
+      - cod2_main:/home/cod2/main:ro
+      - back2uo:/home/cod2/back2uo:ro
+    # Configure server parameters
+    command:
+      [
+        "+set", "fs_game", "back2uo",
+        "+set", "dedicated", "1",
+        "+set", "loc_language", "2",
+        "+set", "net_port", "28960",
+        "+set", "net_ip", "0.0.0.0",
+        "+set", "sv_cheats", "1",
+        "+set", "sv_punkbuster", "0",
+        "+exec", "cod2server.cfg"
+      ]
+    # Allow server shell interaction
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+volumes:
+  cod2_main:
+    name: cod2_main
+  back2uo:
+    name: back2uo
