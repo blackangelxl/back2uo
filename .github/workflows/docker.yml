@@ -1,0 +1,73 @@
+# Baut das Server-Image (server/Dockerfile) und veröffentlicht es als Package
+# in der GitHub Container Registry: ghcr.io/<owner>/back2uo-cod2-server
+name: Server-Image
+
+on:
+  push:
+    branches: [main, feature/test-driven]
+    tags: ["v*"]
+    paths:
+      - "server/Dockerfile"
+      - "server/back2uo_methods.patch"
+      - "server/extra/**"
+      - ".github/workflows/docker.yml"
+  pull_request:
+    paths:
+      - "server/Dockerfile"
+      - "server/back2uo_methods.patch"
+      - "server/extra/**"
+      - ".github/workflows/docker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  TOMASZ_VERSION: "0.35"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      # Image-Name muss bei ghcr.io klein geschrieben sein
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/back2uo-cod2-server" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-
+          labels: |
+            org.opencontainers.image.title=back2uo CoD2 Server
+            org.opencontainers.image.description=CoD2 1.3 Dedicated Server mit zk_libcod und back2uo-Erweiterungen (Basis: cod2-server ${{ env.TOMASZ_VERSION }})
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: server
+          file: server/Dockerfile
+          build-args: TOMASZ_VERSION=${{ env.TOMASZ_VERSION }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
