@@ -140,6 +140,7 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 /openscriptmenu -1 b2u_snowfx:<passwort>              Schnee an / aus für die aktuelle Runde (ersetzt Regen)
 /openscriptmenu -1 b2u_botattack:<0|1>:<passwort>     Test-Bots greifen an (1) oder laufen nur herum (0)
 /openscriptmenu -1 b2u_botskill:<1-3>:<passwort>      Test-Bot-Skill 1 = Leicht bis 3 = Schwer, auch für lebende Bots
+/openscriptmenu -1 b2u_botjoin:<anzahl>:<passwort>     <anzahl> Test-Bots hinzufügen (1-64), jeder ins Team mit weniger Spielern
 ```
 
 - Nach 3 falschen Passwörtern ist der Spieler für die aktuelle Map von den Befehlen gesperrt.
