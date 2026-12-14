@@ -490,6 +490,20 @@ back2uo_libcod_setturretfireblocked(on)
 	if(back2uo_libcod_active()) self back2uo\_back2uo_libcod_b2u::back2uo_libcod_b2u_setturretfireblocked(on);
 }
 
+/*
+=============
+back2uo_libcod_stopuseturret
+
+Takes the player off the turret in use (zk_libcod stopUseTurret).
+Without zk_libcod nothing happens.
+Called on: self = player
+=============
+*/
+back2uo_libcod_stopuseturret()
+{
+	if(back2uo_libcod_active()) self stopUseTurret();
+}
+
 // --- Buttons ---
 
 /*

@@ -196,6 +196,10 @@ back2uo_libcod_setturretfireblocked(on)
 {
 }
 
+back2uo_libcod_stopuseturret()
+{
+}
+
 // --- Time ---
 
 back2uo_libcod_getmicroseconds()
