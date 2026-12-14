@@ -22,12 +22,12 @@ services:
     restart: "no"
 
   cod2_server:
+    image: ghcr.io/blackangelxl/back2uo-cod2-server:${COD2_SERVER_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile
       args:
         TOMASZ_VERSION: "0.35"
-    image: back2uo-cod2-server:local
     container_name: cod2-server
     restart: always
     ports:
