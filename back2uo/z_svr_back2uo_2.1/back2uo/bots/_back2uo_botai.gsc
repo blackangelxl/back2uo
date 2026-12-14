@@ -21,7 +21,7 @@
 		1 easy, 2 normal, 3 hard: reaction time, aim error and turn speed.
 	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots ignore
 	enemies and only walk the map. Both can be changed live with the admin commands
-	b2u_botskill / b2u_botattack (_back2uo_admin.gsc).
+	b2u_botskill / b2u_botattack (_back2uo_admin.gsc); b2u_botjoin adds bots.
 
 	State per bot: self.b2ubot (struct), reset on every spawn.
 */

@@ -321,16 +321,16 @@ init()
 	level.weaponnames[26] = "luger_mp";
 	level.weaponnames[27] = "TT30_mp";
 
-	// Back2Uo: optional extra weapons use fixed indices 28 and 29.
+	// Back2Uo: optional extra weapons are appended (no gaps, else the loops over .size hit undefined).
 	if(game["back2uo_weaponsystem_enable"])
 	{
 		// Back2Uo: G43 sniper.
-		if(level.back2uo_g43sniper_allow) level.weaponnames[28] = "g43_sniper_mp";
+		if(level.back2uo_g43sniper_allow) level.weaponnames[level.weaponnames.size] = "g43_sniper_mp";
 
 		// Back2Uo: Panzerschreck.
 		if(level.back2uo_rocketl_allow)
 		{
-			level.weaponnames[29] = "panzerschreck_mp";
+			level.weaponnames[level.weaponnames.size] = "panzerschreck_mp";
 		}
 	}
 

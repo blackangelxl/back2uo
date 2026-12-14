@@ -6,7 +6,8 @@
 	and runs the auto team balance (scr_teambalance; per round in sd, every minute otherwise).
 	Uses level.teambalance, level.teamlimit, level.maxclients and self.pers["teamTime"].
 	Back2Uo adds addTestClients() / TestClient() for test bots (back2uo_testbots_active,
-	back2uo_testbots), started from back2uo\_back2uo_player.gsc.
+	back2uo_testbots), started from back2uo\_back2uo_player.gsc, and back2uo_addtestclients()
+	for the admin command b2u_botjoin.
 	Stock CoD2 script, modified for Back2Uo. Mod changes are marked with 'Back2Uo:' comments.
 */
 
@@ -741,6 +742,58 @@ addTestClients()
 			ent[i] thread TestClient(team);
 		}
 	}
+}
+
+/*
+=============
+back2uo_addtestclients
+
+Back2Uo: adds test bots during the game (admin command b2u_botjoin). Each bot joins the
+team with fewer players at that moment, so the teams stay even; allies on a tie.
+Called from back2uo\_back2uo_admin.gsc.
+Params: count - number of bots to add
+Returns: number of bots added; less than count when the server is full
+=============
+*/
+back2uo_addtestclients(count)
+{
+	allies = 0;
+	axis = 0;
+
+	players = getentarray("player", "classname");
+	for(i = 0; i < players.size; i++)
+	{
+		if(!isdefined(players[i].pers["team"])) continue;
+
+		if(players[i].pers["team"] == "allies") allies++;
+		else if(players[i].pers["team"] == "axis") axis++;
+	}
+
+	added = 0;
+
+	for(i = 0; i < count; i++)
+	{
+		bot = addtestclient();
+
+		// addtestclient() returns undefined when the server is full
+		if(!isdefined(bot)) break;
+
+		if(allies <= axis)
+		{
+			team = "allies";
+			allies++;
+		}
+		else
+		{
+			team = "axis";
+			axis++;
+		}
+
+		bot thread TestClient(team);
+		added++;
+	}
+
+	return added;
 }
 
 /*

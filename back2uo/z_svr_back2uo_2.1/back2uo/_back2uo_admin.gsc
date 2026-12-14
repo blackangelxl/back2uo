@@ -20,6 +20,8 @@
 			test bots attack (1) or only walk the map (0); sets cvar back2uo_testbots_attack
 		/openscriptmenu -1 b2u_botskill:<1-3>:<password>
 			test bot skill 1 easy, 2 normal, 3 hard, also for living bots; sets cvar back2uo_testbots_skill
+		/openscriptmenu -1 b2u_botjoin:<count>:<password>
+			adds <count> test bots (1-64, as many as there are free slots), each to the team with fewer players
 	Handled by back2uo_admin_menuresponse() from maps\mp\gametypes\_menus::onMenuResponse.
 	Results are written to the server log as "B2U;admin;..." (back2uo_logprint 1).
 */
@@ -70,6 +72,7 @@ back2uo_admin_menuresponse(response)
 	case "b2u_snowfx": self back2uo_admin_weather("snow"); break;
 	case "b2u_botattack": self back2uo_admin_botattack(command["value"]); break;
 	case "b2u_botskill": self back2uo_admin_botskill(command["value"]); break;
+	case "b2u_botjoin": self back2uo_admin_botjoin(command["value"]); break;
 	}
 
 	return true;
@@ -80,7 +83,7 @@ back2uo_admin_menuresponse(response)
 back2uo_admin_command
 
 Splits an admin command at ":": "<name>:<password>" or "<name>:<value>:<password>"
-(b2u_airplanes, b2u_botattack, b2u_botskill).
+(b2u_airplanes, b2u_botattack, b2u_botskill, b2u_botjoin).
 The password is the rest of the line, so it may contain ":" itself.
 Params: response - menu response
 Returns: array ["name"], ["value"] ("" for commands without a value), ["password"];
@@ -109,6 +112,7 @@ back2uo_admin_command(response)
 	case "b2u_snowfx":
 	case "b2u_botattack":
 	case "b2u_botskill":
+	case "b2u_botjoin":
 		break;
 
 	default:
@@ -119,7 +123,7 @@ back2uo_admin_command(response)
 	i++;
 
 	value = "";
-	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill")
+	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill" || name == "b2u_botjoin")
 	{
 		for(; i < response.size; i++)
 		{
@@ -434,6 +438,44 @@ back2uo_admin_botskill(value)
 	names[2] = "normal";
 	names[3] = "hard";
 	self iprintln("Back2Uo: bot skill " + skill + " (" + names[skill] + ")");
+}
+
+/*
+=============
+back2uo_admin_botjoin
+
+Adds test bots during the game, each to the team with fewer players (see
+maps\mp\gametypes\_teams::back2uo_addtestclients). Stops early when the server is full.
+Does not change the cvar back2uo_testbots: the next map starts with the configured count again.
+Called on: self = player (gets the messages)
+Params: value - bot count as string, "1" - "64"
+=============
+*/
+back2uo_admin_botjoin(value)
+{
+	count = back2uo_admin_toint(value);
+
+	if(!isdefined(count) || count < 1 || count > 64)
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
+		self iprintln("Back2Uo: bot count must be 1-64");
+		return;
+	}
+
+	if(!game["back2uo_testbots_enable"])
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
+		self iprintln("Back2Uo: test bots are disabled");
+		return;
+	}
+
+	added = maps\mp\gametypes\_teams::back2uo_addtestclients(count);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " count=" + count + " added=" + added);
+
+	if(added == 0) self iprintln("Back2Uo: no bot added, server is full");
+	else if(added < count) self iprintln("Back2Uo: " + added + " of " + count + " bots added, server is full");
+	else self iprintln("Back2Uo: " + added + " bots added");
 }
 
 /*

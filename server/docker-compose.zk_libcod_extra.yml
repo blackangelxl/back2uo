@@ -1,0 +1,68 @@
+services:
+  cod2_main_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: "${cod2_setup_dir:?cod2_setup_dir ist nicht gesetzt (docker compose --env-file ../.env)}/main"
+        target: /source
+        read_only: true
+      - cod2_main:/dest
+    command: ["cp", "-au", "/source/.", "/dest/"]
+    restart: "no"
+
+  cod2_back2uo_sync:
+    image: alpine:3.24
+    volumes:
+      - type: bind
+        source: ../dist/back2uo
+        target: /source
+        read_only: true
+      - back2uo:/dest
+    # The plain cod2-server image has the cod2-server extra module (graph*,
+    # getPlayersByViewOriginInRange), but not the Back2Uo extra modules of server/Dockerfile
+    # (setBinocularsBlocked, setTurretFireBlocked), so z_svr_back2uo_2.1_libcod_ext_b2u.iwd
+    # would not compile there: leave it out.
+    command: ["sh", "-c", "cp -au /source/. /dest/ && rm -f /dest/z_svr_back2uo_2.1_libcod_ext_b2u.iwd"]
+    restart: "no"
+
+  cod2_server:
+    image: ghcr.io/rutkowski-tomasz/cod2-server-1.3:0.35
+    container_name: cod2-server
+    restart: always
+    ports:
+      - 28970:28970
+      - 28970:28970/udp
+    depends_on:
+      cod2_main_sync:
+        condition: service_completed_successfully
+      cod2_back2uo_sync:
+        condition: service_completed_successfully
+    volumes:
+      - back2uo:/cod2/back2uo:ro
+      - cod2_main:/cod2/main:ro
+      #- cod2_library:/cod2/library:ro
+    environment:
+      PARAMS_BEFORE: "+exec cod2server.cfg"
+      COD2_SET_fs_homepath: "/cod2/home"
+      COD2_SET_fs_library: "library"
+      COD2_SET_fs_game: "back2uo"
+      COD2_SET_loc_language: 2
+      COD2_SET_dedicated: 1
+      COD2_SET_sv_cheats: 1
+      COD2_SET_net_ip: "0.0.0.0"
+      COD2_SET_net_port: 28970
+    stdin_open: true
+    tty: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "10"
+
+volumes:
+  back2uo:
+    name: back2uo
+  cod2_main:
+    name: cod2_main
+  cod2_library:
+    name: cod2_library

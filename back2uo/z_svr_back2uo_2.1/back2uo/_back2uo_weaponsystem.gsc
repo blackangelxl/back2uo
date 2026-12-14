@@ -1235,11 +1235,43 @@ back2uo_turret_heatstep(heat, overheated, firing, dt, firetime, cooldown)
 
 /*
 =============
+back2uo_turret_kickgunner
+
+Waits delay seconds, then takes the player off the MG with stopUseTurret, but only if the
+player still uses one of the turrets of this MG position by then.
+Called on: self = player; mg = first turret entity of the MG position (back2uo_turretgroup)
+=============
+*/
+back2uo_turret_kickgunner(mg, delay)
+{
+	self endon("disconnect");
+	self endon("killed_player");
+
+	wait delay;
+
+	if(!isdefined(mg) || !isAlive(self)) return;
+
+	for(i = 0; i < mg.back2uo_turretgroup.size; i++)
+	{
+		turret = mg.back2uo_turretgroup[i];
+		if(!isdefined(turret)) continue;
+
+		owner = turret back2uo\_back2uo_libcod::back2uo_libcod_getturretowner();
+		if(isdefined(owner) && owner == self)
+		{
+			self back2uo\_back2uo_libcod::back2uo_libcod_stopuseturret();
+			return;
+		}
+	}
+}
+
+/*
+=============
 back2uo_turret_overheat
 
 Heat loop of one MG position (every 0.1 s). Finds the gunner of the group with
 getTurretOwner, counts the time the fire key is held, blocks the fire key while overheated
-and plays the smoke from 60 % heat (denser the hotter, see back2uo_turret_smokeinterval)
+(and takes the gunner off the MG with stopUseTurret 3 s after the block starts) and plays the smoke from 60 % heat (denser the hotter, see back2uo_turret_smokeinterval)
 and a hissing loop (mg_overheat_hiss) for the whole cooldown.
 The block is taken back from a gunner who leaves the MG or once it has cooled down.
 Called on: first turret entity of an MG position (back2uo_turretgroup)
@@ -1304,6 +1336,7 @@ back2uo_turret_overheat()
 		if(isdefined(want) && !isdefined(blocked))
 		{
 			want back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(true);
+			want thread back2uo_turret_kickgunner(self, 3);
 			blocked = want;
 		}
 
