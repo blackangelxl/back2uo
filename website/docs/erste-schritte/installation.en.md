@@ -10,6 +10,8 @@ Create the folder `back2uo` in the Call of Duty 2 main directory and copy the co
 | `z_back2uo_2.1_client.iwd` | Menus, images, effects, weapons, sounds (client) |
 | `z_svr_back2uo_2.1.iwd` | Server scripts (GSC) |
 | `z_svr_back2uo_2.1_libcod.iwd` | zk_libcod functions, only for servers with zk_libcod |
+| `z_svr_back2uo_2.1_libcod_ext.iwd` | cod2-server extra module (bot path finding, enemy search), only for cod2-server |
+| `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` | Back2Uo extra modules (binocular lock, MG fire block), only for servers built from `server/Dockerfile` |
 | `localized_english_iw15.iwd` | English texts and voice output |
 | `localized_german_iw15.iwd` | German texts and voice output |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
@@ -62,14 +64,18 @@ Some features need [zk_libcod](https://github.com/ibuddieat/zk_libcod) on the se
 === "With zk_libcod"
 
     - Keep `z_svr_back2uo_2.1_libcod.iwd` and put `exec zk_libcod.cfg` in the server config.
-    - In addition, zk_libcod must be compiled with the extra modules that
+    - Keep `z_svr_back2uo_2.1_libcod_ext.iwd` only if the server has the extra module of
+      [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) (`graph*` pathfinding,
+      `getPlayersByViewOriginInRange`), e.g. `ghcr.io/rutkowski-tomasz/cod2-server-1.3`.
+    - Keep `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` only if the Back2Uo modules that
       [`server/Dockerfile`](https://github.com/blackangelxl/back2uo/blob/feature/test-driven/server/Dockerfile)
-      adds: `setBinocularsBlocked`, the turret fire block, the `graph*` pathfinding and
-      `getPlayersByViewOriginInRange`. With plain zk_libcod the libcod iwd does not compile.
+      adds are compiled in as well (`setBinocularsBlocked`, MG fire block).
+    - **Delete** an ext iwd whose functions the server lacks, otherwise the scripts do not compile.
+      Without `_ext`, bot paths and enemy search run in script; without `_ext_b2u`, binocular lock and MG fire block are missing.
 
 === "Without zk_libcod"
 
-    - **Delete** `z_svr_back2uo_2.1_libcod.iwd`, otherwise the scripts do not compile.
+    - **Delete** `z_svr_back2uo_2.1_libcod.iwd` and both `z_svr_back2uo_2.1_libcod_ext*.iwd`, otherwise the scripts do not compile.
     - The mod then uses fallback functions (`_back2uo_libcod_fallback.gsc`).
 
 | Feature | With zk_libcod | Without zk_libcod |

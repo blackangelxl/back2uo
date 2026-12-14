@@ -10,6 +10,8 @@ Erstelle im Call-of-Duty-2-Hauptverzeichnis den Ordner `back2uo` und kopiere den
 | `z_back2uo_2.1_client.iwd` | Menüs, Bilder, Effekte, Waffen, Sounds (Client) |
 | `z_svr_back2uo_2.1.iwd` | Server-Skripte (GSC) |
 | `z_svr_back2uo_2.1_libcod.iwd` | zk_libcod-Funktionen, nur für Server mit zk_libcod |
+| `z_svr_back2uo_2.1_libcod_ext.iwd` | cod2-server-Extra-Modul (Bot-Wegfindung, Gegnersuche), nur für cod2-server |
+| `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` | Back2Uo-Extra-Module (Fernglas-Sperre, MG-Feuersperre), nur für Server aus `server/Dockerfile` |
 | `localized_english_iw15.iwd` | Englische Texte und Sprachausgabe |
 | `localized_german_iw15.iwd` | Deutsche Texte und Sprachausgabe |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
@@ -62,14 +64,18 @@ Einige Funktionen brauchen [zk_libcod](https://github.com/ibuddieat/zk_libcod) a
 === "Mit zk_libcod"
 
     - `z_svr_back2uo_2.1_libcod.iwd` behalten und `exec zk_libcod.cfg` in der Serverconfig.
-    - Zusätzlich müssen die Extra-Module in zk_libcod kompiliert sein, die
-      [`server/Dockerfile`](https://github.com/blackangelxl/back2uo/blob/feature/test-driven/server/Dockerfile)
-      einbaut: `setBinocularsBlocked`, der Turret-Feuerblock, die `graph*`-Wegfindung und
-      `getPlayersByViewOriginInRange`. Mit reinem zk_libcod kompiliert die libcod-iwd nicht.
+    - `z_svr_back2uo_2.1_libcod_ext.iwd` nur behalten, wenn der Server das Extra-Modul von
+      [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) hat (`graph*`-Wegfindung,
+      `getPlayersByViewOriginInRange`), z. B. `ghcr.io/rutkowski-tomasz/cod2-server-1.3`.
+    - `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` nur behalten, wenn zusätzlich die Back2Uo-Module eingebaut sind,
+      die [`server/Dockerfile`](https://github.com/blackangelxl/back2uo/blob/feature/test-driven/server/Dockerfile)
+      hinzufügt (`setBinocularsBlocked`, MG-Feuersperre).
+    - Eine ext-iwd, deren Funktionen dem Server fehlen, **löschen**, sonst kompilieren die Skripte nicht.
+      Ohne `_ext` laufen Bot-Wege und Gegnersuche per Skript, ohne `_ext_b2u` fehlen Fernglas-Sperre und MG-Feuersperre.
 
 === "Ohne zk_libcod"
 
-    - `z_svr_back2uo_2.1_libcod.iwd` **löschen**, sonst kompilieren die Skripte nicht.
+    - `z_svr_back2uo_2.1_libcod.iwd` und beide `z_svr_back2uo_2.1_libcod_ext*.iwd` **löschen**, sonst kompilieren die Skripte nicht.
     - Die Mod nutzt dann Ersatzfunktionen (`_back2uo_libcod_fallback.gsc`).
 
 | Funktion | Mit zk_libcod | Ohne zk_libcod |
