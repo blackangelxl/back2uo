@@ -33,8 +33,8 @@ services:
     ports:
       - "20500:20500/udp"
       - "20510:20510/udp"
-      - "28961:28960/tcp"
-      - "28961:28960/udp"
+      - "28970:28970/tcp"
+      - "28970:28970/udp"
     # Mount required game files
     depends_on:
       cod2_main_sync:
@@ -50,7 +50,7 @@ services:
         "+set", "fs_game", "back2uo",
         "+set", "dedicated", "1",
         "+set", "loc_language", "2",
-        "+set", "net_port", "28960",
+        "+set", "net_port", "28970",
         "+set", "net_ip", "0.0.0.0",
         "+set", "sv_cheats", "1",
         "+set", "sv_punkbuster", "0",
