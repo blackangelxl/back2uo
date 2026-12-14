@@ -41,6 +41,10 @@ back2uo/                          fs_game folder contents
     maps/mp/mp_*_fx.gsc           stock map FX scripts, adapted
   z_svr_back2uo_2.1_libcod/       -> z_svr_back2uo_2.1_libcod.iwd  zk_libcod function wrappers
                                      (replace the stock fallback stub, see Install)
+  z_svr_back2uo_2.1_libcod_ext/   -> z_svr_back2uo_2.1_libcod_ext.iwd  calls of the cod2-server
+                                     extra module (graph*, getPlayersByViewOriginInRange)
+  z_svr_back2uo_2.1_libcod_ext_b2u/ -> z_svr_back2uo_2.1_libcod_ext_b2u.iwd  calls of the Back2Uo
+                                     extra modules of server/Dockerfile (see Install)
   z_back2uo_2.1_client/           -> z_back2uo_2.1_client.iwd   menus, images, FX, weapons, sounds
   localized_english_iw15/         -> localized_english_iw15.iwd English strings and voice sounds
   localized_german_iw15/          -> localized_german_iw15.iwd  German strings and voice sounds
@@ -112,16 +116,27 @@ set logfile "1"
 set g_log "games_mp.log"
 ```
 
-Server without [zk_libcod](https://github.com/ibuddieat/zk_libcod): delete `z_svr_back2uo_2.1_libcod.iwd`,
-otherwise the scripts do not compile. The mod then uses its fallbacks
+Server without [zk_libcod](https://github.com/ibuddieat/zk_libcod): delete `z_svr_back2uo_2.1_libcod.iwd`
+and `z_svr_back2uo_2.1_libcod_ext*.iwd`, otherwise the scripts do not compile. The mod then uses its fallbacks
 (`_back2uo_libcod_fallback.gsc`): the sprint swaps to the `_sprint` weapon instead of raising
 the player's speed, and test bots stand still.
 
-`z_svr_back2uo_2.1_libcod.iwd` also needs the extra modules that [`server/Dockerfile`](server/Dockerfile)
-compiles into zk_libcod: `setBinocularsBlocked` (`server/extra/`) and, from
-[cod2-server](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra), the
-`graph*` path finding (bot paths and nearest waypoint in C++) and `getPlayersByViewOriginInRange`
-(bot enemy search). With plain zk_libcod it does not compile either.
+The libcod .iwds depend on the server build; an .iwd whose functions the server lacks stops
+the scripts from compiling, so delete it:
+
+| Server | `_libcod.iwd` | `_libcod_ext.iwd` | `_libcod_ext_b2u.iwd` | Compose file |
+|---|---|---|---|---|
+| CoD2 1.3 without zk_libcod (`bgauduch/cod2server:1_3_nodelay`) | delete | delete | delete | `server/docker-compose.raw.yml` |
+| plain zk_libcod (`bgauduch/cod2server:*-ibuddieat`) | keep | delete | delete | `server/docker-compose.libcod.yml` |
+| [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`) | keep | keep | delete | `server/docker-compose.libcod_extra.yml` |
+| [`server/Dockerfile`](server/Dockerfile) (cod2-server + Back2Uo modules) | keep | keep | keep | `server/docker-compose.yml` |
+
+- `_libcod_ext.iwd`: the `graph*` path finding (bot paths and nearest waypoint in C++) and
+  `getPlayersByViewOriginInRange` (bot enemy search) of the
+  [cod2-server extra module](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra).
+  Without it, bot paths and enemy search run in GSC.
+- `_libcod_ext_b2u.iwd`: `setBinocularsBlocked` and `setTurretFireBlocked` (`server/extra/`).
+  Without it, there is no binocular lock and no fire block of the overheated MG.
 
 Keep both `localized_*_iw15.iwd` files on the server, so English and German clients get text and sounds in their language.
 Clients download the mod through auto-download (`sv_allowDownload`). Optionally, players without auto-download are kicked (`back2uo_autodownload`).
