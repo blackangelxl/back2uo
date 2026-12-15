@@ -80,15 +80,37 @@ back2uo_playerpoints_system(wert)
 		break;
 	}
 
-	// pers["score"] survives rounds; score is the scoreboard value.
-	self.pers["score"] = self.pers["score"] + bonus;
-	self.score = self.pers["score"];
-	self notify("update_playerhud_score");
+	self back2uo_addscore(bonus);
 
 	if(bonus != 0)
 	{
 		self iprintln(&"BACK2UOMOD_RANKINGPOINTS_ADD", msg);
 	}
+}
+
+/*
+=============
+back2uo_addscore
+
+Adds points to the player's score. sd.gsc keeps the score in pers["score"], which survives
+the rounds; dm, tdm, ctf and hq keep it in score only, there pers["score"] is undefined.
+Called on: player
+Params: points - points to add (negative to subtract)
+=============
+*/
+back2uo_addscore(points)
+{
+	if(isdefined(self.pers["score"]))
+	{
+		self.pers["score"] = self.pers["score"] + points;
+		self.score = self.pers["score"];
+	}
+	else
+	{
+		self.score = self.score + points;
+	}
+
+	self notify("update_playerhud_score");
 }
 
 /*
@@ -110,9 +132,7 @@ back2uo_givepoints_toplayer(team, points)
 
 		if(isAlive(player) && player.pers["team"] == team)
 		{
-			player.pers["score"] = player.pers["score"] + points;
-			player.score = player.pers["score"];
-			player notify("update_playerhud_score");
+			player back2uo_addscore(points);
 
 			if(points != 0)
 			{
@@ -138,17 +158,7 @@ back2uo_losepoints_ofplayer(points)
 
 	if(isdefined(self))
 	{
-		if(isdefined(self.pers["score"]))
-		{
-			self.pers["score"] = self.pers["score"] - points;
-			self.score = self.pers["score"];
-		}
-		else
-		{
-			self.score = self.score - points;
-		}
-
-		self notify("update_playerhud_score");
+		self back2uo_addscore(0 - points);
 
 		// Note: the message always says "suicide", also for teamkills.
 		if(points != 0)
