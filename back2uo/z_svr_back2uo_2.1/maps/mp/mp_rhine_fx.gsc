@@ -85,11 +85,13 @@ Back2Uo: each group only runs when it was loaded in precacheFX().
 */
 ambientFX()
 {
-	// Note: these fog banks are outside any switch, but their effect is only loaded
-	// when back2uo_ambientsmokefx is on (see precacheFX).
-	maps\mp\_fx::loopfx("fogbank_small_duhoc", (1568,2712,-47), 2, (1568,2712,52));
-	maps\mp\_fx::loopfx("fogbank_small_duhoc", (-1102,1725,-27), 2, (-1102,1725,72));
-	maps\mp\_fx::loopfx("fogbank_small_duhoc", (567,3433,-52), 2, (567,3433,47));
+	// Fog banks: their effect is only loaded with back2uo_ambientsmokefx on (see precacheFX)
+	if(level.back2uo_ambientsmokefx)
+	{
+		maps\mp\_fx::loopfx("fogbank_small_duhoc", (1568,2712,-47), 2, (1568,2712,52));
+		maps\mp\_fx::loopfx("fogbank_small_duhoc", (-1102,1725,-27), 2, (-1102,1725,72));
+		maps\mp\_fx::loopfx("fogbank_small_duhoc", (567,3433,-52), 2, (567,3433,47));
+	}
 	// Disabled: thin black smoke plume.
 	//maps\mp\_fx::loopfx("thin_black_smoke_M", (266,620,280), 1, (266,620,379));
 
