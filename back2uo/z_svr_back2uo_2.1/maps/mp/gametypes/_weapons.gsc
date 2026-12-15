@@ -1302,7 +1302,7 @@ getWeaponBasedGrenadeCount(weapon)
 
 	case "colt_mp":
 	case "webley_mp":
-	// Note: lowercase, never matches "TT30_mp" (it still gets 1 via default).
+	case "TT30_mp":
 	case "tt30_mp":
 	case "luger_mp":
 
@@ -1517,7 +1517,7 @@ isMainWeapon(weapon)
 
 	case "colt_mp":
 	case "webley_mp":
-	// Note: lowercase, never matches "TT30_mp", so the TT30 returns false here.
+	case "TT30_mp":
 	case "tt30_mp":
 	case "luger_mp":
 
@@ -1772,13 +1772,16 @@ restrictWeaponByServerCvars(response)
 		}
 		break;
 
-	// Note: lowercase; a "TT30_mp" response does not match and falls to default (restricted).
+	// The pistol menu sends "tt30_mp"; the rest of the scripts use "TT30_mp"
+	case "TT30_mp":
 	case "tt30_mp":
 		if(!getcvarint("scr_allow_TT30"))
 		{
 			//self iprintln("TT30's are restricted");
 			response = "restricted";
 		}
+		else
+			response = "TT30_mp";
 		break;
 
 	// Note: response is never set to "restricted" here, so scr_allow_luger has no effect.
@@ -1978,7 +1981,7 @@ getWeaponName(weapon)
 		weaponname = "Webley";
 		break;
 
-	// Note: lowercase, never matches "TT30_mp".
+	case "TT30_mp":
 	case "tt30_mp":
 		weaponname = "TT30";
 		break;

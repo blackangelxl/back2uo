@@ -304,7 +304,7 @@ back2uo_main()
 	level.back2uo_medipacks_health1 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health1", 25, 1, 100, "int");
 	level.back2uo_medipacks_health2 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health2", 50, 1, 100, "int");
 	level.back2uo_medipacks_health3 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health3", 75, 1, 100, "int");
-	level.back2uo_medipacks_hide = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_hide", 35, 0, 999, "int");
+	level.back2uo_medipacks_hide = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_hide", 35, 0, 120, "int");
 	level.back2uo_medipacks_pickup = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_pickup", 0, 0, 1, "int");
 
 	// --- Helmet popping ---
@@ -523,9 +523,9 @@ back2uo_main()
 	game["back2uo_weaponsystem_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_weaponsetup_active", 1, 0, 1);
 
 	// Allowed weapon class (0 = all), pistol/turret/binocular/shotgun availability
-	level.back2uo_weapon_limit = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weapons_allow", 0, 0, 4, "float");
+	level.back2uo_weapon_limit = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weapons_allow", 0, 0, 4, "int");
 	level.back2uo_pistel_unammo = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistolonly_unammo", 1, 0, 1, "int");
-	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "float");
+	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "int");
 	level.back2uo_turret_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_allow", 1, 0, 1, "float");
 
 	// MG overheat: seconds of continuous fire until the MG stops, seconds to cool down from
