@@ -747,8 +747,10 @@ bot_navigate()
 bot_plan
 
 Plans a path from the nearest visible waypoint to a goal: the last seen enemy position
-(within 10 seconds), else a random waypoint. Tries 5 goals, as some maps have waypoints
-that cannot reach each other.
+(within 10 seconds), else a random waypoint. Only goals in the same part of the waypoint
+graph count (some maps have islands of waypoints); up to 5 are tried. Without a path the
+bot waits a moment and does not start at that node again for a while, so it does not plan
+again every frame.
 Called on: self = bot (threaded)
 =============
 */
@@ -762,18 +764,39 @@ bot_plan()
 	self.b2ubot.planning = true;
 
 	start = bot_start_node();
-	path = undefined;
+	goals = [];
 
-	for(attempt = 0; attempt < 5 && !isdefined(path); attempt++)
+	if(isdefined(self.b2ubot.lastseenpos) && gettime() - self.b2ubot.lastseentime < 10000)
 	{
-		if(attempt == 0 &&isdefined(self.b2ubot.lastseenpos) && gettime() - self.b2ubot.lastseentime < 10000)
-			goal = back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(self.b2ubot.lastseenpos);
-		else
-			goal = randomint(level.back2uo_wp_count);
+		goal = back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(self.b2ubot.lastseenpos);
+		if(goal != start && back2uo\bots\_back2uo_waypoints::back2uo_wp_connected(start, goal)) goals[goals.size] = goal;
+	}
 
-		if(goal == start) continue;
+	// Random goals: a few draws each, as small parts rarely hit
+	for(tries = 0; tries < 20 && goals.size < 5; tries++)
+	{
+		goal = randomint(level.back2uo_wp_count);
+		if(goal != start && back2uo\bots\_back2uo_waypoints::back2uo_wp_connected(start, goal)) goals[goals.size] = goal;
+	}
 
-		path = back2uo\bots\_back2uo_waypoints::back2uo_wp_path(start, goal);
+	path = undefined;
+	if(goals.size)
+	{
+		request = spawnstruct();
+		request thread back2uo\bots\_back2uo_waypoints::back2uo_wp_path_request(start, goals);
+
+		// Polled, not waittill: with the zk_libcod graph the request is done before this line
+		for(waited = 0; !isdefined(request.finished) && waited < 200; waited++)
+			wait .05;
+
+		path = request.path;
+	}
+
+	if(!isdefined(path))
+	{
+		// Island or dead end: start elsewhere next time, and not right away
+		self.b2ubot.avoid[start] = gettime() + 15000;
+		self.b2ubot.waituntil = gettime() + 1000 + randomint(1000);
 	}
 
 	self.b2ubot.path = path;
