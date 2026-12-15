@@ -11,12 +11,14 @@
 back2uo_client_autodownload_init
 
 Shows the "client autodownload disabled" notice to the player every 12 seconds.
-The loop has no end condition other than the player entity going away.
+Ends when the player disconnects.
 Called on: self = player (threaded on connect)
 =============
 */
 back2uo_client_autodownload_init()
 {
+	self endon("disconnect");
+
 	if(!game["back2uo_autodownload_enable"]) return;
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Client Autodownload", "Run");
@@ -26,7 +28,7 @@ back2uo_client_autodownload_init()
 
 	for(;;)
 	{
-		if(isdefined(self)) self iprintlnbold(&"EXE_AUTODL_CLIENTDISABLED");
+		self iprintlnbold(&"EXE_AUTODL_CLIENTDISABLED");
 
 		wait 12;
 	}

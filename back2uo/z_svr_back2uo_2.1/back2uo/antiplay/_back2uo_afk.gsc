@@ -196,8 +196,7 @@ back2uo_switchspec()
 						player thread maps\mp\gametypes\ctf::spawnSpectator();
 					}
 
-					// Note: self is the level here, not the moved player
-					self notify("joined_spectators");
+					player notify("joined_spectators");
 				}
 			}
 
