@@ -199,7 +199,7 @@ back2uo_artilleryfx_fire(binopositarget, selftarget_x, selftarget_y)
 		if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
 		// Hide the artillery icon in the client UI.
-		self setClientCvar("back2uo_ui_artillery_icon", 0);
+		self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 		// The caller's team at fire time decides friendly fire (not the team at impact)
 		thread back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, self.pers["team"]);
@@ -272,7 +272,9 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 	// Shell flight time before the first impacts.
 	wait 4 + randomfloatrange(1, 4);
 
-	while(art_wait < randomintrange(2, 3))
+	// 2 or 3 salvos (randomintrange excludes its upper bound)
+	salvos = randomintrange(2, 4);
+	while(art_wait < salvos)
 	{
 		// Shift the aim point for salvo 2 (+0..99) and salvo 3 (-100..-199 from that).
 		if(art_wait == 1) binopositarget = binopositarget + (randomintrange(1, 100), randomintrange(1, 100), 0);
@@ -287,7 +289,9 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 		}
 		else
 		{
-			level.back2uo_artillery_count2 = randomintrange(3, level.back2uo_artillery_count);
+			// 3 up to the set count; a count below 3 fires exactly that many
+			if(level.back2uo_artillery_count <= 3) level.back2uo_artillery_count2 = level.back2uo_artillery_count;
+			else level.back2uo_artillery_count2 = randomintrange(3, level.back2uo_artillery_count + 1);
 		}
 
 		back2uo\_back2uo_cvars::back2uo_logevent("artillery", "salvo", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " salvo=" + (art_wait + 1) + " shells=" + level.back2uo_artillery_count2 + " target=" + back2uo\_back2uo_cvars::back2uo_logvec(binopositarget));

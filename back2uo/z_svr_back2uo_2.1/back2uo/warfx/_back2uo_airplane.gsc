@@ -90,7 +90,7 @@ back2uo_airplanefx_play(count)
 	// Fixed count from the admin command, else 0 = random plane count.
 	if(isdefined(count)) airplane_count = count;
 	else if(level.back2uo_airplanes_count == 0) airplane_count = randomintrange(2, 6);
-	else airplane_count = randomintrange(1, level.back2uo_airplanes_count);
+	else airplane_count = randomintrange(1, level.back2uo_airplanes_count + 1);	// 1 up to the set count
 
 	airplane_flak_fire = randomintrange(1, 5);
 	if (airplane_flak_fire != 3) {
