@@ -111,12 +111,14 @@ back2uo_flakfx_sound(position)
 	back2uo\_back2uo_cvars::back2uo_logprint("Flak Fx Sound", "Run");
 
 	// Temporary sound entity. The one-frame wait lets the spawn reach clients before
-	// the origin is moved. playsound with a notify string sends "sounddone" when finished.
+	// the origin is moved. A fixed wait instead of waittill "sounddone": if that notify never
+	// came, the entity stayed for the rest of the map (one per flak shot). explo_distant02.wav
+	// lasts 2.35 s.
 	flak = spawn ("script_model", (0, 0, 0) );
 	wait 0.05;
 	flak.origin = position;
-	flak playsound ("flak_explosion", "sounddone");
-	flak waittill ("sounddone");
+	flak playsound ("flak_explosion");
+	wait 3;
 	flak delete();
 
 	thread back2uo\_back2uo_sounds::back2uo_soundonplayers("flak_explosion");
