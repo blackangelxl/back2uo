@@ -29,6 +29,7 @@ Die Befehle werden in der Spielerkonsole (`^`) eingegeben:
 | `/openscriptmenu -1 b2u_snowfx:<passwort>` | Schnee an/aus für die aktuelle Runde (ersetzt Regen) |
 | `/openscriptmenu -1 b2u_botattack:<0\|1>:<passwort>` | Test-Bots greifen an (`1`) oder laufen nur herum (`0`) |
 | `/openscriptmenu -1 b2u_botskill:<1-3>:<passwort>` | Bot-Skill 1 = Leicht bis 3 = Schwer, auch für lebende Bots |
+| `/openscriptmenu -1 b2u_botjoin:<anzahl>:<passwort>` | `<anzahl>` Test-Bots hinzufügen (1–64), jeder ins Team mit weniger Spielern |
 
 ## Beispiel
 
