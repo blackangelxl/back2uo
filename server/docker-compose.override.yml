@@ -1,0 +1,18 @@
+# Local development, merged over docker-compose.yml: builds the server image from server/Dockerfile
+# and runs a LAN server with cheats on and PunkBuster off.
+#
+# "docker compose up" in server/ loads this file automatically. With -f it has to be named too:
+#     docker compose --env-file ../.env -f docker-compose.yml -f docker-compose.override.yml up -d
+# tools/test.py does that. Do not copy this file to the public host.
+services:
+  cod2_server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TOMASZ_VERSION: "0.35"
+    environment:
+      # 1 = LAN server: not reported to the master server
+      COD2_SET_dedicated: 1
+      COD2_SET_sv_cheats: 1
+      COD2_SET_sv_punkbuster: 0

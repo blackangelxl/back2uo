@@ -1,0 +1,13 @@
+# Local development, merged over docker-compose.zk_libcod_extra.yml: LAN server with cheats on
+# and PunkBuster off.
+#
+# docker compose does not load this file on its own; name both files:
+#     docker compose --env-file ../.env -f docker-compose.zk_libcod_extra.yml -f docker-compose.zk_libcod_extra.override.yml up -d
+# tools/test.py --server zk_libcod_extra does that. Do not copy this file to the public host.
+services:
+  cod2_server:
+    environment:
+      # 1 = LAN server: not reported to the master server
+      COD2_SET_dedicated: 1
+      COD2_SET_sv_cheats: 1
+      COD2_SET_sv_punkbuster: 0

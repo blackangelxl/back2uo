@@ -1,3 +1,8 @@
+# Public server: pulls the published image and reports to the master server.
+#
+# Local development settings are in docker-compose.override.yml. "docker compose up" without -f
+# loads it automatically, so leave that file out on the public host, or start with
+#     docker compose --env-file ../.env -f docker-compose.yml up -d
 services:
   cod2_main_sync:
     image: alpine:3.24
@@ -14,7 +19,8 @@ services:
     image: alpine:3.24
     volumes:
       - type: bind
-        source: ../dist/back2uo
+        # Mod folder: back2uo/ of the release zip (set back2uo_dir in the .env), default the build output
+        source: "${back2uo_dir:-../dist/back2uo}"
         target: /source
         read_only: true
       - back2uo:/dest
@@ -23,11 +29,6 @@ services:
 
   cod2_server:
     image: ghcr.io/blackangelxl/back2uo-cod2-server:${COD2_SERVER_TAG:-latest}
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        TOMASZ_VERSION: "0.35"
     container_name: cod2-server
     restart: always
     ports:
@@ -44,12 +45,16 @@ services:
       #- cod2_library:/cod2/library:ro
     environment:
       PARAMS_BEFORE: "+exec cod2server.cfg"
+      # Only values the engine reads at start, before cod2server.cfg runs. COD2_SET_* values come
+      # after "+exec cod2server.cfg" and override it; all other server cvars belong in the cfg.
       COD2_SET_fs_homepath: "/cod2/home"
       COD2_SET_fs_library: "library"
       COD2_SET_fs_game: "back2uo"
       COD2_SET_loc_language: 2
-      COD2_SET_dedicated: 1
-      COD2_SET_sv_cheats: 1
+      # 2 = internet server: reports to the master server and shows in the server browser
+      COD2_SET_dedicated: 2
+      COD2_SET_com_hunkMegs: 512
+      COD2_SET_sv_punkbuster: 1
       COD2_SET_net_ip: "0.0.0.0"
       COD2_SET_net_port: 28970
     stdin_open: true
