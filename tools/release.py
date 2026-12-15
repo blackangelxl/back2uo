@@ -1,7 +1,7 @@
 """Pack the Back2Uo release zip from the build output.
 
-The zip contains the contents of dist/back2uo/ (without the *.default.cfg and *.dev.cfg
-files), the docs from docs/ and the LICENSE:
+The zip contains the contents of dist/back2uo/ (without the *.default.cfg, *.dev.cfg and
+*.test.cfg files), the docs from docs/ and the LICENSE:
 
     back2uo/    .iwd archives and config files, ready for the CoD2 install directory
     docs/       ReadMe and Index, English and German
@@ -25,7 +25,8 @@ DIST = os.path.join(ROOT, "dist", "back2uo")
 DOCS = os.path.join(ROOT, "docs")
 LICENSE = os.path.join(ROOT, "LICENSE")
 OUT = os.path.join(ROOT, "dist-release")
-EXCLUDE_SUFFIXES = (".default.cfg", ".dev.cfg")
+# back2uomod.test.cfg holds test values (admin password, bots) and must not ship.
+EXCLUDE_SUFFIXES = (".default.cfg", ".dev.cfg", ".test.cfg")
 VERSION = "2.1"
 
 
@@ -45,6 +46,23 @@ def add_tree(zf, src_dir, prefix):
     return count
 
 
+def check_no_excluded_exec():
+    """Exit if a config in dist/back2uo/ execs an excluded config.
+
+    tools/test.py adds "exec back2uomod.test.cfg" to dist/back2uo/cod2server.cfg; a release
+    packed after a test run would exec a file that is not in the zip.
+    """
+    for name in sorted(os.listdir(DIST)):
+        if not name.lower().endswith(".cfg") or name.lower().endswith(EXCLUDE_SUFFIXES):
+            continue
+        with open(os.path.join(DIST, name), encoding="utf-8", errors="replace") as f:
+            for number, line in enumerate(f, 1):
+                words = line.split("//")[0].split()
+                if len(words) == 2 and words[0] == "exec" and words[1].lower().endswith(EXCLUDE_SUFFIXES):
+                    sys.exit(f"{name}:{number} execs {words[1]}, which the release leaves out. "
+                             "Rebuild with tools/build.py or pass --build.")
+
+
 def main():
     args = sys.argv[1:]
     version = None
@@ -60,6 +78,7 @@ def main():
 
     if not os.path.isdir(DIST) or not os.listdir(DIST):
         sys.exit(f"Build output not found: {DIST} (run tools/build.py or pass --build)")
+    check_no_excluded_exec()
 
     os.makedirs(OUT, exist_ok=True)
     zip_path = os.path.join(OUT, f"back2uo_{version}.zip")
