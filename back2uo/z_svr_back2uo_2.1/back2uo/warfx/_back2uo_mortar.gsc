@@ -202,7 +202,7 @@ back2uo_mortar_draw(wert)
 	// Damage origin is lifted 12 units so the trace is not blocked by the ground.
 	if(level.back2uo_mortar_damage)
 	{
-		radiusDamage(trace["position"] + (0,0,12), level.back2uo_mortar_radius, level.back2uo_mortar_strength, 0);
+		mortar back2uo_mortar_damage(trace["position"] + (0,0,12));
 	}
 
 	// Screen shake: scale 0.25, 2 seconds, radius 1250 units.
@@ -212,6 +212,67 @@ back2uo_mortar_draw(wert)
 	}
 
 	mortar delete();
+}
+
+/*
+=============
+back2uo_mortar_damage
+
+Blast damage of one mortar shell, in place of radiusDamage: radiusDamage has no attacker, so
+the spawn protection of the gametype damage hooks (isPlayer(eAttacker)) never applied, and the
+"wrong place" branch of Callback_PlayerKilled took a point from the victim. Here spawn-protected
+players are skipped and the hit is stamped (back2uo_mortar_killed), so the death costs no point.
+Same falloff as radiusDamage: full damage at the impact, 0 at back2uo_mortar_radius; a wall
+between impact and chest blocks the blast.
+Called on: self = mortar shell (inflictor and attacker of the damage)
+Params: position - impact position
+=============
+*/
+back2uo_mortar_damage(position)
+{
+	radius = level.back2uo_mortar_radius;
+	players = getentarray("player", "classname");
+
+	for(i = 0; i < players.size; i++)
+	{
+		player = players[i];
+
+		if(player.sessionstate != "playing" || !isAlive(player)) continue;
+
+		// back2uo_antiplay_sp_run = spawn protection active (back2uo\antiplay\_back2uo_spawnprotection.gsc)
+		if(isdefined(player.back2uo_antiplay_sp_run) && player.back2uo_antiplay_sp_run) continue;
+
+		dist = distance(player.origin, position);
+		if(dist > radius) continue;
+
+		trace = bulletTrace(position, player.origin + (0,0,40), false, undefined);
+		if(trace["fraction"] != 1) continue;
+
+		iDamage = int(level.back2uo_mortar_strength * (radius - dist) / radius);
+		if(iDamage < 1) continue;
+
+		player.back2uo_mortar_hittime = gettime();
+
+		player finishPlayerDamage(self, self, iDamage, 0, "MOD_EXPLOSIVE", "none", position, vectornormalize(player.origin - position), "none", 0);
+
+		if(isdefined(player) && isAlive(player)) player back2uo\_back2uo_events::back2uo_event_health_changed();
+
+		back2uo\_back2uo_cvars::back2uo_logevent("mortar", "hit", back2uo\_back2uo_cvars::back2uo_logplayer(player) + " damage=" + iDamage + " dist=" + int(dist));
+	}
+}
+
+/*
+=============
+back2uo_mortar_killed
+
+True if the player died from a mortar hit of this or the last server second. The gametype
+Callback_PlayerKilled hooks use it to skip the "wrong place" point.
+Called on: self = player
+=============
+*/
+back2uo_mortar_killed()
+{
+	return isdefined(self.back2uo_mortar_hittime) && gettime() - self.back2uo_mortar_hittime <= 1000;
 }
 
 /*
