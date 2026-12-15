@@ -18,6 +18,8 @@ on:
       - "mkdocs.yml"
       - "website/**"
       - "back2uo/back2uomod.cfg"
+      - "back2uo/z_svr_back2uo_2.1/**/*.gsc"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +47,9 @@ jobs:
       - run: mkdocs build --strict
         env:
           NO_MKDOCS_2_WARNING: "1"
+          # Edit and cfg links point to the branch being built (head_ref in pull requests)
+          DOCS_BRANCH: ${{ github.head_ref || github.ref_name }}
+          DOCS_EDIT_URI: edit/${{ github.head_ref || github.ref_name }}/website/docs/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
