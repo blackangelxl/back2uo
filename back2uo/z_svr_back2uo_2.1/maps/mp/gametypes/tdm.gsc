@@ -671,7 +671,9 @@ Callback_PlayerKilled(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 	{
 		doKillcam = false;
 
-		self.score--;
+		// Back2Uo: no penalty for a death by the ambient mortar fire
+		if(!back2uo\warfx\_back2uo_mortar::back2uo_mortar_killed())
+			self.score--;
 
 		lpattacknum = -1;
 		lpattackname = "";
@@ -1075,8 +1077,7 @@ endMap()
 	{
 		winningteam = "tie";
 		losingteam = "tie";
-		// Note: plain string, not a localized &"..." reference like the other two results.
-		text = "MP_THE_GAME_IS_A_TIE";
+		text = &"MP_THE_GAME_IS_A_TIE";
 	}
 	else if(alliedscore > axisscore)
 	{

@@ -528,7 +528,9 @@ Callback_PlayerKilled(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 	{
 		doKillcam = false;
 
-		self.score--;
+		// Back2Uo: no penalty for a death by the ambient mortar fire
+		if(!back2uo\warfx\_back2uo_mortar::back2uo_mortar_killed())
+			self.score--;
 
 		lpattacknum = -1;
 		lpattackguid = "";
