@@ -677,17 +677,43 @@ Called on: self = player
 */
 back2uo_clear_triggerhud_elements()
 {
-	self setClientCvar("back2uo_ui_medicicon", 0);
+	self back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 	if(isdefined(self.back2uo_weaponpickup)) self.back2uo_weaponpickup.alpha = 0;
-	self setClientCvar("back2uo_ui_weaponpickup_object", 0);
+	self back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 
 	// Release the health pack / weapon pickup targets of the last life
 	self.medi_origin = undefined;
 	self.weapon_origin = undefined;
 
-	self setClientCvar("back2uo_ui_artillery_name", 0);
-	self setClientCvar("back2uo_ui_artillery_meters", 0);
-	self setClientCvar("back2uo_ui_artillery_unknown", 0);
+	self back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 0);
+	self back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+	self back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
+}
+
+/*
+=============
+back2uo_setclientcvar_cached
+
+Sends a client cvar only when its value changed. The pickup and binocular loops run every
+0.1 s; an unconditional setClientCvar there is a reliable server command per pass, which
+fills the client's command buffer (lag, "server command overflow"). Every setter of such a
+cvar has to go through this function, otherwise the cache no longer matches the client.
+Called on: self = player
+Params: name - client cvar name
+		value - new value (int or string)
+=============
+*/
+back2uo_setclientcvar_cached(name, value)
+{
+	// Compared as strings: the same cvar gets ints and strings (weapon pickup object)
+	text = "" + value;
+
+	if(!isdefined(self.back2uo_clientcvars)) self.back2uo_clientcvars = [];
+
+	if(isdefined(self.back2uo_clientcvars[name]) && self.back2uo_clientcvars[name] == text) return;
+
+	self.back2uo_clientcvars[name] = text;
+	self setClientCvar(name, value);
 }
 
 /*

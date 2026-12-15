@@ -695,7 +695,7 @@ back2uo_weaponpickup_player(other, weapon, clipammo, slotammo, object, origin, s
 		if(isdefined(other.pers["sprinting"]) && other.pers["sprinting"] == false && other.back2uo_playerdo == "none")
 		{
 			if(isdefined(other.back2uo_weaponpickup)) other.back2uo_weaponpickup.alpha = 0.8;
-			other setClientCvar("back2uo_ui_weaponpickup_object", weaponinfo[1]);
+			other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", weaponinfo[1]);
 
 			// Lock this weapon as the player's pickup target.
 			other.weapon_origin = origin;
@@ -703,7 +703,7 @@ back2uo_weaponpickup_player(other, weapon, clipammo, slotammo, object, origin, s
 		else
 		{
 			if(isdefined(other.back2uo_weaponpickup)) other.back2uo_weaponpickup.alpha = 0;
-			other setClientCvar("back2uo_ui_weaponpickup_object", 0);
+			other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 		}
 	}
 	else
@@ -825,7 +825,7 @@ back2uo_weaponpickup_release()
 {
 	self.weapon_origin = undefined;
 	if(isdefined(self.back2uo_weaponpickup)) self.back2uo_weaponpickup.alpha = 0;
-	self setClientCvar("back2uo_ui_weaponpickup_object", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 }
 
 /*

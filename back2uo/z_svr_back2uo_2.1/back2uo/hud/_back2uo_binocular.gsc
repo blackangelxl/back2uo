@@ -260,7 +260,7 @@ back2uo_binocular_distance_draw()
 			binopositarget = back2uo\_back2uo_cvars::back2uo_getpositarget();
 
 			// Show the name/meters/unknown labels of the mod's binocular UI.
-			self setClientCvar("back2uo_ui_artillery_name", 1);
+			self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 1);
 
 			if(isdefined(binopositarget))
 			{
@@ -284,8 +284,8 @@ back2uo_binocular_distance_draw()
 					back2uo\_back2uo_cvars::back2uo_logevent("binocular", "measure", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " meters=" + dangerzonemeter + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin) + " target=" + back2uo\_back2uo_cvars::back2uo_logvec(binopositarget) + " artready=" + artready);
 				}
 
-				self setClientCvar("back2uo_ui_artillery_meters", 1);
-				self setClientCvar("back2uo_ui_artillery_unknown", 0);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 1);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 			}
 			else
 			{
@@ -294,8 +294,8 @@ back2uo_binocular_distance_draw()
 					self.back2uo_artlength.alpha = 0;
 				}
 
-				self setClientCvar("back2uo_ui_artillery_meters", 0);
-				self setClientCvar("back2uo_ui_artillery_unknown", 1);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 1);
 			}
 		}
 
@@ -304,7 +304,7 @@ back2uo_binocular_distance_draw()
 		{
 			if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing.alpha = 1;
 
-			self setClientCvar("back2uo_ui_artillery_icon", 1);
+			self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 1);
 		}
 
 		wait (0.1);
@@ -337,13 +337,13 @@ back2uo_binocular_distance_clear()
 
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
-	self setClientCvar("back2uo_ui_artillery_icon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 	if(!game["back2uo_binocularhud_enable"]) return;
 
-	self setClientCvar("back2uo_ui_artillery_name", 0);
-	self setClientCvar("back2uo_ui_artillery_meters", 0);
-	self setClientCvar("back2uo_ui_artillery_unknown", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 
 	if(isdefined(self.back2uo_artlength)) self.back2uo_artlength destroy();
 }
@@ -370,13 +370,13 @@ back2uo_binocular_distance_clear2()
 
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
-	self setClientCvar("back2uo_ui_artillery_icon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 	if(!game["back2uo_binocularhud_enable"]) return;
 
-	self setClientCvar("back2uo_ui_artillery_name", 0);
-	self setClientCvar("back2uo_ui_artillery_meters", 0);
-	self setClientCvar("back2uo_ui_artillery_unknown", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 
 	if(isdefined(self.back2uo_artlength)) self.back2uo_artlength destroy();
 }

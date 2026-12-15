@@ -43,9 +43,9 @@ back2uo_clientset_init()
 	self setClientCvar("back2uo_ui_compassneedle", game["back2uo_compassneedle"]);
 
 	// UI flags for the mod's HUD menu elements (medic and weapon pickup icons).
-	self setClientCvar("back2uo_ui_medicicon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 	self setClientCvar("back2uo_ui_weaponpickup", 0);
-	self setClientCvar("back2uo_ui_weaponpickup_object", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 
 	// UI flags for the serverinfos menu: hide the action info of disabled features, and the whole box if both are off.
 	// back2uo_ui_sprint: 0 = sprint off, 1 = Use key, 2 = Hold Breath key (back2uo_sprint_key 1 with
