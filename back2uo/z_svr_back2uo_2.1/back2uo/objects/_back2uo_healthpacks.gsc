@@ -131,7 +131,7 @@ back2uo_healththink(medihealth_vol, meditype, object, origin)
 		{
 			if(isdefined(targets[i]) && back2uo\_back2uo_weaponsystem::back2uo_pickup_istarget(targets[i].medi_origin, origin) && !back2uo\_back2uo_weaponsystem::back2uo_pickup_inlist(touching, targets[i]))
 			{
-				targets[i] setClientCvar("back2uo_ui_medicicon", 0);
+				targets[i] back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 				targets[i].medi_origin = undefined;
 			}
 		}
@@ -154,14 +154,14 @@ back2uo_healththink(medihealth_vol, meditype, object, origin)
 			// Show the medic icon only within 60 units
 			if(distance(other.origin, origin) < 60 )
 			{
-				other setClientCvar("back2uo_ui_medicicon", 1);
+				other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 1);
 
 				other.medi_origin = origin;
 				targets[targets.size] = other;
 			}
 			else
 			{
-				other setClientCvar("back2uo_ui_medicicon", 0);
+				other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 
 				other.medi_origin = undefined;
 			}
@@ -201,7 +201,7 @@ back2uo_healththink(medihealth_vol, meditype, object, origin)
 				// Pickup message
 				other iprintln(&"GAME_PICKUP_HEALTH", name);
 
-				other setClientCvar("back2uo_ui_medicicon", 0);
+				other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 
 				other.medi_origin = undefined;
 
@@ -219,7 +219,7 @@ back2uo_healththink(medihealth_vol, meditype, object, origin)
 	{
 		if(isdefined(targets[i]) && back2uo\_back2uo_weaponsystem::back2uo_pickup_istarget(targets[i].medi_origin, origin))
 		{
-			targets[i] setClientCvar("back2uo_ui_medicicon", 0);
+			targets[i] back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 			targets[i].medi_origin = undefined;
 		}
 	}
@@ -255,8 +255,9 @@ back2uo_health_buttonpress()
 =============
 back2uo_healthclear
 
-Deletes the health pack after level.back2uo_medipacks_hide seconds.
-A value of 0 keeps the pack until it is picked up.
+Deletes the health pack after level.back2uo_medipacks_hide seconds (1 to 120).
+Every pack has a lifetime: each one is a model, a trigger and a polling thread, and packs that
+stayed until pickup filled the entity limit (1024) on long maps. 0 or less counts as 120.
 Called on: self = health pack script_model
 =============
 */
@@ -266,15 +267,14 @@ back2uo_healthclear()
 
 	if(!isDefined(self)) return;
 
-	// Parsed as (!hide) < 1, which is true for any hide value other than 0
-	if(!level.back2uo_medipacks_hide < 1)
-	{
-		wait level.back2uo_medipacks_hide;
+	lifetime = level.back2uo_medipacks_hide;
+	if(lifetime <= 0 || lifetime > 120) lifetime = 120;
 
-		if(isDefined(self))
-		{
-			back2uo\_back2uo_cvars::back2uo_logevent("healthpack", "expire", "lifetime=" + level.back2uo_medipacks_hide + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
-			self delete();
-		}
+	wait lifetime;
+
+	if(isDefined(self))
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("healthpack", "expire", "lifetime=" + lifetime + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
+		self delete();
 	}
 }

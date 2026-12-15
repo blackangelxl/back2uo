@@ -12,6 +12,7 @@ back2uo_grenadepickup
 
 Pickup logic for a dropped grenade. When a playing player within 60 units has fewer grenades
 of that type than his per-team limit, one grenade is added and the model is removed.
+Spawns no entity of its own; ends with the model.
 Params: grenadetype - grenade weapon name
 		object - the dropped grenade model
 		origin - position of the model
@@ -23,48 +24,48 @@ back2uo_grenadepickup(grenadetype, object, origin, team, name)
 {
 	back2uo\_back2uo_cvars::back2uo_logprint("Grenade can pickup", "Run");
 
-	trigger = spawn("trigger_radius", origin, 0, 100, 100);
-	other = "";
-
+	// Polls the players instead of waiting on a trigger: a "waittill trigger" blocks until someone
+	// comes by, so a drop nobody walks to kept its trigger and thread for the rest of the map.
+	// The loop ends when back2uo_grenadepickup_clear deletes the model.
 	while(isdefined(object))
 	{
 		wait 0.1;
 
-		// Blocks until any entity touches the trigger
-		trigger waittill("trigger", other);
+		if(!isdefined(object)) break;
 
-		if(other.sessionstate == "playing")
+		players = getentarray("player", "classname");
+
+		for(i = 0; i < players.size; i++)
 		{
+			other = players[i];
+
+			if(other.sessionstate != "playing") continue;
+
+			if(distanceSquared(other.origin, origin) >= 3600) continue;
+
 			grenade_count = other getammocount(grenadetype);
 
 			grenade_countmax = other back2uo_grenadepickup_limit(grenadetype, team);
 
-			if(distance(other.origin, origin) < 60 && grenade_count < grenade_countmax)
-			{
-				if(!isDefined(object)) break;
+			if(grenade_count >= grenade_countmax) continue;
 
-				other giveWeapon(grenadetype);
+			other giveWeapon(grenadetype);
 
-				grenade_count = grenade_count + 1;
-				other setWeaponClipAmmo(grenadetype, grenade_count);
+			grenade_count = grenade_count + 1;
+			other setWeaponClipAmmo(grenadetype, grenade_count);
 
-				back2uo\_back2uo_cvars::back2uo_logevent("grenadepickup", "pickup", back2uo\_back2uo_cvars::back2uo_logplayer(other) + " weapon=" + grenadetype + " grenadeteam=" + team + " count=" + grenade_count + " max=" + grenade_countmax + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(origin));
+			back2uo\_back2uo_cvars::back2uo_logevent("grenadepickup", "pickup", back2uo\_back2uo_cvars::back2uo_logplayer(other) + " weapon=" + grenadetype + " grenadeteam=" + team + " count=" + grenade_count + " max=" + grenade_countmax + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(origin));
 
-				other back2uo\_back2uo_sounds::back2uo_playsound("weap_ammo_pickup");
+			other back2uo\_back2uo_sounds::back2uo_playsound("weap_ammo_pickup");
 
-				// Pickup message
-				other iprintln(&"GAME_PICKUP_CLIPONLY_AMMO", name);
+			// Pickup message
+			other iprintln(&"GAME_PICKUP_CLIPONLY_AMMO", name);
 
-				if(isDefined(object)) object delete();
+			object delete();
 
-				if(isdefined(trigger)) trigger delete();
-
-				return;
-			}
+			return;
 		}
 	}
-
-	if(isdefined(trigger)) trigger delete();
 }
 
 /*
