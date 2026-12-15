@@ -8,7 +8,8 @@ site_description: Alle Funktionen und Einstellungen der Back2Uo Mod für Call of
 site_url: https://blackangelxl.github.io/back2uo/
 repo_url: https://github.com/blackangelxl/back2uo
 repo_name: blackangelxl/back2uo
-edit_uri: edit/feature/test-driven/website/docs/
+# Branch of the edit links: set by .github/workflows/docs.yml to the branch being built
+edit_uri: !ENV [DOCS_EDIT_URI, "edit/main/website/docs/"]
 copyright: Back2Uo v2.1 · [GCF]Wulf, [LE|Style]Lejack, -]GCF[-Tool · MIT-Lizenz (ohne Infinity-Ward-Inhalte)
 
 docs_dir: website/docs
