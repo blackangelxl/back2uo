@@ -422,6 +422,10 @@ back2uo_main()
 	level.back2uo_effect["artillery_wood"] = loadfx("fx/explosions/artilleryExp_grass.efx");
 	level.back2uo_effect["artillery_water"] = loadfx("fx/explosions/mortarExp_water.efx");
 
+	// Smoke marker on the marked target: trail of the falling grenade and smoke on the ground
+	level.back2uo_effect["artillery_marker_trail"] = loadfx("fx/back2uo/artillery_marker_trail.efx");
+	level.back2uo_effect["artillery_marker"] = loadfx("fx/back2uo/artillery_marker.efx");
+
 	// Artillery hint text (duplicate of the assignment in the binocular section)
 	level.back2uo_artilm = &"BACK2UOMOD_ARTILLERY_USE";
 
@@ -812,6 +816,9 @@ back2uo_precached()
 
 	// Weapon name used as damage source for artillery hits (warfx\_back2uo_artillery)
 	precacheItem("artillery_mp");
+
+	// Smoke grenade dropped on the marked target
+	PrecacheModel("xmodel/projectile_us_smoke_grenade");
 
 	// --- Weapon pickup hint ---
 
