@@ -4,7 +4,10 @@
 
 Wer in kurzer Zeit oft stirbt, bekommt nach dem nächsten Spawn kurz mehr Kraft:
 
-- **Längerer Sprint:** Die Ausdauer reicht `back2uo_rage_sprint`-mal so lange.
+- **Längerer Sprint:** Die Ausdauer reicht `back2uo_rage_sprint`-mal so lange und erholt sich
+  `back2uo_rage_recovery`-mal so schnell.
+- **Kills verlängern die Wut:** Jeder getötete Gegner bringt `back2uo_rage_killtime` Sekunden dazu,
+  insgesamt dauert die Wut höchstens `back2uo_rage_maxtime` Sekunden.
 - **Weniger Schaden:** Der Spieler nimmt nur `back2uo_rage_damage` Prozent Schaden.
 - **Harter Nahkampf:** Ein Schlag macht `back2uo_rage_melee` Prozent Schaden und schleudert den Gegner
   mit `back2uo_rage_meleepush` Einheiten/s zurück. Wäre der Schlag tödlich, stirbt der Gegner erst bei
@@ -40,8 +43,11 @@ set back2uo_rage_active "1"
 set back2uo_rage_deaths "3"
 set back2uo_rage_window "120"
 set back2uo_rage_time "20"
+set back2uo_rage_killtime "5"
+set back2uo_rage_maxtime "40"
 set back2uo_rage_damage "70"
 set back2uo_rage_sprint "2"
+set back2uo_rage_recovery "2"
 set back2uo_rage_melee "200"
 set back2uo_rage_meleepush "450"
 ```

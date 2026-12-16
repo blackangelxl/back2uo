@@ -4,7 +4,10 @@
 
 A player who dies often in a short time gets a short boost after the next spawn:
 
-- **Longer sprint:** stamina lasts `back2uo_rage_sprint` times as long.
+- **Longer sprint:** stamina lasts `back2uo_rage_sprint` times as long and recovers
+  `back2uo_rage_recovery` times as fast.
+- **Kills extend the rage:** every killed enemy adds `back2uo_rage_killtime` seconds; the rage
+  lasts `back2uo_rage_maxtime` seconds at most.
 - **Less damage:** the player takes only `back2uo_rage_damage` percent damage.
 - **Hard melee:** a hit does `back2uo_rage_melee` percent damage and throws the enemy back with
   `back2uo_rage_meleepush` units/s. If the hit is lethal, the enemy dies when he lands, so the
@@ -39,8 +42,11 @@ set back2uo_rage_active "1"
 set back2uo_rage_deaths "3"
 set back2uo_rage_window "120"
 set back2uo_rage_time "20"
+set back2uo_rage_killtime "5"
+set back2uo_rage_maxtime "40"
 set back2uo_rage_damage "70"
 set back2uo_rage_sprint "2"
+set back2uo_rage_recovery "2"
 set back2uo_rage_melee "200"
 set back2uo_rage_meleepush "450"
 ```
