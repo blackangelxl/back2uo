@@ -240,7 +240,8 @@ back2uo_playerposition_sprint()
 
 			if(self.hud_sprint_height < 36)
 			{
-				self.hud_sprint_height++;
+				// No "++": a rage recovery leaves a float, and "++" only works on ints.
+				self.hud_sprint_height = self.hud_sprint_height + 1;
 
 				// Stamina bar just ran full
 				if(self.hud_sprint_height >= 36)
