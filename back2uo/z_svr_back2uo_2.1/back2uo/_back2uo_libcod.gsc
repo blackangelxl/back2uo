@@ -100,6 +100,12 @@ back2uo_libcod_getvelocity()
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getvelocity();
 }
 
+// Without zk_libcod the velocity of a player cannot be set: returns false, nothing happens
+back2uo_libcod_setvelocity(velocity)
+{
+	return false;
+}
+
 back2uo_libcod_getstance()
 {
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getstance();
