@@ -14,8 +14,9 @@
 	an unmodified zk_libcod (for example bgauduch/cod2server:*-ibuddieat). Functions of extra
 	modules are called through two more files; the versions in this .iwd use the fallbacks, and
 	an extra .iwd replaces each of them with the version that calls the extra functions:
-	- back2uo\_back2uo_libcod_ext.gsc: graph* and getPlayersByViewOriginInRange of the
-	  cod2-server extra module (github.com/rutkowski-tomasz/cod2-server), replaced by
+	- back2uo\_back2uo_libcod_ext.gsc: graph* (zk_libcod v16 or cod2-server) and
+	  getPlayersByViewOriginInRange of the cod2-server extra module
+	  (github.com/rutkowski-tomasz/cod2-server), replaced by
 	  z_svr_back2uo_2.1_libcod_ext.iwd (cod2-server image or server/Dockerfile build)
 	- back2uo\_back2uo_libcod_b2u.gsc: setBinocularsBlocked and setTurretFireBlocked of the
 	  Back2Uo extra modules (server/extra/back2uo_*.cpp), replaced by
@@ -237,6 +238,24 @@ back2uo_libcod_getvelocity()
 	if(back2uo_libcod_active()) return self getVelocity();
 
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getvelocity();
+}
+
+/*
+=============
+back2uo_libcod_setvelocity
+
+Sets the player's velocity vector (units per second), for example to throw the player back.
+Returns true if it was set, false without zk_libcod (then nothing happens).
+Called on: self = player
+=============
+*/
+back2uo_libcod_setvelocity(velocity)
+{
+	if(!back2uo_libcod_active()) return false;
+
+	self setVelocity(velocity);
+
+	return true;
 }
 
 /*
@@ -577,7 +596,7 @@ back2uo_libcod_getplayersbyvieworigininrange(origin, maxdistsq, team)
 
 // --- Path finding graph ---
 //
-// A* graph of the cod2-server extra module (server/extra/gsc_graph.cpp), called through
+// A* graph of zk_libcod v16 or of the cod2-server extra module (gsc_graph.cpp), called through
 // back2uo\_back2uo_libcod_ext.gsc. Graphs live in the server, not in the script: they are
 // deleted on the next map load, but survive a round restart (map_restart).
 // The other functions must only be called with a graph id from back2uo_libcod_graphcreate and
