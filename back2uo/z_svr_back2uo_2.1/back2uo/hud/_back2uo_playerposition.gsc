@@ -243,8 +243,10 @@ back2uo_playerposition_sprint()
 				self.hud_sprint_height++;
 
 				// Stamina bar just ran full
-				if(self.hud_sprint_height == 36)
+				if(self.hud_sprint_height >= 36)
 				{
+					// A rage recovery can leave a fraction of a step
+					self.hud_sprint_height = 36;
 					self.sprint_exhausted = true;
 
 					back2uo\_back2uo_cvars::back2uo_logevent("playerposition", "exhausted", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
@@ -252,9 +254,12 @@ back2uo_playerposition_sprint()
 			}
 			else self.pers["breathing"] = true;
 
-			self back2uo_playerposition_sprintbar(bar_timeon);
+			// Rage mode (_back2uo_rage.gsc): each stamina step lasts longer.
+			rage_factor = self back2uo\_back2uo_rage::back2uo_rage_sprintfactor();
 
-			wait sprint_length;
+			self back2uo_playerposition_sprintbar(bar_timeon * rage_factor);
+
+			wait sprint_length * rage_factor;
 		}
 
 		// Not sprinting: after a short delay shrink the bar one step per sprint_rehatime seconds.
@@ -270,7 +275,9 @@ back2uo_playerposition_sprint()
 			// Only regenerate while the sprint key is released or the player stands still.
 			if(!self back2uo\_back2uo_sprint::back2uo_sprintsystem_keypressed() || self.pers["is_moving"] == false)
 			{
-				if(self.hud_sprint_height >= 2) self.hud_sprint_height = self.hud_sprint_height - 1;
+				// Rage mode: several (or a fraction of) stamina steps per regeneration step
+				if(self.hud_sprint_height >= 2) self.hud_sprint_height = self.hud_sprint_height - self back2uo\_back2uo_rage::back2uo_rage_recoveryfactor();
+				if(self.hud_sprint_height < 1) self.hud_sprint_height = 1;
 
 				// Regenerated to about 80% (height 7 = 82% stamina, bar light green):
 				// sprinting is possible again after an exhaustion.

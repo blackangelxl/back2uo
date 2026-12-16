@@ -504,6 +504,12 @@ Callback_PlayerDamage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 				}
 			}
 		}
+
+		// Rage mode (back2uo\_back2uo_rage.gsc): less damage while the victim is in a rage.
+		if(back2uo_victimhit) iDamage = self back2uo\_back2uo_rage::back2uo_rage_damage(iDamage);
+
+		// Rage mode: a melee hit of a raging attacker hits harder and throws the victim back.
+		if(back2uo_victimhit) iDamage = self back2uo\_back2uo_rage::back2uo_rage_melee(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vDir, sHitLoc);
 	}
 
 	friendly = undefined;

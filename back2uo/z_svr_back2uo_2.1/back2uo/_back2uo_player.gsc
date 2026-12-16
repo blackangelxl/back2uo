@@ -102,6 +102,9 @@ back2uo_player_connect()
 	thread back2uo\hud\_back2uo_binocular::back2uo_binocular_control();
 
 	thread back2uo\antiplay\_back2uo_autodownload::back2uo_client_autodownload_init();
+
+	// Rage mode: clear reload times a former client in this slot may have left.
+	back2uo\_back2uo_rage::back2uo_rage_connect();
 }
 
 /*
@@ -189,6 +192,9 @@ back2uo_player_killed(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 	thread back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping(vDir, iDamage, sHitLoc, attacker);
 
 	thread back2uo\_back2uo_sounds::back2uo_hit_taunts(attacker, sHitLoc);
+
+	// Rage mode: count the death.
+	back2uo\_back2uo_rage::back2uo_rage_killed(attacker, sMeansOfDeath);
 
 	// Test bots let go of all buttons and respawn without the use button.
 	if(game["back2uo_testbots_enable"] && self back2uo\_back2uo_libcod::back2uo_libcod_isbot()) self thread back2uo\bots\_back2uo_botai::back2uo_bot_killed();
@@ -278,6 +284,9 @@ back2uo_player_spawn()
 	back2uo\_back2uo_cvars::back2uo_clear_triggerhud_elements();
 
 	back2uo\_back2uo_cvars::back2uo_hud_elements_draw();
+
+	// Rage mode after many deaths in a short time (starts when the spawn protection ends).
+	back2uo\_back2uo_rage::back2uo_rage_spawn();
 
 	// Test bots move and fight on their own, see back2uo\bots\_back2uo_botai.gsc.
 	if(game["back2uo_testbots_enable"] && self back2uo\_back2uo_libcod::back2uo_libcod_isbot()) self thread back2uo\bots\_back2uo_botai::back2uo_bot_spawned();

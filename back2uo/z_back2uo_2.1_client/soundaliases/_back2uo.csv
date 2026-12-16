@@ -134,6 +134,12 @@ mg_overheat_hiss,,back2uo/warfx/weapons/mg_overheat_hiss.wav,0.45,0.45,,1.15,1.1
 #Breathing
 sprint_breathing,,back2uo/sprint_breathing.wav,0.60,0.60,,,,120,700,body,loaded
 
+#Rage Scream (rage mode, the script plays them in turn; heard far, a warning for the enemies)
+back2uo_rage_scream_1,,back2uo/rage/rage_scream_1.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_2,,back2uo/rage/rage_scream_2.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_3,,back2uo/rage/rage_scream_3.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_4,,back2uo/rage/rage_scream_4.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+
 ####################
 ## Warning Sounds ##
 ####################

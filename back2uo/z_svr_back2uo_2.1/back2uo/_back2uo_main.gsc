@@ -513,6 +513,31 @@ back2uo_main()
 
 	level.back2uo_nosprint_msg = &"BACK2UOMOD_NOSPRINT_TAST";
 
+	// --- Rage mode (back2uo\_back2uo_rage.gsc) ---
+
+	game["back2uo_rage_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rage_active", 1, 0, 1);
+
+	// Trigger: deaths within the window (seconds, 0 deaths = every spawn); pause between two
+	// rages. Duration 0 = until the death.
+	level.back2uo_rage_deaths = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_deaths", 3, 0, 10, "int");
+	level.back2uo_rage_window = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_window", 120, 30, 600, "int");
+	level.back2uo_rage_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_cooldown", 180, 0, 1800, "int");
+	level.back2uo_rage_bots = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_bots", 0, 0, 1, "int");
+	// Effects: duration (s) with extension per kill and longest duration (s, 0 = no limit), damage taken (%), stamina and recovery factor, melee damage (%)
+	// and throw (units/s), red screen edge with pulse (s), scream with repeat (s, 0 = once)
+	level.back2uo_rage_time = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_time", 20, 0, 60, "int");
+	level.back2uo_rage_killtime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_killtime", 5, 0, 30, "int");
+	level.back2uo_rage_maxtime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_maxtime", 40, 0, 180, "int");
+	level.back2uo_rage_damage = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_damage", 70, 10, 100, "int");
+	level.back2uo_rage_sprint = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_sprint", 2, 1, 5, "float");
+	level.back2uo_rage_recovery = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_recovery", 2, 1, 5, "float");
+	level.back2uo_rage_melee = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_melee", 200, 100, 500, "int");
+	level.back2uo_rage_meleepush = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_meleepush", 450, 0, 1000, "int");
+	level.back2uo_rage_screen = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_screen", 1, 0, 1, "int");
+	level.back2uo_rage_pulse = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_pulse", 1, 1, 10, "float");
+	level.back2uo_rage_scream = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_scream", 1, 0, 1, "int");
+	level.back2uo_rage_screaminterval = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_screaminterval", 6, 0, 30, "int");
+
 	// --- Bullet drop ---
 
 	// Bullet gravity for every player's shots (zk_libcod enableBulletDrop, needs g_bulletDrop 1)
@@ -791,6 +816,10 @@ back2uo_precached()
 	// --- Weapon pickup hint ---
 
 	precacheString(level.back2uo_weaponpickup);
+
+	// --- Rage mode ---
+
+	back2uo\_back2uo_rage::back2uo_rage_precache();
 
 	game["back2uo_precached_complett"] = true;
 }
