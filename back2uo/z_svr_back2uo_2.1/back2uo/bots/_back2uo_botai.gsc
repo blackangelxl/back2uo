@@ -19,8 +19,8 @@
 
 	Skill (cvar back2uo_testbots_skill -> level.back2uo_testbots_skill), see bot_skill():
 		1 easy, 2 normal, 3 hard: reaction time, aim error and turn speed.
-	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots ignore
-	enemies and only walk the map. Both can be changed live with the admin commands
+	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots do not
+	shoot and only walk the map, but still melee an enemy that comes within reach. Both can be changed live with the admin commands
 	b2u_botskill / b2u_botattack (_back2uo_admin.gsc); b2u_botjoin adds bots.
 
 	State per bot: self.b2ubot (struct), reset on every spawn.
@@ -113,7 +113,7 @@ back2uo_bot_setskill(skilllevel)
 back2uo_bot_setattack
 
 Turns the attacks of all bots on or off. Off: bots drop their enemy in the next frame and
-only walk the map (see bot_find_enemy).
+only walk the map, but melee an enemy within reach (see bot_find_enemy).
 Params: on - 1 attack, 0 only walk
 =============
 */
@@ -236,10 +236,25 @@ of view and sight are checked here, the sight trace only for a new nearest candi
 */
 bot_find_enemy()
 {
-	// Attacks off (back2uo_testbots_attack / admin b2u_botattack): drop the enemy at once, only walk
-	if(isdefined(level.back2uo_testbots_attack) && !level.back2uo_testbots_attack)
+	// Attacks off (back2uo_testbots_attack / admin b2u_botattack): no shooting, only walk; an
+	// enemy within reach is still taken as enemy, bot_combat then only melees it
+	if(!bot_attacks())
 	{
-		if(isdefined(self.b2ubot.enemy))
+		self.b2ubot.lastseenpos = undefined;
+
+		close = bot_close_enemy();
+
+		if(isdefined(close))
+		{
+			if(!isdefined(self.b2ubot.enemy) || close != self.b2ubot.enemy)
+			{
+				self.b2ubot.enemy = close;
+				self.b2ubot.enemysince = gettime();
+				self.b2ubot.nextaimerror = 0;
+				self.b2ubot.path = undefined;
+			}
+		}
+		else if(isdefined(self.b2ubot.enemy))
 		{
 			self.b2ubot.enemy = undefined;
 			self.b2ubot.path = undefined;
@@ -250,7 +265,6 @@ bot_find_enemy()
 			self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(0, 0);
 		}
 
-		self.b2ubot.lastseenpos = undefined;
 		return;
 	}
 
@@ -313,6 +327,54 @@ bot_find_enemy()
 		bot_zoom(false);
 		self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(0, 0);
 	}
+}
+
+/*
+=============
+bot_attacks
+
+Returns false while the attacks of the bots are off (back2uo_testbots_attack / b2u_botattack).
+=============
+*/
+bot_attacks()
+{
+	return !isdefined(level.back2uo_testbots_attack) || level.back2uo_testbots_attack;
+}
+
+/*
+=============
+bot_close_enemy
+
+Returns the nearest living enemy within 100 units that the bot can see, or undefined. Used while
+the attacks are off: such an enemy still gets the melee.
+=============
+*/
+bot_close_enemy()
+{
+	eye = self back2uo\_back2uo_libcod::back2uo_libcod_getvieworigin();
+
+	best = undefined;
+	bestdist = 100 * 100;
+
+	players = back2uo\_back2uo_libcod::back2uo_libcod_getplayersbyvieworigininrange(eye, bestdist, bot_enemy_teamid());
+
+	for(i = 0; i < players.size; i++)
+	{
+		player = players[i];
+
+		if(player == self) continue;
+
+		target = bot_aimpoint(player);
+		dist = distancesquared(eye, target);
+
+		if(dist > bestdist) continue;
+		if(!sighttracepassed(eye, target, false, self)) continue;
+
+		best = player;
+		bestdist = dist;
+	}
+
+	return best;
 }
 
 /*
@@ -388,6 +450,20 @@ bot_combat()
 	}
 
 	offaim = bot_turn(vectortoangles(target + self.b2ubot.aimerror - eye), skill.turnspeed);
+
+	// Attacks off: no shooting, only step up to the enemy and melee it
+	if(!bot_attacks())
+	{
+		bot_fire(false);
+		bot_zoom(false);
+		bot_melee(bot_inmeleerange(dist, offaim));
+
+		forwardmove = 0;
+		if(dist > 50) forwardmove = 127;
+
+		self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(forwardmove, 0);
+		return;
+	}
 
 	weapon = self getCurrentWeapon();
 	kind = bot_weaponkind(weapon);
