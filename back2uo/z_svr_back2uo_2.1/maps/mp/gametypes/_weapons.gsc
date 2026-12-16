@@ -1090,8 +1090,9 @@ dropWeapon(current)
 				trace_endposi = trace_posi + (0, 0, -1000);
 				trace = bulletTrace(trace_posi, trace_endposi, false, undefined);
 
-				// Spawn hidden, move to the ground point, then show.
-				weapon_model = spawn("script_model", (0,0,0));
+				// Spawn hidden, move to the ground point, then show. Back2Uo: spawned through the
+				// drop limit (objects\_back2uo_drops.gsc), which deletes the oldest drop when it is full.
+				weapon_model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel((0,0,0));
 				weapon_model setModel(weapon_xmodel);
 				weapon_model.targetname = "weapon_pickup";
 				weapon_model hide();
@@ -1229,8 +1230,9 @@ dropOffhand()
 				trace_endposi = trace_posi + (0, 0, -1000);
 				trace = bulletTrace(trace_posi, trace_endposi, false, undefined);
 
-				// Spawn hidden, move to the ground point, then show.
-				grenade_model = spawn("script_model", (0,0,0));
+				// Spawn hidden, move to the ground point, then show. Back2Uo: spawned through the
+				// drop limit (objects\_back2uo_drops.gsc), which deletes the oldest drop when it is full.
+				grenade_model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel((0,0,0));
 				grenade_model setModel(grenade_xmodel);
 				grenade_model.targetname = "grenade_pickup";
 				grenade_model hide();

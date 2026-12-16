@@ -485,7 +485,7 @@ back2uo_snipershotgun_limiter()
 =============
 back2uo_weaponpickup
 
-Handles one dropped weapon. All players inside a 100 unit trigger_radius are checked every
+Handles one dropped weapon. All players within reach (back2uo_pickup_inreach) are checked every
 0.1 seconds; within 60 units a player who does not carry this weapon sees the pickup icon (client cvar
 back2uo_ui_weaponpickup_object) and can swap it in with the use key. A player who already
 holds the same weapon gets its ammo added instead. Ends when the weapon model is deleted
@@ -519,19 +519,16 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		back2uo\_back2uo_cvars::back2uo_logevent("weapon", "drop", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " weapon=" + weapon + " clip=" + clipammo + " ammo=" + slotammo + " maxammo=" + maxammo + " slot=" + slot + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(origin));
 	}
 
-	// trigger_radius: spawnflags 0, radius 100, height 100.
-	trigger = spawn("trigger_radius", origin, 0, 100, 100);
-
 	// Players that target this weapon (other.weapon_origin == origin) after the last pass.
 	targets = [];
 
-	// Every player in the trigger is handled each pass (a trigger waittill only returns one player).
+	// Every player within reach is handled each pass.
 	while(isdefined(object))
 	{
 		wait 0.1;
 
 		// Only players near the weapon: zk_libcod filters in C++, without it a script loop.
-		// 200 units around the eye cover the whole trigger cylinder (radius 100, height 100).
+		// 200 units around the eye cover the whole reach cylinder (radius 100, height 100).
 		players = back2uo\_back2uo_libcod::back2uo_libcod_getplayersbyvieworigininrange(origin, 200 * 200, undefined);
 		touching = [];
 
@@ -539,7 +536,7 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		{
 			other = players[i];
 
-			if(!(other istouching(trigger)) || other.sessionstate != "playing") continue;
+			if(other.sessionstate != "playing" || !back2uo_pickup_inreach(other.origin, origin)) continue;
 
 			touching[touching.size] = other;
 
@@ -551,7 +548,7 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 			}
 		}
 
-		// Left the trigger, died, spectating or disconnected: release this weapon as pickup target.
+		// Out of reach, died, spectating or disconnected: release this weapon as pickup target.
 		for(i = 0; i < targets.size; i++)
 		{
 			if(isdefined(targets[i]) && back2uo_pickup_istarget(targets[i].weapon_origin, origin) && !back2uo_pickup_inlist(touching, targets[i]))
@@ -572,8 +569,28 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		if(isdefined(targets[i]) && back2uo_pickup_istarget(targets[i].weapon_origin, origin))
 			targets[i] back2uo_weaponpickup_release();
 	}
+}
 
-	if(isdefined(trigger)) trigger delete();
+/*
+=============
+back2uo_pickup_inreach
+
+Returns true if a player at pos can reach the pickup at origin: the area of the former
+trigger_radius (radius 100, height 100 above origin), widened by the player's box (15 units to
+the side, 72 units high). Replaces the trigger, so a pickup is one entity, not two.
+Params: pos - player origin
+		origin - origin of the pickup
+=============
+*/
+back2uo_pickup_inreach(pos, origin)
+{
+	dz = pos[2] - origin[2];
+	if(dz > 100 || dz < -72) return false;
+
+	dx = pos[0] - origin[0];
+	dy = pos[1] - origin[1];
+
+	return (dx * dx + dy * dy <= 115 * 115);
 }
 
 /*
@@ -615,9 +632,9 @@ back2uo_pickup_inlist(list, player)
 =============
 back2uo_weaponpickup_player
 
-One pass of back2uo_weaponpickup for one player inside the trigger: shows or hides the pickup
+One pass of back2uo_weaponpickup for one player within reach: shows or hides the pickup
 icon, swaps the weapon in on a fresh use key press, or adds its ammo if the player holds the same weapon.
-Params: other - player inside the trigger
+Params: other - player within reach
 		weapon .. currentslot - see back2uo_weaponpickup
 		weaponinfo - result of back2uo_weaponpickup_icon(weapon)
 Returns: true if the player took the weapon or its ammo, otherwise false

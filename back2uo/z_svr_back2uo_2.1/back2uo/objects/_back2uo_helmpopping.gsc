@@ -90,7 +90,7 @@ back2uo_helmpopping(damageDir, idamage, hitloc, attacker)
 			helmposi = (0,0,15);
 		}
 
-		helm = spawn("script_model", self.origin + helmposi);
+		helm = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel(self.origin + helmposi);
 		helm setmodel(self.hatModel);
 		helm.targetname = "Helm Popping";
 		helm.angles = self.angles;
