@@ -6,10 +6,12 @@
 # tools/test.py does that. Do not copy this file to the public host.
 services:
   cod2_server:
+    image: back2uo-cod2-server-local
     build:
       context: .
       dockerfile: Dockerfile
       args:
+        ZK_LIBCOD_VERSION: "v16.0"
         TOMASZ_VERSION: "0.35"
     environment:
       # 1 = LAN server: not reported to the master server
