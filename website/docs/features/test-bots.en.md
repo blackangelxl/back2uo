@@ -38,7 +38,8 @@ Skill and attack can also be changed during the game with the
 
 ## Example
 
-8 bots that only walk the map (e.g. for testing weather or mortars):
+8 bots that only walk the map (e.g. for testing weather or mortars). They do not shoot, but
+melee an enemy right in front of them:
 
 ```cfg
 set back2uo_testbots_active "1"

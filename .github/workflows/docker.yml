@@ -8,13 +8,11 @@ on:
     tags: ["v*"]
     paths:
       - "server/Dockerfile"
-      - "server/back2uo_methods.patch"
       - "server/extra/**"
       - ".github/workflows/docker.yml"
   pull_request:
     paths:
       - "server/Dockerfile"
-      - "server/back2uo_methods.patch"
       - "server/extra/**"
       - ".github/workflows/docker.yml"
   workflow_dispatch:
@@ -24,6 +22,7 @@ permissions:
   packages: write
 
 env:
+  ZK_LIBCOD_VERSION: "v16.0"
   TOMASZ_VERSION: "0.35"
 
 jobs:
@@ -59,13 +58,15 @@ jobs:
             type=sha,prefix=sha-
           labels: |
             org.opencontainers.image.title=back2uo CoD2 Server
-            org.opencontainers.image.description=CoD2 1.3 Dedicated Server mit zk_libcod und back2uo-Erweiterungen (Basis: cod2-server ${{ env.TOMASZ_VERSION }})
+            org.opencontainers.image.description=CoD2 1.3 Dedicated Server mit zk_libcod und back2uo-Erweiterungen (zk_libcod ${{ env.ZK_LIBCOD_VERSION }}, Dateien aus cod2-server ${{ env.TOMASZ_VERSION }})
 
       - uses: docker/build-push-action@v6
         with:
           context: server
           file: server/Dockerfile
-          build-args: TOMASZ_VERSION=${{ env.TOMASZ_VERSION }}
+          build-args: |
+            ZK_LIBCOD_VERSION=${{ env.ZK_LIBCOD_VERSION }}
+            TOMASZ_VERSION=${{ env.TOMASZ_VERSION }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

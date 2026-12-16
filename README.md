@@ -129,11 +129,13 @@ the scripts from compiling, so delete it:
 | CoD2 1.3 without zk_libcod (`bgauduch/cod2server:1_3_nodelay`) | delete | delete | delete | `server/docker-compose.raw.yml` |
 | plain zk_libcod (`bgauduch/cod2server:*-ibuddieat`) | keep | delete | delete | `server/docker-compose.zk_libcod.yml` |
 | [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`) | keep | keep | delete | `server/docker-compose.zk_libcod_extra.yml` |
-| [`server/Dockerfile`](server/Dockerfile) (cod2-server + Back2Uo modules) | keep | keep | keep | `server/docker-compose.yml` |
+| [`server/Dockerfile`](server/Dockerfile) (zk_libcod v16 + Back2Uo modules + cod2-server level functions) | keep | keep | keep | `server/docker-compose.yml` |
 
-- `_libcod_ext.iwd`: the `graph*` path finding (bot paths and nearest waypoint in C++) and
-  `getPlayersByViewOriginInRange` (bot enemy search) of the
-  [cod2-server extra module](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra).
+- `_libcod_ext.iwd`: the `graph*` path finding (bot paths and nearest waypoint in C++, in
+  zk_libcod v16 and in the cod2-server extra module) and `getPlayersByViewOriginInRange` (bot enemy
+  search) of the
+  [cod2-server extra module](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra)
+  (`server/Dockerfile` builds its `nl_level.cpp` in).
   Without it, bot paths and enemy search run in GSC.
 - `_libcod_ext_b2u.iwd`: `setBinocularsBlocked` and `setTurretFireBlocked` (`server/extra/`).
   Without it, there is no binocular lock and no fire block of the overheated MG.

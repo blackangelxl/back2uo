@@ -38,7 +38,8 @@ Mit `b2u_botjoin` kommen weitere Bots ins laufende Spiel, jeder ins Team mit wen
 
 ## Beispiel
 
-8 Bots, die nur die Karte ablaufen (z. B. zum Testen von Wetter oder Mörsern):
+8 Bots, die nur die Karte ablaufen (z. B. zum Testen von Wetter oder Mörsern). Sie schießen nicht,
+schlagen aber einen Gegner, der direkt vor ihnen steht:
 
 ```cfg
 set back2uo_testbots_active "1"

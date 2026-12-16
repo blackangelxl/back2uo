@@ -117,6 +117,7 @@ plugins:
             Kriegs-Ambience: War ambience
             Blut & Spieler-Sounds: Blood & player sounds
             Spieler: Player
+            Rage-Modus: Rage mode
             Energie & Medipacks: Health & medipacks
             HUD-Anzeigen: HUD displays
             CoD2-Elemente: CoD2 elements
@@ -174,6 +175,7 @@ nav:
           - Blut & Spieler-Sounds: features/blut-und-sounds.md
       - Spieler:
           - Sprint: features/sprint.md
+          - Rage-Modus: features/rage.md
           - Energie & Medipacks: features/energie.md
           - HUD-Anzeigen: features/hud.md
           - CoD2-Elemente: features/cod2-elemente.md

@@ -67,7 +67,7 @@ The mod uses [zk_libcod](https://github.com/ibuddieat/zk_libcod) if it is instal
 
 - **Server with zk_libcod:** Keep `z_svr_back2uo_2.1_libcod.iwd` and load `zk_libcod.cfg`
   from your server config (`exec zk_libcod.cfg`).
-  - **Build from `server/Dockerfile`** (cod2-server by rutkowski-tomasz with the Back2Uo hooks):
+  - **Build from `server/Dockerfile`** (zk_libcod v16 with the Back2Uo hooks and the level functions of cod2-server):
     also keep `z_svr_back2uo_2.1_libcod_ext.iwd` and `z_svr_back2uo_2.1_libcod_ext_b2u.iwd`.
   - **cod2-server without the Back2Uo hooks** (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`):
     keep `z_svr_back2uo_2.1_libcod_ext.iwd`, delete `z_svr_back2uo_2.1_libcod_ext_b2u.iwd`.
