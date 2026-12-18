@@ -711,6 +711,8 @@ back2uo_weaponpickup_player(other, weapon, clipammo, slotammo, object, origin, s
 		// Not while sprinting or busy (planting, defusing, on a turret).
 		if(isdefined(other.pers["sprinting"]) && other.pers["sprinting"] == false && other.back2uo_playerdo == "none")
 		{
+			// The hint text is created on first use (see back2uo_weaponpickup_hud_draw).
+			other back2uo\hud\_back2uo_weaponpickup::back2uo_weaponpickup_hud_draw();
 			if(isdefined(other.back2uo_weaponpickup)) other.back2uo_weaponpickup.alpha = 0.8;
 			other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", weaponinfo[1]);
 
