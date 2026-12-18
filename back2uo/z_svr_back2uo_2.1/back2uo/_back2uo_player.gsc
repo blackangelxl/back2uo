@@ -148,7 +148,7 @@ back2uo_player_damage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 	thread back2uo\_back2uo_sounds::back2uo_painsound_play(sHitLoc, eAttacker);
 
 	// Blood sprites on the player's screen.
-	thread back2uo\hud\_back2uo_bloodfx::back2uo_view_bloodfx();
+	thread back2uo\hud\_back2uo_bloodfx::back2uo_view_bloodfx(iDamage);
 
 	thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_blood(sHitLoc, iDamage, eAttacker);
 
@@ -241,8 +241,6 @@ back2uo_player_spawn()
 
 	// Shared team score panel (created once per map)
 	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
-
-	thread back2uo\hud\_back2uo_weaponpickup::back2uo_weaponpickup_hud_draw();
 
 	thread back2uo\hud\_back2uo_binocular::back2uo_binocular_distance_clear2();
 
