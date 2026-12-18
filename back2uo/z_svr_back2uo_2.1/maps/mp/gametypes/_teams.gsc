@@ -683,6 +683,9 @@ Bots alternate between allies and axis. game["botsaktiv"] makes sure this happen
 once per map (game[] survives round restarts).
 Bots of the previous map are kicked first: after a map change the server sends no new
 gamestate to test clients, so they hang in CS_CONNECTED, block their slots and time out.
+Every kick is a reliable server command to all clients. A client that loads the map confirms
+none of them and is dropped at 128 ("server command overflow"), so the kicks wait until all
+players have loaded.
 Called from back2uo\_back2uo_player.gsc.
 =============
 */
@@ -695,34 +698,43 @@ addTestClients()
 
 	if(!isdefined(game["back2uo_testbots_enable"]) || !game["back2uo_testbots_enable"]) return;
 
-	// Bots were already added earlier on this map
-	if(isdefined(game["botsaktiv"])) return;
+	// Bots were already added earlier on this map, or a second call is already waiting
+	if(isdefined(game["botsaktiv"]) || isdefined(level.back2uo_testbots_wait)) return;
 
-	game["botsaktiv"] = true;
+	level.back2uo_testbots_wait = true;
 
 	// Test clients added in the first frames after the map start hang: libcod does not see
 	// them as connected and they never move. Until the trace cache (tools/tcgen.py) the map
 	// dimension traces delayed this call by several seconds by chance; now wait on purpose.
 	wait 5;
 
-	// The old bots have no "player" classname yet, so search all client entities
-	ents = getentarray();
-	maxclients = getCvarInt("sv_maxclients");
-	kicked = false;
+	bots = back2uo_oldtestclients();
 
-	for(i = 0; i < ents.size; i++)
+	if(bots.size)
 	{
-		num = ents[i] getEntityNumber();
+		// At most 30 s: hanging bots time out together after sv_timeout (40), which would send
+		// the same commands at once.
+		for(i = 0; i < 60 && back2uo_clientsloading(); i++)
+			wait .5;
 
-		if(num < maxclients && ents[i] back2uo\_back2uo_libcod::back2uo_libcod_isbot())
+		// Again, the list can have changed during the wait
+		bots = back2uo_oldtestclients();
+
+		for(i = 0; i < bots.size; i++)
 		{
-			kick(num);
-			kicked = true;
+			kick(bots[i]);
+
+			// 4 per server frame, so the clients can confirm them in between
+			if(i % 4 == 3) wait .05;
 		}
+
+		// Kicked clients are zombies for a moment before their slot is free again
+		wait 3;
 	}
 
-	// Kicked clients are zombies for a moment before their slot is free again
-	if(kicked) wait 3;
+	// Set only now: a round restart (sd) during the waits ends this thread, the next round then
+	// starts over. game[] survives the restart, level does not.
+	game["botsaktiv"] = true;
 
 	testclients = getCvarInt("back2uo_testbots");
 
@@ -742,6 +754,55 @@ addTestClients()
 			ent[i] thread TestClient(team);
 		}
 	}
+}
+
+/*
+=============
+back2uo_oldtestclients
+
+Back2Uo: finds the test clients of the previous map, see addTestClients. They have no "player"
+classname yet, so all client entities are searched.
+Returns: array of client numbers
+=============
+*/
+back2uo_oldtestclients()
+{
+	ents = getentarray();
+	maxclients = getCvarInt("sv_maxclients");
+	bots = [];
+
+	for(i = 0; i < ents.size; i++)
+	{
+		num = ents[i] getEntityNumber();
+
+		if(num < maxclients && ents[i] back2uo\_back2uo_libcod::back2uo_libcod_isbot()) bots[bots.size] = num;
+	}
+
+	return bots;
+}
+
+/*
+=============
+back2uo_clientsloading
+
+Back2Uo: tells if a real player is connected but still loads the map. The entity gets its
+"player" classname when the player enters the game.
+Returns: true or false
+=============
+*/
+back2uo_clientsloading()
+{
+	ents = getentarray();
+	maxclients = getCvarInt("sv_maxclients");
+
+	for(i = 0; i < ents.size; i++)
+	{
+		if(ents[i] getEntityNumber() >= maxclients) continue;
+		if(isdefined(ents[i].classname) && ents[i].classname == "player") continue;
+		if(!(ents[i] back2uo\_back2uo_libcod::back2uo_libcod_isbot())) return true;
+	}
+
+	return false;
 }
 
 /*
