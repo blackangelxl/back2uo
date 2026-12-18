@@ -154,6 +154,7 @@ values:
   "1-100, higher = more often, not percent; 25 = ~14 %": "1 bis 100, höher = häufiger, keine Prozent; 25 ≈ 14 %"
   "1-100, higher = more often, not percent; 40 = ~34 %": "1 bis 100, höher = häufiger, keine Prozent; 40 ≈ 34 %"
   "1-100, higher = more often, not percent; head/torso hits trigger more often": "1 bis 100, höher = häufiger, keine Prozent; Kopf- und Oberkörpertreffer lösen öfter aus"
+  "1-64": "1 bis 64"
   "2 = Events + function trace": "2 = Ereignisse + Funktions-Trace"
   "2 = On + Kick": "2 = an + Kick"
   "2 = Next Map Name and Gametype Name": "2 = Name der nächsten Map und Spielmodus"
@@ -209,6 +210,7 @@ values:
   "each Phase 50 - 150 %": "jede Phase 50 bis 150 %"
 
 notes:
+  "Default = 24": "Standard = 24"
   "Density follows back2uo_weatherfx_str": "Dichte folgt back2uo_weatherfx_str"
   "Notice: automatically off on small Maps: under 6500 Units in Length and Width": "Hinweis: auf kleinen Maps unter 6500 Einheiten Länge und Breite automatisch aus"
   "Nr1 = Cookable | Nr2 = Cookable & Throwing Range  85%": "Nr1 = kochbar | Nr2 = kochbar & 85 % Wurfweite"
@@ -217,6 +219,7 @@ notes:
   "max. back2uo_smoke_allow": "höchstens back2uo_smoke_allow"
   "needs zk_libcod": "braucht zk_libcod"
   "only with Ranking System and zk_libcod": "nur mit Ranking-System und zk_libcod"
+  "protects the 1024 HUD element limit": "schützt das Limit von 1024 HUD-Elementen"
 
 cvars:
   # Back2Uo Mod Settings
@@ -240,6 +243,7 @@ cvars:
   back2uo_minicrosshair: "Mini-Fadenkreuz anzeigen"
   back2uo_redcrosshair: "Rotes Fadenkreuz über Gegnern"
   back2uo_deathicon: "Totenkopf-Icons an der Todesstelle"
+  back2uo_deathicon_maxclients: "Totenkopf-Icons werden abgeschaltet, wenn sv_maxclients höher ist"
   back2uo_friendicon: "Freund- / Back2Uo-Rang-Icons über Teamkameraden"
   back2uo_talkingicon: "Sprech-Icons beim Voice-Chat"
   back2uo_granatenindecator: "Warnsymbol bei geworfenen Granaten"
@@ -449,6 +453,7 @@ cvars:
   back2uo_artillery_order: "Funksprüche beim Anfordern der Artillerie"
   back2uo_artillery_alert: "Warnrufe vor der Artillerie"
   back2uo_artillery_danger: "Warnung vor Beschuss der eigenen Position"
+  back2uo_artillery_marker: "Rauchmarkierung am Artillerieziel"
 
   # Weapon System
   back2uo_weaponsetup_active: "Waffeneinstellungen aktiv"
