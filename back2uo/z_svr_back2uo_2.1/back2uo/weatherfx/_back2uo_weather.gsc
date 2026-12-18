@@ -373,16 +373,12 @@ back2uo_weather_iconkey()
 =============
 back2uo_weather_icons
 
-Updates the HUD weather icon of all players.
+Updates the global HUD weather icon (one element for all players).
 =============
 */
 back2uo_weather_icons()
 {
-	players = getentarray("player", "classname");
-	for(i = 0; i < players.size; i++)
-	{
-		if(isdefined(players[i])) players[i] back2uo\hud\_back2uo_hudfx::back2uo_hudfx_weathericon();
-	}
+	back2uo\hud\_back2uo_hudfx::back2uo_hudfx_weathericon();
 }
 
 /*
