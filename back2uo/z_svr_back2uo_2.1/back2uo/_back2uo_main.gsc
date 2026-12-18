@@ -214,6 +214,12 @@ back2uo_main()
 
 	game["back2uo_autodownload_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_autodownload", 1, 0, 1);
 
+	// --- Build check: client files must be from this build (_back2uo_build.gsc) ---
+
+	game["back2uo_buildcheck"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_buildcheck", 1, 0, 2);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("build", "hash", back2uo\_back2uo_build::back2uo_build_hash() + " check=" + game["back2uo_buildcheck"]);
+
 	// --- Allow only auto-assign on team change ---
 
 	game["back2uo_autoteam_changeallow_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_autoteam_change", 0, 0, 1);

@@ -22,6 +22,8 @@
 		}
 		onOpen 
 		{
+			// Build check: tools/build.py puts the build hash here, see back2uo\_back2uo_build.gsc
+			scriptMenuResponse "b2u_build:B2U_BUILD_HASH";
 			show back2uo_logo;
 		}
 		onClose

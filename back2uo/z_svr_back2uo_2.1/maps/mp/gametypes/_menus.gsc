@@ -156,6 +156,10 @@ onMenuResponse()
 		if(game["back2uo_enable"] && self back2uo\_back2uo_admin::back2uo_admin_menuresponse(response))
 			continue;
 
+		// Back2Uo: no team for clients with the files of another build, see _back2uo_build.gsc.
+		if(game["back2uo_enable"] && self back2uo\_back2uo_build::back2uo_build_menuresponse(menu, response))
+			continue;
+
 		// "back" steps one menu back: team menu -> ingame menu, weapon menu -> team menu.
 		if(response == "back")
 		{
