@@ -163,6 +163,17 @@ has an inline comment with the allowed values and the default value.
   download in COD 2. These players receive a warning message and are kicked from the
   Server automatically.
 
+**Back2Uo Build Check:**
+
+- Every build has an MD5 hash over all client files. When the team menu opens, the client
+  sends the hash of its files. If it does not match the server, the player cannot join a team
+  and is told to delete the old `.iwd` files and reconnect.
+- `back2uo_buildcheck`: `0` = off, `1` = the player stays spectator, `2` = kick as well.
+- Set `sv_pure "1"` in the server config. Otherwise an old `.iwd` in the player's mod folder
+  can hide the newly downloaded one.
+- The build hash and the MD5 of every `.iwd` are in `back2uo.md5` (check with
+  `md5sum -c back2uo.md5`).
+
 **Client Settings:**
 
 - These contain standard settings for clients connecting to the Server.

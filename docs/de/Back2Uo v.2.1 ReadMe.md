@@ -162,6 +162,16 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 - Hier lassen sich Spieler fernhalten, die den Auto-Download in COD 2 nicht aktiviert haben.
   Diese Spieler erhalten eine Warnmeldung und werden automatisch vom Server gekickt.
 
+**Back2Uo Build-Prüfung:**
+
+- Jeder Build hat einen MD5-Hash über alle Client-Dateien. Beim Öffnen des Team-Menüs sendet
+  der Client den Hash seiner Dateien. Passt er nicht zum Server, kann der Spieler keinem Team
+  beitreten und bekommt den Hinweis, die alten `.iwd`-Dateien zu löschen und neu zu verbinden.
+- `back2uo_buildcheck`: `0` = aus, `1` = Spieler bleibt Zuschauer, `2` = zusätzlich Kick.
+- In der Serverconfig sollte `sv_pure "1"` stehen. Sonst kann eine alte `.iwd` im Mod-Ordner
+  des Spielers die neu heruntergeladene verdecken.
+- Build-Hash und MD5 jeder `.iwd` stehen in `back2uo.md5` (prüfen mit `md5sum -c back2uo.md5`).
+
 **Client-Einstellungen:**
 
 - Diese enthalten Standardeinstellungen für Clients, die sich mit dem Server verbinden.

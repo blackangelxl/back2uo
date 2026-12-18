@@ -7,6 +7,7 @@
 - zk_libcod Unterstützung eingebaut (`z_svr_back2uo_2.1_libcod.iwd`, `zk_libcod.cfg`), mit Ersatzfunktionen für Server ohne zk_libcod.
 - Admin-Konsolenbefehle eingebaut (Artillerie, Flugzeuge, Mörser, Flak, Donner, Regen, Schnee).
 - Debug- & Logging-System eingebaut (Ereignislog und Funktions-Trace).
+- Build-Prüfung eingebaut: MD5-Hash je Build, Spieler mit veralteten Mod-Dateien können keinem Team beitreten (`back2uo_buildcheck`).
 - Map Dawnville Classic (`mp_dawnville_cl`) hinzugefügt und in die Maprotation aufgenommen.
 - Beispiel-Serverconfig, Maprotation, Default- & Dev-Modconfigs hinzugefügt.
 

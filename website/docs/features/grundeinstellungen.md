@@ -29,6 +29,15 @@ vom Server gekickt. So hat jeder Spieler die Mod-Dateien und sieht dasselbe.
 
 <!-- cvars sub="Back2Uo Auto Download Info" -->
 
+### Build-Prüfung
+
+Jeder Build hat einen MD5-Hash über alle Client-Dateien. Passt der Hash des Spielers nicht zum
+Server, kann er keinem Team beitreten und bekommt den Hinweis, die alten `.iwd`-Dateien zu
+löschen und neu zu verbinden. Dazu gehört `sv_pure "1"` in der Serverconfig, sonst kann eine
+alte `.iwd` die neu heruntergeladene verdecken.
+
+<!-- cvars sub="Back2Uo Build Check" -->
+
 ### Client-Einstellungen
 
 Setzt beim Verbinden einige Client-Cvars auf die CoD2-Standardwerte zurück, damit alle Spieler

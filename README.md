@@ -151,6 +151,13 @@ of the release zip).
 Keep both `localized_*_iw15.iwd` files on the server, so English and German clients get text and sounds in their language.
 Clients download the mod through auto-download (`sv_allowDownload`). Optionally, players without auto-download are kicked (`back2uo_autodownload`).
 
+### Build hash
+
+`tools/build.py` writes an MD5 hash over all client files into the team menus and the server scripts.
+Clients with another hash cannot join a team (`back2uo_buildcheck`: 0 = off, 1 = stay spectator, 2 = kick as well).
+Keep `sv_pure "1"`: with `0`, an old `.iwd` in the player's mod folder can hide the downloaded one.
+`back2uo.md5` next to the archives lists the build hash and the MD5 of every `.iwd` (`md5sum -c back2uo.md5`).
+
 ## Configuration
 
 All options are in [`back2uo/back2uomod.cfg`](back2uo/back2uomod.cfg). Each cvar has an inline comment with values and default.

@@ -29,6 +29,15 @@ server. That way every player has the mod files and sees the same.
 
 <!-- cvars sub="Back2Uo Auto Download Info" -->
 
+### Build check
+
+Every build has an MD5 hash over all client files. If the player's hash does not match the
+server, the player cannot join a team and is told to delete the old `.iwd` files and reconnect.
+This goes with `sv_pure "1"` in the server config, otherwise an old `.iwd` can hide the newly
+downloaded one.
+
+<!-- cvars sub="Back2Uo Build Check" -->
+
 ### Client settings
 
 Resets some client cvars to the CoD2 defaults on connect, so all players have the same
