@@ -239,7 +239,8 @@ back2uo_player_spawn()
 
 	thread back2uo\hud\_back2uo_playerscore::back2uo_playerscore_draw();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_draw();
+	// Shared team score panel (created once per map)
+	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
 
 	thread back2uo\hud\_back2uo_weaponpickup::back2uo_weaponpickup_hud_draw();
 
@@ -279,8 +280,6 @@ back2uo_player_spawn()
 
 	thread back2uo\hud\_back2uo_playerscore::back2uo_playerscore_update();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_update();
-
 	back2uo\_back2uo_cvars::back2uo_clear_triggerhud_elements();
 
 	back2uo\_back2uo_cvars::back2uo_hud_elements_draw();
@@ -305,12 +304,11 @@ back2uo_player_spectator()
 {
 	if(!game["back2uo_enable"]) return;
 
-	// End the loops of the last life; the spectator team score loop below starts a new one.
+	// End the loops of the last life.
 	back2uo\_back2uo_events::back2uo_event_life_end();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_draw();
-
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_update();
+	// Shared team score panel (created once per map, visible for spectators too)
+	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
 
 	// Remove player-only HUD elements.
 	back2uo\hud\_back2uo_bloodfx::back2uo_clear_bloodfx();
