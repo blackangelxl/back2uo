@@ -589,6 +589,11 @@ back2uo_main()
 
 	game["back2uo_deathicon_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_deathicon", 0, 0, 1, 1);
 
+	// Death icons use 2 team HUD elements per death. On big servers they would fill the engine's
+	// global pool of 1024 HUD elements, so they are switched off above back2uo_deathicon_maxclients.
+	if(game["back2uo_enable"] && game["back2uo_deathicon_enable"] && getcvarint("sv_maxclients") > back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_deathicon_maxclients", 24, 1, 64, "int"))
+		game["back2uo_deathicon_enable"] = 0;
+
 	game["back2uo_friendicon_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_friendicon", 1, 0, 1, level.back2uo_drawfriend);
 
 	// Grenade indicator

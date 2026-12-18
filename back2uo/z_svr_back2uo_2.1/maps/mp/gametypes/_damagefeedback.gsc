@@ -11,7 +11,9 @@
 =============
 init
 
-Precaches the hit marker shader and starts the connect watcher.
+Precaches the hit marker shader. The hit marker element itself is created on the player's
+first hit (updateDamageFeedback), not on connect, to save slots of the engine's global pool
+of 1024 HUD elements.
 Back2Uo: does nothing when the mini crosshair (hit marker) is disabled.
 =============
 */
@@ -21,37 +23,6 @@ init()
 	if(!(game["back2uo_minicrosshair_enable"])) return;
 
 	precacheShader("damage_feedback");
-
-	level thread onPlayerConnect();
-}
-
-/*
-=============
-onPlayerConnect
-
-Creates the hidden 24x24 hit marker hud element for every connecting player.
-Called on: level
-=============
-*/
-onPlayerConnect()
-{
-	// Back2Uo: redundant guard, init() already returns when the hit marker is disabled.
-	if(!game["back2uo_minicrosshair_enable"]) return;
-
-	for(;;)
-	{
-		level waittill("connecting", player);
-
-		// Centered on screen; -12 offsets the 24x24 shader so its middle sits on the crosshair.
-		player.hud_damagefeedback = newClientHudElem(player);
-		player.hud_damagefeedback.horzAlign = "center";
-		player.hud_damagefeedback.vertAlign = "middle";
-		player.hud_damagefeedback.x = -12;
-		player.hud_damagefeedback.y = -12;
-		player.hud_damagefeedback.alpha = 0;
-		player.hud_damagefeedback.archived = true;
-		player.hud_damagefeedback setShader("damage_feedback", 24, 24);
-	}
 }
 
 /*
@@ -70,6 +41,19 @@ updateDamageFeedback()
 		// Back2Uo: hit marker ( 0 = off | 1 = on, default 0 ).
 		if(game["back2uo_minicrosshair_enable"])
 		{
+			if(!isDefined(self.hud_damagefeedback))
+			{
+				// Centered on screen; -12 offsets the 24x24 shader so its middle sits on the crosshair.
+				self.hud_damagefeedback = newClientHudElem(self);
+				self.hud_damagefeedback.horzAlign = "center";
+				self.hud_damagefeedback.vertAlign = "middle";
+				self.hud_damagefeedback.x = -12;
+				self.hud_damagefeedback.y = -12;
+				self.hud_damagefeedback.alpha = 0;
+				self.hud_damagefeedback.archived = true;
+				self.hud_damagefeedback setShader("damage_feedback", 24, 24);
+			}
+
 			// Show at full alpha, then let the client fade it to 0 over 1 second.
 			self.hud_damagefeedback.alpha = 1;
 			self.hud_damagefeedback fadeOverTime(1);
