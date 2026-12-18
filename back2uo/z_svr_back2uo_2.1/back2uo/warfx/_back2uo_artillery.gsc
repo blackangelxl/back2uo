@@ -256,8 +256,12 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 	thread back2uo_artillery_sound();
 
 	// Smoke marker on the marked spot, stays until the first shell hits.
-	flare = spawn("script_origin", binopositarget);
-	level thread back2uo_artillery_flare(flare, binopositarget, self.origin);
+	flare = undefined;
+	if(level.back2uo_artillery_marker)
+	{
+		flare = spawn("script_origin", binopositarget);
+		level thread back2uo_artillery_flare(flare, binopositarget, self.origin);
+	}
 
 	// Salvo counter.
 	art_wait = 0;

@@ -413,6 +413,8 @@ back2uo_main()
 	level.back2uo_artillery_alert = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_alert", 0, 0, 1, "int");
 	level.back2uo_artillery_order = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_order", 1, 0, 1, "int");
 	level.back2uo_artillery_danger = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_danger", 400, 0, 999, "int");
+	// Smoke marker on the target: 0 = off, 1 = on
+	level.back2uo_artillery_marker = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_marker", 1, 0, 1, "int");
 
 	// Impact effect per surface type
 	level.back2uo_effect["artillery_beach"] = loadfx("fx/explosions/artilleryExp_desert_yellow.efx");
