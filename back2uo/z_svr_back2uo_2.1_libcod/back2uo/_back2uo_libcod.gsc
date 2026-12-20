@@ -344,6 +344,61 @@ back2uo_libcod_setbulletdrop(on)
 	else self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_setbulletdrop(on);
 }
 
+// --- Grenades ---
+
+/*
+=============
+back2uo_libcod_getcooktime
+
+Returns the fuse time left in milliseconds of the grenade in the player's hand, 0 if none is
+primed. For a grenade in a weapon slot the engine sets the full fuse time and does not count down.
+Called on: self = player
+=============
+*/
+back2uo_libcod_getcooktime()
+{
+	if(back2uo_libcod_active()) return self getCookTime();
+
+	return 0;
+}
+
+/*
+=============
+back2uo_libcod_spawngrenade
+
+Creates a live grenade of a precached grenade weapon, owned by the player (kills and damage
+count for the player and that weapon). Model and explosion come from the weapon file.
+Called on: self = player
+Params: weapon - weapon name
+		origin - start position
+		direction - start velocity in units per second
+		velocity - player velocity; its part along the throw direction is added
+		fuse - seconds until the explosion
+Returns: the grenade entity, or undefined without zk_libcod
+=============
+*/
+back2uo_libcod_spawngrenade(weapon, origin, direction, velocity, fuse)
+{
+	if(back2uo_libcod_active()) return self spawnGrenade(weapon, origin, direction, velocity, fuse);
+
+	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_spawngrenade();
+}
+
+/*
+=============
+back2uo_libcod_playfireanim
+
+Plays the third-person fire animation of the current weapon, for a grenade weapon the throw, as if
+the player had just fired. Other players see it; the player's own view is not affected.
+Called on: self = player
+=============
+*/
+back2uo_libcod_playfireanim()
+{
+	// 2 = ANIM_ET_FIREWEAPON ("fireweapon" in mp/playeranim.script), not continued, forced
+	if(back2uo_libcod_active()) self playScriptAnimation(2, 0, 1);
+}
+
 // --- Bot input ---
 
 /*

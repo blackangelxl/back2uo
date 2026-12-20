@@ -230,6 +230,22 @@ back2uo_libcod_fallback_setbulletdrop(on)
 {
 }
 
+// --- Grenades ---
+
+/*
+=============
+back2uo_libcod_fallback_spawngrenade
+
+Returns undefined: scripts cannot create a live grenade without zk_libcod. The satchel charge
+can therefore not be cooked without zk_libcod (objects\_back2uo_satchel.gsc).
+Called on: self = player
+=============
+*/
+back2uo_libcod_fallback_spawngrenade()
+{
+	return undefined;
+}
+
 // --- Bot input ---
 
 /*

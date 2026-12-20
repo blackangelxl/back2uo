@@ -133,6 +133,22 @@ back2uo_libcod_setbulletdrop(on)
 	self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_setbulletdrop(on);
 }
 
+// --- Grenades ---
+
+back2uo_libcod_getcooktime()
+{
+	return 0;
+}
+
+back2uo_libcod_spawngrenade(weapon, origin, direction, velocity, fuse)
+{
+	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_spawngrenade();
+}
+
+back2uo_libcod_playfireanim()
+{
+}
+
 // --- Bot input ---
 
 back2uo_libcod_setwalkdir(dir)
