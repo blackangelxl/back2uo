@@ -1,0 +1,18 @@
+#include "ui_mp/menudef.h"
+
+// Back2Uo: runs the client cvar back2uo_clientcmd as a console command and closes at once.
+// The server sets the cvar and opens this menu (objects\_back2uo_satchel.gsc, key of the satchel charge).
+{
+	menuDef
+	{
+		name			"b2u_clientcmd"
+		rect			0 0 640 480
+		style			WINDOW_STYLE_EMPTY
+		visible			0
+		onOpen
+		{
+			exec "vstr back2uo_clientcmd";
+			close b2u_clientcmd;
+		}
+	}
+}

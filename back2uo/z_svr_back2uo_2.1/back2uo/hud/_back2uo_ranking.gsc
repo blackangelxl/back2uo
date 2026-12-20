@@ -146,8 +146,13 @@ back2uo_ranking_update()
 
 			self.back2uo_art_rank = undefined;
 
-			// Rank up: artillery right away; ammo and grenades of the new rank come with the next spawn.
-			if(rank_up) back2uo_ranking_artillery(self.pers["back2uo_ranking"]);
+			// Rank up: artillery and satchel charges right away; ammo and grenades of the new rank come
+			// with the next spawn.
+			if(rank_up)
+			{
+				back2uo_ranking_artillery(self.pers["back2uo_ranking"]);
+				self back2uo\objects\_back2uo_satchel::back2uo_satchel_rankup(self.pers["back2uo_ranking"]);
+			}
 
 			if(self.pers["back2uo_ranking"] <= 5)
 			{
@@ -237,7 +242,7 @@ back2uo_ranking_loadout
 
 Gives the loadout of the rank (United Offensive style), called once on spawn after the
 gametype has handed out the weapons: magazines of the primary weapon and the pistol
-(including the loaded one) and frag / smoke grenades of the own nation. The grenade counts
+(including the loaded one), frag / smoke grenades of the own nation and satchel charges. The grenade counts
 are cut to back2uo_frag_allow / back2uo_smoke_allow when the grenade setup
 (back2uo_smoke_grana_active) is on. Ranks above 5 get the rank 5 loadout.
 Called on: self = player
@@ -275,6 +280,11 @@ back2uo_ranking_loadout(ranking_lv)
 		self takeWeapon(granadetype);
 	}
 
+	// Satchel charges, in the second weapon slot or in place of the frag grenades
+	satchel = level.back2uo_rank_satchels[ranking_lv];
+	self.back2uo_satchel_got = satchel;
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(satchel);
+
 	// Smoke grenades
 	if(!getcvarint("scr_allow_smokegrenades")) smoke = 0;
 	if(level.back2uo_smoke_grana_active && smoke > level.back2uo_smoke_allow) smoke = level.back2uo_smoke_allow;
@@ -290,7 +300,7 @@ back2uo_ranking_loadout(ranking_lv)
 		self takeWeapon(smokegrenadetype);
 	}
 
-	back2uo\_back2uo_cvars::back2uo_logevent("ranking", "loadout", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " rank=" + ranking_lv + " score=" + self.score + " primags=" + pri_mags + " pri=" + pri_ammo + " sekmags=" + sek_mags + " sek=" + sek_ammo + " frag=" + frag + " smoke=" + smoke);
+	back2uo\_back2uo_cvars::back2uo_logevent("ranking", "loadout", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " rank=" + ranking_lv + " score=" + self.score + " primags=" + pri_mags + " pri=" + pri_ammo + " sekmags=" + sek_mags + " sek=" + sek_ammo + " frag=" + frag + " smoke=" + smoke + " satchel=" + satchel);
 }
 
 /*

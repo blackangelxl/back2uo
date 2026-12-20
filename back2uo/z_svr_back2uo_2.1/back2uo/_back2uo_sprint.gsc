@@ -85,7 +85,8 @@ back2uo_sprintsystem_main()
 			positype = back2uo\_back2uo_cvars::back2uo_player_stance();
 
 			// Returns at once if a sprint is already running.
-			if(positype == "stand" || positype == "sprint") self thread back2uo_sprintsystem_run();
+			// The satchel charge is just being taken in hand (its key, objects\_back2uo_satchel.gsc): no sprint
+			if((positype == "stand" || positype == "sprint") && !self back2uo\objects\_back2uo_satchel::back2uo_satchel_selecting()) self thread back2uo_sprintsystem_run();
 		}
 
 		wait 0.05;
@@ -214,6 +215,31 @@ back2uo_sprintsystem_run()
 			break;
 		}
 
+		// Key of the satchel charge: the weapon can only change when it is not held down.
+		if(self back2uo\objects\_back2uo_satchel::back2uo_satchel_selecting())
+		{
+			stop_reason = "weaponchange";
+			break;
+		}
+
+		if(self.pers["sprint_mode"] == "weapon")
+		{
+			// The key of the satchel charge has put the other weapon into the slot:
+			// the next pass of the main loop starts a new sprint with it.
+			if(!self back2uo_sprintsystem_swapped(self.pers["sprint_slot"]))
+			{
+				stop_reason = "weaponchange";
+				break;
+			}
+
+			// The sprint variant of the satchel charge cannot throw: back to the real one.
+			if(back2uo\objects\_back2uo_satchel::back2uo_satchel_is(normal_weapon) && self attackButtonPressed())
+			{
+				stop_reason = "fire";
+				break;
+			}
+		}
+
 		// Second pass in speed mode: getSpeed returns the engine's speed, which only differs
 		// from g_speed if the per-player speed works. If not, use the weapon swap for this map.
 		if(self.pers["sprint_mode"] == "speed" && !speed_checked)
@@ -247,7 +273,18 @@ back2uo_sprintsystem_run()
 			}
 
 			// Speed mode needs zk_libcod setSpeed, otherwise the weapon swap is used.
-			if(level.back2uo_sprint_mode == 1 && !isdefined(level.back2uo_sprint_speedfail) && back2uo\_back2uo_libcod::back2uo_libcod_active())
+			speedmode = (level.back2uo_sprint_mode == 1 && !isdefined(level.back2uo_sprint_speedfail) && back2uo\_back2uo_libcod::back2uo_libcod_active());
+
+			// No sprint while a satchel charge is lit or being thrown: the weapon swap would take it
+			// away, and holding the weapon down stops a throw done by the engine (satchel_charge_mp).
+			if(back2uo\objects\_back2uo_satchel::back2uo_satchel_is(normal_weapon) && (!speedmode || normal_weapon == "satchel_charge_mp") && !self back2uo\objects\_back2uo_satchel::back2uo_satchel_cansprint(normal_weapon))
+			{
+				self back2uo_sprintsystem_logskip("satchelbusy", normal_weapon);
+				stop_reason = "satchelbusy";
+				break;
+			}
+
+			if(speedmode)
 			{
 				// Speed mode: faster player, weapon held down (no firing, no weapon switch).
 				sprint_speed = int(getcvarint("g_speed") * level.back2uo_sprint_speedscale);
@@ -518,10 +555,27 @@ back2uo_sprintsystem_inslot2(sprintslot)
 
 /*
 =============
+back2uo_sprintsystem_swapped
+
+Called on: self = player
+Params: slot - "primary" or "primaryb"
+Returns: true while the slot holds the "_sprint" variant of its weapon (weapon mode)
+=============
+*/
+back2uo_sprintsystem_swapped(slot)
+{
+	if(!isdefined(self.pers["sprint_mode"]) || self.pers["sprint_mode"] != "weapon" || self.pers["sprint_slot"] != slot) return false;
+
+	return isSubStr(self getWeaponSlotWeapon(slot), "_sprint");
+}
+
+/*
+=============
 back2uo_sprintsystem_stop
 
 Ends the sprint state. Speed mode: resets speed and weapon. Weapon mode: puts the saved
-original weapon with its ammo back into the sprint slot, then switches to it.
+original weapon with its ammo back into the sprint slot, then switches to it. If the slot got
+another weapon during the sprint, that one stays.
 Does nothing if the player is not sprinting.
 Called on: self = player
 =============
@@ -535,18 +589,22 @@ back2uo_sprintsystem_stop()
 	self.pers["sprinting"] = false;
 
 	sprint_mode = self.pers["sprint_mode"];
+	swapped = (sprint_mode == "weapon" && self back2uo_sprintsystem_swapped(self.pers["sprint_slot"]));
 	self.pers["sprint_mode"] = "";
 
 	if(sprint_mode == "speed")
 	{
 		self back2uo_sprintsystem_speedstop();
 	}
-	else if(sprint_mode == "weapon" && isdefined(self.pers["sprint_slot"]))
+	else if(swapped)
 	{
 		// Switch back only while the sprint weapon is in hand, not after a switch to the
 		// other slot (e.g. the Panzerschreck).
 		current = self getcurrentweapon();
 		switch_back = (current == "none" || current == self getWeaponSlotWeapon(self.pers["sprint_slot"]));
+
+		// The player is changing to or from the satchel charge right now.
+		if(self back2uo\objects\_back2uo_satchel::back2uo_satchel_selecting()) switch_back = false;
 
 		if(self.pers["sprint_slot"] == "primary")
 		{

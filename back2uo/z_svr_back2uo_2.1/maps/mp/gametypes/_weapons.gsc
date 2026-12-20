@@ -32,6 +32,9 @@ init()
 	// back2uo_sprint_mode 0. _back2uo_sprint.gsc reads this flag before a weapon swap.
 	level.back2uo_sprint_weapons = (!back2uo\_back2uo_libcod::back2uo_libcod_active() || (isdefined(level.back2uo_sprint_mode) && level.back2uo_sprint_mode == 0));
 
+	// Back2Uo: satchel charge in the second weapon slot (back2uo_rank<n>_satchels).
+	back2uo\objects\_back2uo_satchel::back2uo_satchel_init();
+
 	// Back2Uo: weapon class limit active ( back2uo_weapons_allow 1 -> 4 ); precache only that class.
 	if(game["back2uo_weaponsystem_enable"] && level.back2uo_weapon_limit != 0)
 	{
@@ -933,6 +936,9 @@ dropWeapon(current)
 	}
 
 	if(!isdefined(current)) current = self getcurrentweapon();
+
+	// Back2Uo: the satchel charge is never dropped; it only works with its script (_back2uo_satchel.gsc).
+	if(back2uo\objects\_back2uo_satchel::back2uo_satchel_is(current)) return;
 
 	// Back2Uo: drop as a script_model pickup instead of the engine dropItem.
 	if(game["back2uo_enable"] && game["back2uo_sprint_enable"])

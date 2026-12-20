@@ -1499,6 +1499,9 @@ endRound(roundwinner)
 			weapon2 = player getWeaponSlotWeapon("primaryb");
 			current = player getCurrentWeapon();
 
+			// Back2Uo: the satchel charge only stands in for the weapon of this slot.
+			if(back2uo\objects\_back2uo_satchel::back2uo_satchel_is(weapon2)) weapon2 = player.back2uo_satchel_second;
+
 			// A new weapon has been selected
 			if(isdefined(player.oldweapon))
 			{

@@ -113,36 +113,43 @@ back2uo_main()
 	def_pistolmags = [];
 	def_frags = [];
 	def_smokes = [];
+	def_satchels = [];
 	// 1 Private,
 	def_primags[1] = 3;
 	def_pistolmags[1] = 1;
 	def_frags[1] = 1;
 	def_smokes[1] = 1;
+	def_satchels[1] = 0;
 	// 2 Rifleman
 	def_primags[2] = 3;
 	def_pistolmags[2] = 2;
 	def_frags[2] = 2;
 	def_smokes[2] = 1;
+	def_satchels[2] = 0;
 	// 3 Squad Leader
 	def_primags[3] = 4;
 	def_pistolmags[3] = 3;
 	def_frags[3] = 2;
 	def_smokes[3] = 2;
+	def_satchels[3] = 0;
 	// 4 Section Sergeant
 	def_primags[4] = 5;
 	def_pistolmags[4] = 3;
 	def_frags[4] = 2;
 	def_smokes[4] = 2;
+	def_satchels[4] = 1;
 	// 5 Platoon Sergeant
 	def_primags[5] = 5;
 	def_pistolmags[5] = 3;
 	def_frags[5] = 3;
 	def_smokes[5] = 2;
+	def_satchels[5] = 1;
 
 	level.back2uo_rank_primags = [];
 	level.back2uo_rank_pistolmags = [];
 	level.back2uo_rank_frags = [];
 	level.back2uo_rank_smokes = [];
+	level.back2uo_rank_satchels = [];
 
 	for(i = 1; i <= 5; i++)
 	{
@@ -150,6 +157,7 @@ back2uo_main()
 		level.back2uo_rank_pistolmags[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_pistolmags", def_pistolmags[i], 0, 10, "int");
 		level.back2uo_rank_frags[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_frags", def_frags[i], 0, 5, "int");
 		level.back2uo_rank_smokes[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_smokes", def_smokes[i], 0, 5, "int");
+		level.back2uo_rank_satchels[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_satchels", def_satchels[i], 0, 5, "int");
 	}
 
 	// --- Player points (rank points) ---
