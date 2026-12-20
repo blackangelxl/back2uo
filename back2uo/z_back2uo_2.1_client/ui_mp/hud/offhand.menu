@@ -16,6 +16,8 @@
 			visible			MENU_TRUE
 			background		"gfx/icons/hud@russian_grenade.tga"	// default texture
 			decoration
+			dvartest		"back2uo_ui_satchel"
+			hideDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
 		}
 
 		// offhand frag ammo
@@ -30,6 +32,41 @@
 			ownerdraw		CG_OFFHAND_WEAPON_AMMO_FRAG
 			visible			MENU_TRUE
 			decoration
+			dvartest		"back2uo_ui_satchel"
+			hideDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
+		}
+
+		// Back2Uo satchel charge icon + count in place of the frag icon while the charge is in the hand.
+		// Client cvar back2uo_ui_satchel set by the server: number of charges, "0" = frag icon.
+		// Icon: images/back2uo_hud_satchel.iwi (material gfx/custom/back2uo_hud_satchel.tga).
+		itemDef
+		{
+			name			"back2uo_satchelicon"
+			rect			-25 -95 20 20
+			forecolor		1.0 1.0 1.0 1.0
+			style			WINDOW_STYLE_SHADER
+			background		"gfx/custom/back2uo_hud_satchel.tga"
+			visible			MENU_TRUE
+			decoration
+			dvartest		"back2uo_ui_satchel"
+			showDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
+		}
+
+		// No text: the item shows the value of its dvar.
+		itemDef
+		{
+			name			"back2uo_satchelcount"
+			type			ITEM_TYPE_TEXT
+			rect			-39 -80 25 25
+			textscale		.4
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			textfont		UI_FONT_DEFAULT
+			forecolor		1.0 1.0 1.0 1.0
+			visible			MENU_TRUE
+			decoration
+			dvar			"back2uo_ui_satchel"
+			dvartest		"back2uo_ui_satchel"
+			showDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
 		}
 
 		// offhand smoke icon
