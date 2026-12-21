@@ -42,6 +42,9 @@ back2uo_binocular_control()
 		self.back2uo_bino_up = true;
 		self thread back2uo_binocular_distance_clear();
 
+		// No crosshair over the binocular view (also not after a grenade or satchel charge in the hand).
+		self back2uo_binocular_crosshair(false);
+
 		// Short delay before the display starts.
 		wait (0.3);
 
@@ -331,6 +334,29 @@ back2uo_binocular_distance_draw()
 
 /*
 =============
+back2uo_binocular_crosshair
+
+Hides the crosshair while the binoculars are up and gives it back as set by the server
+(back2uo_crosshair, game["back2uo_drawcrosshair"]) afterwards. Sends the client cvar only when
+the state changes.
+Called on: self = player
+Params: show - true = crosshair as the server setting, false = hidden
+=============
+*/
+back2uo_binocular_crosshair(show)
+{
+	if(!isdefined(game["back2uo_drawcrosshair"]) || !game["back2uo_drawcrosshair"]) return;
+
+	if(isdefined(self.back2uo_bino_crosshide) && self.back2uo_bino_crosshide == !show) return;
+
+	self.back2uo_bino_crosshide = !show;
+
+	if(show) self setClientCvar("cg_drawcrosshair", game["back2uo_drawcrosshair"]);
+	else self setClientCvar("cg_drawcrosshair", 0);
+}
+
+/*
+=============
 back2uo_binocular_distance_clear
 
 Waits for "binocular_exit", then resets the binocular state and removes the distance
@@ -352,6 +378,8 @@ back2uo_binocular_distance_clear()
 
 	self.back2uo_bino_up = false;
 	self.back2uo_playerdo = "none";
+
+	self back2uo_binocular_crosshair(true);
 
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
@@ -385,6 +413,8 @@ back2uo_binocular_distance_clear2()
 	// Cancels a display that is still in its start delay.
 	self.back2uo_bino_up = false;
 	self.back2uo_playerdo = "none";
+
+	self back2uo_binocular_crosshair(true);
 
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 

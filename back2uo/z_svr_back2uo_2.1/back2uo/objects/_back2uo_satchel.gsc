@@ -780,9 +780,14 @@ back2uo_satchel_reticle()
 	self.back2uo_satchel_cross = cross;
 
 	pulse = 0;
+	offhandend = 0;
 	while(isAlive(self) && self.sessionstate == "playing" && self.back2uo_satchels > 0)
 	{
-		visible = (self getCurrentWeapon() == "satchel_charge_cook_mp" && !self back2uo\_back2uo_libcod::back2uo_libcod_isonladder());
+		// A frag or smoke grenade of the offhand has its own crosshair: not while the key is held and
+		// for the throw after it.
+		if(self back2uo\_back2uo_libcod::back2uo_libcod_offhandbuttonpressed()) offhandend = gettime() + 800;
+
+		visible = (self getCurrentWeapon() == "satchel_charge_cook_mp" && !self back2uo\_back2uo_libcod::back2uo_libcod_isonladder() && !self back2uo\_back2uo_libcod::back2uo_libcod_isusingbinoculars() && gettime() >= offhandend);
 		if(visible != (cross.alpha > 0)) cross.alpha = visible;
 
 		// 5 pulses from the start of the fuse (back2uo_satchel_fuse is its end), for every charge anew

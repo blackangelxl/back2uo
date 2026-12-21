@@ -438,9 +438,10 @@ back2uo_main()
 	level.back2uo_effect["artillery_wood"] = loadfx("fx/explosions/artilleryExp_grass.efx");
 	level.back2uo_effect["artillery_water"] = loadfx("fx/explosions/mortarExp_water.efx");
 
-	// Smoke marker on the marked target: trail of the falling grenade and smoke on the ground
+	// Marker on the marked target: trail of the falling grenade, smoke and a glowing ember on the ground
 	level.back2uo_effect["artillery_marker_trail"] = loadfx("fx/back2uo/artillery_marker_trail.efx");
 	level.back2uo_effect["artillery_marker"] = loadfx("fx/back2uo/artillery_marker.efx");
+	level.back2uo_effect["artillery_marker_glow"] = loadfx("fx/back2uo/artillery_marker_glow.efx");
 
 	// Artillery hint text (duplicate of the assignment in the binocular section)
 	level.back2uo_artilm = &"BACK2UOMOD_ARTILLERY_USE";
@@ -578,6 +579,8 @@ back2uo_main()
 	level.back2uo_turret_overheat = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_overheat", 1, 0, 1, "int");
 	level.back2uo_turret_firetime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_firetime", 12, 1, 120, "float");
 	level.back2uo_turret_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_cooldown", 25, 1, 300, "float");
+	// Stutter before the stop: from this heat in percent the MG skips shots (0 = off)
+	level.back2uo_turret_stutter = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_stutter", 80, 0, 99, "int");
 
 	if(level.back2uo_turret_allow && level.back2uo_turret_overheat) level.back2uo_effect["turret_overheat"] = loadfx("fx/back2uo/mg_overheat_smoke.efx");
 	level.back2uo_binocular_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_binocular_allow", 1, 0, 1, "float");
