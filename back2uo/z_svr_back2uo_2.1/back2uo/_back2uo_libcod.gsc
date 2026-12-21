@@ -203,6 +203,11 @@ back2uo_libcod_offhandbuttonpressed()
 	return false;
 }
 
+back2uo_libcod_getspectatorclient()
+{
+	return undefined;
+}
+
 // --- Binoculars ---
 
 // Without zk_libcod the binocular key cannot be blocked (takeWeapon does not affect it).

@@ -305,6 +305,9 @@ back2uo_player_spectator()
 	// End the loops of the last life.
 	back2uo\_back2uo_events::back2uo_event_life_end();
 
+	// Admin bot debug view (b2u_botdebug): the loop ends with the round.
+	self back2uo\bots\_back2uo_botdebug::back2uo_botdebug_restart();
+
 	// Shared team score panel (created once per map, visible for spectators too)
 	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
 

@@ -611,6 +611,20 @@ back2uo_libcod_offhandbuttonpressed()
 	return false;
 }
 
+/*
+=============
+back2uo_libcod_getspectatorclient
+
+Returns the player entity a spectator follows (zk_libcod getSpectatorClient), undefined when
+nobody is followed or without zk_libcod.
+Called on: self = player
+=============
+*/
+back2uo_libcod_getspectatorclient()
+{
+	if(back2uo_libcod_active()) return self getSpectatorClient();
+}
+
 // --- Time ---
 
 /*
