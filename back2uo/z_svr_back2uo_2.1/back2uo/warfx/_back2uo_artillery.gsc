@@ -326,8 +326,9 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 =============
 back2uo_artillery_flare
 
-Drops a smoke grenade onto the marked spot and keeps the marker smoke up until the first
-shell of the strike hits (the shell deletes the flare entity). Visible to all players.
+Drops a smoke grenade from the sky onto the marked spot (with a smoke trail; it vanishes on impact),
+then keeps the marker smoke and a glowing ember on the spot up until the first shell of the
+strike hits (the shell deletes the flare entity). Visible to all players.
 Gives up after 30 seconds if no shell ever arrives (caller left during the strike).
 Called on: level
 Params: flare - script_origin of this strike, its existence keeps the smoke going
@@ -365,18 +366,20 @@ back2uo_artillery_flare(flare, target, viewerorigin)
 		wait 0.05;
 	}
 
-	grenade.origin = ground;
-	grenade.angles = (0, 0, 90);
+	// Landed: the grenade itself disappears, the smoke and the ember stay.
+	grenade delete();
 
 	for(i = 0; i < 30 && isdefined(flare); i++)
 	{
 		playfx(level.back2uo_effect["artillery_marker"], ground);
 
+		// Glowing ember on the exact target point
+		playfx(level.back2uo_effect["artillery_marker_glow"], ground);
+
 		// Look for the impact every frame, so no new effect starts after it.
 		for(f = 0; f < 20 && isdefined(flare); f++) wait 0.05;
 	}
 
-	grenade delete();
 	if(isdefined(flare)) flare delete();
 }
 
