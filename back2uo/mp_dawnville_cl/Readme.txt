@@ -48,5 +48,5 @@ Powered by
 ----------
  LE-Style
 ---------------------------------------------------------
-github.com/blackangelxl/back2uo
-www.gcf-team.de
+https://back2uo.gcf-team.de
+https://www.gcf-team.de
