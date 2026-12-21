@@ -11,9 +11,10 @@
 #define ORIGIN_BACK2UO_COD_TITLE			       25 300
 #define ORIGIN_BACK2UO_COD_SETTINGS			     30	315
 
-#define ORIGIN_BACK2UO_ANLEITUNG_TITLE			368 313
-#define ORIGIN_BACK2UO_ANLEITUNG1           415 327
-#define ORIGIN_BACK2UO_ANLEITUNG2           415 365
+#define ORIGIN_BACK2UO_ANLEITUNG_TITLE			368 275
+#define ORIGIN_BACK2UO_ANLEITUNG1           415 289
+#define ORIGIN_BACK2UO_ANLEITUNG2           415 327
+#define ORIGIN_BACK2UO_ANLEITUNG3           415 365
 
 //////////////////		
 // Serverinfos //		
@@ -286,9 +287,11 @@
 	  itemDef 
 	  {
 		 style			  WINDOW_STYLE_FILLED
-		 rect			    364 299 402 92
+		 rect			    364 261 402 92
 		 backcolor		1 1 1 0.2
 		 visible			1
+		 dvartest		"back2uo_ui_actioninfo"
+		 hideDvar		{ "2" }
 		 decoration
 	  }   	  
 	
@@ -296,9 +299,35 @@
 	  itemDef 
 	  {
 		 style			  WINDOW_STYLE_FILLED
-		 rect			    365 300 400 90
+		 rect			    365 262 400 90
 		 backcolor		0 0 0 0.5
 		 visible			1
+		 dvartest		"back2uo_ui_actioninfo"
+		 hideDvar		{ "2" }
+		 decoration
+	  }
+
+	  // Black Background (with the satchel line)
+	  itemDef 
+	  {
+		 style			  WINDOW_STYLE_FILLED
+		 rect			    364 261 402 130
+		 backcolor		1 1 1 0.2
+		 visible			1
+		 dvartest		"back2uo_ui_actioninfo"
+		 showDvar		{ "2" }
+		 decoration
+	  }
+
+	  // Black Background (with the satchel line)
+	  itemDef 
+	  {
+		 style			  WINDOW_STYLE_FILLED
+		 rect			    365 262 400 128
+		 backcolor		0 0 0 0.5
+		 visible			1
+		 dvartest		"back2uo_ui_actioninfo"
+		 showDvar		{ "2" }
 		 decoration
 	  }	
 	  
@@ -321,7 +350,7 @@
 	  {
 		 name			    "back2uo_sprint_bild"
 		 visible 		  1
-		 rect			    370 312 40 40 
+		 rect			    370 274 40 40 
 	 	 style			  WINDOW_STYLE_SHADER
 		 background   "gfx/custom/back2uo_actioninfo_sprint.tga"	
 		 decoration
@@ -359,14 +388,45 @@
 			decoration
 		}  
     
+	// Satchel Anleitung
+		itemDef
+		{
+			visible			1
+			origin			ORIGIN_BACK2UO_ANLEITUNG2
+			forecolor		1 1 1 1
+			text			  "@MENU_BACK2UO_ACTIONINFO_SATCHEL"
+			textfont		UI_FONT_NORMAL
+			textscale		.20
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			dvartest		"back2uo_ui_actioninfo"
+			showDvar		{ "2" }
+			decoration
+		}
+
 	  // Artillerie Bild
 	  itemDef
 	  {
 		 name			    "back2uo_artillerie_bild"
 		 visible 		  1
+		 rect			    370 312 40 40 
+	 	 style			  WINDOW_STYLE_SHADER
+		 background   "gfx/custom/back2uo_actioninfo_artillery.tga"	
+		 dvartest		"back2uo_ui_actioninfo"
+		 hideDvar		{ "2" }
+		 decoration
+	  }
+
+	  // Artillerie Bild (below the satchel line)
+	  itemDef
+	  {
+		 name			    "back2uo_artillerie_bild3"
+		 visible 		  1
 		 rect			    370 350 40 40 
 	 	 style			  WINDOW_STYLE_SHADER
 		 background   "gfx/custom/back2uo_actioninfo_artillery.tga"	
+		 dvartest		"back2uo_ui_actioninfo"
+		 showDvar		{ "2" }
 		 decoration
 	  }      	
 		
@@ -381,6 +441,24 @@
 			textscale		.20
 			textalign		ITEM_ALIGN_LEFT
 			textstyle		ITEM_TEXTSTYLE_SHADOWED
+		 dvartest		"back2uo_ui_actioninfo"
+		 hideDvar		{ "2" }
+			decoration
+		}
+
+    // Artillerie Anleitung (below the satchel line)
+		itemDef
+		{
+			visible			1
+			origin			ORIGIN_BACK2UO_ANLEITUNG3
+			forecolor		1 1 1 1
+			text			  "@MENU_BACK2UO_ACTIONINFO_ARTILLERY"
+			textfont		UI_FONT_NORMAL
+			textscale		.20
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+		 dvartest		"back2uo_ui_actioninfo"
+		 showDvar		{ "2" }
 			decoration
 		} 		
 		
