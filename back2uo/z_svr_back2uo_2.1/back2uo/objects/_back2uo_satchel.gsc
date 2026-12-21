@@ -405,6 +405,22 @@ back2uo_satchel_hud(count)
 
 /*
 =============
+back2uo_satchel_ammohud
+
+The simple variant holds 2 ammo for one charge (see "Two ways to throw" above). While it is in the
+hand, the ammo counter of the engine is replaced by a fixed 1 (ui_mp/hud/weaponinfo.menu).
+Called on: self = player
+Params: inhand - the charge is in the hand
+=============
+*/
+back2uo_satchel_ammohud(inhand)
+{
+	fake = (inhand && level.back2uo_satchel_weapon == "satchel_charge_mp");
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_satchel_ammo", fake);
+}
+
+/*
+=============
 back2uo_satchel_lifeend
 
 Switches the HUD icon off when the life is over.
@@ -419,6 +435,7 @@ back2uo_satchel_lifeend()
 	self waittill("back2uo_life_end");
 
 	self.back2uo_satchel_selecting = false;
+	self back2uo_satchel_ammohud(false);
 	self back2uo_satchel_hud(0);
 }
 
@@ -489,6 +506,8 @@ back2uo_satchel_run()
 
 		if(current != weapon)
 		{
+			self back2uo_satchel_ammohud(false);
+
 			if(!self.back2uo_satchel_selecting)
 			{
 				self.back2uo_satchel_second = current;
@@ -504,6 +523,8 @@ back2uo_satchel_run()
 		inhand = (self getCurrentWeapon() == self getWeaponSlotWeapon("primaryb"));
 
 		if(inhand) held = true;
+
+		self back2uo_satchel_ammohud(inhand);
 
 		if(sprinting || !self back2uo_satchel_throw(inhand))
 		{
@@ -548,6 +569,7 @@ back2uo_satchel_run()
 		if(weapon != "none") self back2uo_satchel_switch(weapon);
 	}
 
+	self back2uo_satchel_ammohud(false);
 	self back2uo_satchel_hud(0);
 	self.back2uo_satchel_active = false;
 }
@@ -736,7 +758,8 @@ back2uo_satchel_reticle()
 		visible = (self getCurrentWeapon() == "satchel_charge_cook_mp" && !self back2uo\_back2uo_libcod::back2uo_libcod_isonladder());
 		if(visible != (cross.alpha > 0)) cross.alpha = visible;
 
-		// 5 pulses from the start of the fuse (back2uo_satchel_fuse is its end)
+		// 5 pulses from the start of the fuse (back2uo_satchel_fuse is its end), for every charge anew
+		if(!self.back2uo_satchel_hold) pulse = 0;
 		if(self.back2uo_satchel_hold && pulse < 5 && gettime() >= self.back2uo_satchel_fuse - 5000 + pulse * 1000)
 		{
 			pulse++;
