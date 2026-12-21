@@ -33,7 +33,8 @@
 		}
 
 		// Back2Uo satchel charge icon + count, one row above the binocular icon (same step as frag -> smoke).
-		// Client cvar back2uo_ui_satchel set by the server: number of charges, "0" = hidden.
+		// Client cvar back2uo_ui_satchel set by the server: number of charges, "0" = hidden. While the binocular
+		// icon is hidden, the server sends the count to back2uo_ui_satchel_low instead (icon on its place, below).
 		// Icon: images/back2uo_hud_satchel.iwi (material gfx/custom/back2uo_hud_satchel.tga).
 		itemDef
 		{
@@ -65,6 +66,36 @@
 			showDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
 		}
 
+		// Satchel charge on the place of the binocular icon (binocular icon hidden).
+		itemDef
+		{
+			name			"back2uo_satchelicon_low"
+			rect			-25 -120 20 20
+			forecolor		1.0 1.0 1.0 1.0
+			style			WINDOW_STYLE_SHADER
+			background		"gfx/custom/back2uo_hud_satchel.tga"
+			visible			MENU_TRUE
+			decoration
+			dvartest		"back2uo_ui_satchel_low"
+			showDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
+		}
+
+		itemDef
+		{
+			name			"back2uo_satchelcount_low"
+			type			ITEM_TYPE_TEXT
+			rect			-39 -105 25 25
+			textscale		.4
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			textfont		UI_FONT_DEFAULT
+			forecolor		1.0 1.0 1.0 1.0
+			visible			MENU_TRUE
+			decoration
+			dvar			"back2uo_ui_satchel_low"
+			dvartest		"back2uo_ui_satchel_low"
+			showDvar		{ "1" ; "2" ; "3" ; "4" ; "5" }
+		}
+
 		// offhand smoke icon
 		itemDef
 		{
@@ -92,7 +123,7 @@
 		}
 
 		// Back2Uo binocular icon + count, one row above the frag icon (same step as frag -> smoke).
-		// Client cvar back2uo_ui_binocular set by the server: "1" usable, "0" locked, "" hidden.
+		// Client cvar back2uo_ui_binocular set by the server: artillery strikes "1" / "0", "" = hidden (locked).
 		// Icon: images/back2uo_hud_binocular.iwi (material gfx/custom/back2uo_hud_binocular.tga).
 		itemDef
 		{

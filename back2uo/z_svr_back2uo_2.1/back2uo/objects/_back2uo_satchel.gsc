@@ -389,18 +389,45 @@ back2uo_satchel_add(extra)
 =============
 back2uo_satchel_hud
 
-Icon and count of the charges (client menu ui_mp/hud/offhand.menu). Sends the client cvar only when the
-value changes.
+Icon and count of the charges (client menu ui_mp/hud/offhand.menu). Sends the client cvars only when
+the value changes.
 Called on: self = player
 Params: count - number of charges, 0 = no icon
 =============
 */
 back2uo_satchel_hud(count)
 {
-	if(isdefined(self.back2uo_ui_satchel) && self.back2uo_ui_satchel == count) return;
-
 	self.back2uo_ui_satchel = count;
-	self setClientCvar("back2uo_ui_satchel", count);
+
+	self back2uo_satchel_hud_send();
+}
+
+/*
+=============
+back2uo_satchel_hud_send
+
+Sends the count to the icon above the binocular icon (client cvar back2uo_ui_satchel) or, while the
+binocular icon is hidden, to the icon on its place (back2uo_ui_satchel_low); the other one gets 0.
+Also called by the binocular HUD when its icon appears or disappears.
+Called on: self = player
+=============
+*/
+back2uo_satchel_hud_send()
+{
+	count = 0;
+	if(isdefined(self.back2uo_ui_satchel)) count = self.back2uo_ui_satchel;
+
+	high = count;
+	low = 0;
+
+	if(!isdefined(self.back2uo_ui_binocular) || self.back2uo_ui_binocular == "")
+	{
+		high = 0;
+		low = count;
+	}
+
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_satchel", high);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_satchel_low", low);
 }
 
 /*
