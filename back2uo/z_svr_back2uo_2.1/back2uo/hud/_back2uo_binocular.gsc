@@ -122,8 +122,7 @@ back2uo_binocular_icon_update
 
 Binocular icon above the frag / smoke icons with a count like the grenades, drawn by the
 client menu ui_mp/hud/offhand.menu (same font and position as the grenade count) through the
-client cvar back2uo_ui_binocular: "1" = usable, "0" = locked, "" = no icon. Without zk_libcod
-the key cannot be locked, so it is always "1". No icon when binoculars are not allowed.
+client cvar back2uo_ui_binocular (values: see back2uo_binocular_icon_value).
 Sends the cvar only when the value changes.
 Called on: self = player
 Params: blocked - lock state from back2uo_binocular_rankblocked
@@ -131,11 +130,27 @@ Params: blocked - lock state from back2uo_binocular_rankblocked
 */
 back2uo_binocular_icon_update(blocked)
 {
-	value = "1";
-	if(!level.back2uo_binocular_allow) value = "";
-	else if(blocked && back2uo\_back2uo_libcod::back2uo_libcod_active()) value = "0";
+	back2uo_binocular_icon_set(self back2uo_binocular_icon_value(blocked));
+}
 
-	back2uo_binocular_icon_set(value);
+/*
+=============
+back2uo_binocular_icon_value
+
+Icon state: "" = no icon (binoculars not allowed or still locked), otherwise the count of
+artillery strikes: "1" = strike available, "0" = none. Without zk_libcod the key cannot be
+locked, so the icon is never hidden by the rank.
+Called on: self = player
+Params: blocked - lock state from back2uo_binocular_rankblocked
+=============
+*/
+back2uo_binocular_icon_value(blocked)
+{
+	if(!level.back2uo_binocular_allow) return "";
+	if(blocked && back2uo\_back2uo_libcod::back2uo_libcod_active()) return "";
+	if(game["back2uo_artilleryfx_enable"] && isdefined(self.pers["artillery_save"]) && self.pers["artillery_save"] == true) return "1";
+
+	return "0";
 }
 
 /*
@@ -157,6 +172,9 @@ back2uo_binocular_icon_set(value)
 
 	self.back2uo_ui_binocular = value;
 	self setClientCvar("back2uo_ui_binocular", value);
+
+	// The satchel charge icon takes the place of a hidden binocular icon.
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_hud_send();
 }
 
 /*
