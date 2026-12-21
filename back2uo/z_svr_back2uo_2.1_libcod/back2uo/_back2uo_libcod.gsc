@@ -595,6 +595,22 @@ back2uo_libcod_holdbreathbuttonpressed()
 	return false;
 }
 
+/*
+=============
+back2uo_libcod_offhandbuttonpressed
+
+Returns true while the player holds the frag or the smoke grenade key (zk_libcod
+fragButtonPressed, smokeButtonPressed); false without zk_libcod.
+Called on: self = player
+=============
+*/
+back2uo_libcod_offhandbuttonpressed()
+{
+	if(back2uo_libcod_active()) return (self fragButtonPressed() || self smokeButtonPressed());
+
+	return false;
+}
+
 // --- Time ---
 
 /*
