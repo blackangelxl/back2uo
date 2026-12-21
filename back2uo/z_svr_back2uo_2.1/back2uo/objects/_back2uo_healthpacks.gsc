@@ -13,14 +13,17 @@
 back2uo_dropHealthPacks
 
 Drops a health pack near the player, placed on the ground via a downward bullet trace.
-The size (small/medium/large) and the amount it heals depend on the damage of the last hit.
+The size (small/medium/large) is chosen randomly (60/30/10%) and determines the amount it heals.
 Called on: self = player (usually the killed player)
-Params: iDamage - damage of the hit (defaults to 45)
+Params: iDamage - damage of the hit (defaults to 45, only used for logging)
 =============
 */
 back2uo_dropHealthPacks(iDamage)
 {
 	if(!game["back2uo_medipacks_enable"]) return;
+
+	// Drop chance in percent (back2uo_medipacks_chance); sometimes no pack at all
+	if(RandomInt(100) >= level.back2uo_medipacks_chance) return;
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Healthpack Drop", "Run");
 
@@ -34,11 +37,12 @@ back2uo_dropHealthPacks(iDamage)
 	medipack_model = "xmodel/health_medium";
 	medihealth_vol = level.back2uo_medipacks_health1;
 
-	// Pack size by damage: <= 45 small, 46..90 medium, > 90 large
-	if(iDamage <= 45) medi_case = 1;
-	else if(iDamage > 45 && iDamage <= 90)  medi_case = 2;
-	else if(iDamage > 90)  medi_case = 3;
-	else  medi_case = 1;
+	// Pack size by weighted chance: 60% small, 30% medium, 10% large.
+	// (The damage of the killing hit is almost always > 90, so it is not usable as a size criterion.)
+	roll = RandomInt(100);
+	if(roll < 60) medi_case = 1;
+	else if(roll < 90) medi_case = 2;
+	else medi_case = 3;
 
 	switch(medi_case)
 	{
