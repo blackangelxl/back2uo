@@ -218,6 +218,7 @@ notes:
   "max. back2uo_frag_allow": "höchstens back2uo_frag_allow"
   "max. back2uo_smoke_allow": "höchstens back2uo_smoke_allow"
   "needs zk_libcod": "braucht zk_libcod"
+  "Key 3 = take it in hand": "Taste 3 nimmt es in die Hand"
   "only with Ranking System and zk_libcod": "nur mit Ranking-System und zk_libcod"
   "protects the 1024 HUD element limit": "schützt das Limit von 1024 HUD-Elementen"
 
@@ -430,22 +431,27 @@ cvars:
   back2uo_rank1_pistolmags: &pistolmags "Pistolenmagazine, inkl. des geladenen"
   back2uo_rank1_frags: &frags "Splittergranaten"
   back2uo_rank1_smokes: &smokes "Rauchgranaten"
+  back2uo_rank1_satchels: &satchels "Sprengpakete"
   back2uo_rank2_primags: *primags
   back2uo_rank2_pistolmags: *pistolmags
   back2uo_rank2_frags: *frags
   back2uo_rank2_smokes: *smokes
+  back2uo_rank2_satchels: *satchels
   back2uo_rank3_primags: *primags
   back2uo_rank3_pistolmags: *pistolmags
   back2uo_rank3_frags: *frags
   back2uo_rank3_smokes: *smokes
+  back2uo_rank3_satchels: *satchels
   back2uo_rank4_primags: *primags
   back2uo_rank4_pistolmags: *pistolmags
   back2uo_rank4_frags: *frags
   back2uo_rank4_smokes: *smokes
+  back2uo_rank4_satchels: *satchels
   back2uo_rank5_primags: *primags
   back2uo_rank5_pistolmags: *pistolmags
   back2uo_rank5_frags: *frags
   back2uo_rank5_smokes: *smokes
+  back2uo_rank5_satchels: *satchels
   back2uo_binocular_onrang: "Fernglas ab Rang benutzbar, darunter ist die Fernglas-Taste gesperrt"
   back2uo_artillery_onrang: "Artillerie ab Rang"
   back2uo_artillery_active: "Artillerie aktiv"
