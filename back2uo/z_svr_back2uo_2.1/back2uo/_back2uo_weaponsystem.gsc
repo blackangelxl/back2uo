@@ -1162,7 +1162,9 @@ back2uo_turret_trigger()
 back2uo_turret_overheat_init
 
 MG overheat: an MG fires at most back2uo_turret_firetime seconds in a row, then it stops
-and smoke rises from it until it has cooled down for back2uo_turret_cooldown seconds. No HUD.
+and smoke rises from it until it has cooled down for back2uo_turret_cooldown seconds. From
+back2uo_turret_stutter percent heat the MG stutters before it stops: the fire key is blocked for
+a part of every second, the hotter the more (back2uo_turret_stutter). No HUD.
 The heat belongs to the MG position, not to the player: all turret entities at the same
 origin (stand/duck/prone variants) share one heat value, a new gunner gets a hot MG.
 Needs zk_libcod (getTurretOwner and the fire block of server/extra/back2uo_turret.cpp);
@@ -1303,6 +1305,9 @@ back2uo_turret_overheat()
 	overheated = false;
 	blocked = undefined;	// player whose fire key this MG blocks
 	smoketime = 0;
+	stutterblocked = undefined;	// player whose fire key is blocked for the stutter
+	stutterstep = 0;	// 0.1 s step within the stutter cycle
+	lastfiring = false;
 	hiss = undefined;	// script_origin with the hissing loop while overheated
 	aim = self.angles;	// barrel direction, from the gunner's view while manned
 
@@ -1325,6 +1330,11 @@ back2uo_turret_overheat()
 		}
 
 		firing = (isdefined(gunner) && gunner attackButtonPressed());
+
+		// A key blocked for the stutter reads as released: it still counts as held.
+		if(isdefined(stutterblocked) && isdefined(gunner) && stutterblocked == gunner) firing = lastfiring;
+		lastfiring = firing;
+
 		was_overheated = overheated;
 
 		step = back2uo_turret_heatstep(heat, overheated, firing, dt, level.back2uo_turret_firetime, level.back2uo_turret_cooldown);
@@ -1340,6 +1350,25 @@ back2uo_turret_overheat()
 		else if(!overheated && was_overheated)
 		{
 			back2uo\_back2uo_cvars::back2uo_logevent("turret", "cooled", "pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
+		}
+
+		// Stutter: a part of the 1 s cycle the fire key is blocked, more of it the hotter the barrel is.
+		stutterwant = undefined;
+		if(!overheated && isdefined(gunner) && back2uo_turret_stutter(heat / level.back2uo_turret_firetime, stutterstep, level.back2uo_turret_stutter)) stutterwant = gunner;
+
+		stutterstep++;
+		if(stutterstep >= 10) stutterstep = 0;
+
+		if(isdefined(stutterblocked) && (!isdefined(stutterwant) || stutterblocked != stutterwant))
+		{
+			stutterblocked back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(false);
+			stutterblocked = undefined;
+		}
+
+		if(isdefined(stutterwant) && !isdefined(stutterblocked))
+		{
+			stutterwant back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(true);
+			stutterblocked = stutterwant;
 		}
 
 		// Fire block: only the current gunner, only while overheated.
@@ -1411,6 +1440,34 @@ back2uo_turret_overheat()
 		hiss stopLoopSound();
 		hiss delete();
 	}
+}
+
+/*
+=============
+back2uo_turret_stutter
+
+Whether the MG skips shots in this 0.1 s step of a 1 s cycle. Below start percent heat never. From
+there on 2 of the 10 steps are blocked, up to 7 at full heat; the blocked steps are spread over the
+cycle, so the MG stutters instead of pausing.
+Params: ratio - heat / firetime, 0 .. 1
+		step - 0 .. 9, step within the cycle
+		start - heat in percent from which it stutters, 0 = never
+=============
+*/
+back2uo_turret_stutter(ratio, step, start)
+{
+	if(start <= 0 || ratio * 100 < start) return false;
+
+	// Order in which the 10 steps get blocked
+	order = [];
+	order[0] = 0; order[1] = 7; order[2] = 3; order[3] = 9; order[4] = 5;
+	order[5] = 1; order[6] = 8; order[7] = 4; order[8] = 2; order[9] = 6;
+
+	blocked = 2;
+	if(start < 100) blocked = 2 + int((ratio * 100 - start) / (100 - start) * 5);
+	if(blocked > 7) blocked = 7;
+
+	return (order[step] < blocked);
 }
 
 /*
