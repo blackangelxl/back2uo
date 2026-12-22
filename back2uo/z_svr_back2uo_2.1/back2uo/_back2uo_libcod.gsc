@@ -126,6 +126,14 @@ back2uo_libcod_getinactivitytime()
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getinactivitytime();
 }
 
+// --- Effects ---
+
+// Without zk_libcod everybody nearby sees the effect.
+back2uo_libcod_playfxforplayer(fx, pos)
+{
+	playfx(fx, pos);
+}
+
 // --- Bullets ---
 
 back2uo_libcod_setbulletdrop(on)

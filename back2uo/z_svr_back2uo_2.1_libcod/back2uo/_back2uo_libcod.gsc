@@ -167,6 +167,22 @@ back2uo_libcod_renameclient(name)
 
 /*
 =============
+back2uo_libcod_playfxforplayer
+
+Plays an effect that only this player sees (and whoever spectates him or sees his killcam).
+Called on: self = player
+Params: fx - effect id from loadfx
+        pos - position of the effect
+=============
+*/
+back2uo_libcod_playfxforplayer(fx, pos)
+{
+	if(back2uo_libcod_active()) self playFxForPlayer(fx, pos);
+	else playfx(fx, pos);
+}
+
+/*
+=============
 back2uo_libcod_getvieworigin
 
 Returns the player's eye position.
