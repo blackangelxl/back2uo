@@ -222,12 +222,6 @@ back2uo_main()
 
 	game["back2uo_autodownload_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_autodownload", 1, 0, 1);
 
-	// --- Build check: client files must be from this build (_back2uo_build.gsc) ---
-
-	game["back2uo_buildcheck"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_buildcheck", 1, 0, 2);
-
-	back2uo\_back2uo_cvars::back2uo_logevent("build", "hash", back2uo\_back2uo_build::back2uo_build_hash() + " check=" + game["back2uo_buildcheck"]);
-
 	// --- Allow only auto-assign on team change ---
 
 	game["back2uo_autoteam_changeallow_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_autoteam_change", 0, 0, 1);
@@ -320,13 +314,16 @@ back2uo_main()
 	level.back2uo_medipacks_health3 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health3", 75, 1, 100, "int");
 	level.back2uo_medipacks_hide = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_hide", 35, 0, 120, "int");
 	level.back2uo_medipacks_pickup = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_pickup", 0, 0, 1, "int");
+	level.back2uo_medipacks_chance = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_chance", 50, 0, 100, "int");
 
 	// --- Helmet popping ---
 
 	game["back2uo_helmpoppping_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_helmpopping", 1, 0, 1);
 
-	// Helmet luck: the first head hit only knocks the helmet off (gametype damage callbacks)
+	// Helmet luck: the first head hit can absorb a lethal hit with the given chance in percent
+	// (back2uo_helmpopping_save, called from the gametype damage callbacks)
 	level.back2uo_helmpopping_luck = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_helmluck", 1, 0, 1, "int");
+	level.back2uo_helmpopping_chance = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_helmluck_chance", 85, 0, 100, "int");
 
 	// Object queue for helmet models (not referenced elsewhere in the mod)
 	level.back2uo_objectQ["helm"] = [];
@@ -453,6 +450,12 @@ back2uo_main()
 	level.back2uo_weatherfx_random = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_random", 20 ,1, 100, "int");
 	level.back2uo_weatherfx_strength = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_str", 30 ,1, 100, "int");
 
+	// Upper limit per player: rain drops per second (snow flakes: a fifth of it).
+	level.back2uo_weatherfx_max = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_max", 1800, 100, 1800, "int");
+
+	// Rain and wind sounds.
+	game["back2uo_weathersound_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_weathersound_active", 1, 0, 1);
+
 	// Weather cycle: average phase lengths in seconds (each phase is 50 - 150 % of it).
 	level.back2uo_weather_clear = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_clear", 300, 30, 3600, "int");
 	level.back2uo_weather_duration = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_duration", 300, 30, 3600, "int");
@@ -468,7 +471,9 @@ back2uo_main()
 
 	game["back2uo_rainfx_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfx_active", 1, 0, 1);
 
+	level.back2uo_effect["rain_light"] = loadfx("fx/back2uo/rain_light.efx");
 	level.back2uo_effect["rain"]	= loadfx ("fx/back2uo/rain.efx");
+	level.back2uo_effect["rain_heavy"] = loadfx("fx/back2uo/rain_heavy.efx");
 
 	game["back2uo_rainfog_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfog_active", 1, 0, 1);
 
