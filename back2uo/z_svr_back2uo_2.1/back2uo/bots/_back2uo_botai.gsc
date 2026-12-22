@@ -52,6 +52,7 @@ back2uo_bot_spawned()
 
 	for(;;)
 	{
+		bot_check_weapon();
 		bot_find_enemy();
 
 		if(isdefined(self.b2ubot.enemy))
@@ -168,6 +169,74 @@ bot_init()
 	self.b2ubot.unstuckuntil = 0;
 	self.b2ubot.waituntil = 0;
 	self.b2ubot.avoid = [];		// node id -> gettime() until which the bot does not start a path there
+
+	// Weapon in the hand, see bot_hold_weapon / bot_check_weapon
+	self.b2ubot.spawntime = gettime();
+	self.b2ubot.noweaponsince = 0;
+	self.b2ubot.noweaponlogged = false;
+
+	bot_hold_weapon();
+}
+
+/*
+=============
+bot_hold_weapon
+
+Tells zk_libcod which weapon the bot holds: the primary weapon, else the second one.
+A player's client names its chosen weapon in every input, so the engine raises it again
+whenever the weapon in the hand is lost for a moment. zk_libcod sends the weapon set with
+switchToWeapon for a bot, else the weapon in the hand (ps->weapon): once that has become
+"none", the bot would never draw a weapon again (the slots stay full, getCurrentWeapon
+returns "none"). switchToWeapon on a bot only stores that weapon, it is not reset on spawn,
+so this runs on every spawn.
+Returns: the weapon, undefined if both slots are empty
+=============
+*/
+bot_hold_weapon()
+{
+	weapon = self getWeaponSlotWeapon("primary");
+	if(weapon == "none") weapon = self getWeaponSlotWeapon("primaryb");
+	if(weapon == "none") return undefined;
+
+	self switchToWeapon(weapon);
+
+	return weapon;
+}
+
+/*
+=============
+bot_check_weapon
+
+Safety net for bot_hold_weapon: no weapon in the hand for a second (not on a ladder or while
+mantling) sets the weapon again, once a second. The first time in a life is logged
+(bot/noweapon) with the state of the bot, to find what took the weapon away.
+=============
+*/
+bot_check_weapon()
+{
+	if(self getCurrentWeapon() != "none" || self back2uo\_back2uo_libcod::back2uo_libcod_isonladder() || self back2uo\_back2uo_libcod::back2uo_libcod_ismantling())
+	{
+		self.b2ubot.noweaponsince = 0;
+		return;
+	}
+
+	if(!self.b2ubot.noweaponsince)
+	{
+		self.b2ubot.noweaponsince = gettime();
+		return;
+	}
+
+	if(gettime() - self.b2ubot.noweaponsince < 1000) return;
+	self.b2ubot.noweaponsince = gettime();
+
+	weapon = bot_hold_weapon();
+
+	if(self.b2ubot.noweaponlogged) return;
+	self.b2ubot.noweaponlogged = true;
+
+	if(!isdefined(weapon)) weapon = "none";
+
+	back2uo\_back2uo_cvars::back2uo_logevent("bot", "noweapon", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " switchto=" + weapon + " primary=" + self getWeaponSlotWeapon("primary") + " primaryb=" + self getWeaponSlotWeapon("primaryb") + " alive=" + ((gettime() - self.b2ubot.spawntime) / 1000) + " stance=" + self.b2ubot.stance + " melee=" + self.b2ubot.meleeing + " enemy=" + isdefined(self.b2ubot.enemy) + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
 }
 
 /*
