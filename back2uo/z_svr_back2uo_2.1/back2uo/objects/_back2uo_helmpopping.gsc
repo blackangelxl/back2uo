@@ -51,12 +51,13 @@ back2uo_helmpopping(damageDir, idamage, hitloc, attacker)
 	if(!isdefined(self.hatModel) || !isdefined(hitloc))
 	{
 		// Head hit without a helmet model (other hit locations are not logged)
-		if(isdefined(hitloc) && (hitloc == "head" || hitloc == "neck"))
+		if(isdefined(hitloc) && hitloc == "head")
 			back2uo\_back2uo_cvars::back2uo_logevent("helmet", "skip", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " reason=nohatmodel hitloc=" + hitloc);
 		return;
 	}
 
-	if(hitloc == "head" || hitloc == "neck")
+	// Only a real head hit pops the helmet (neck does not)
+	if(hitloc == "head")
 	{
 		self.back2uo_helmpopped = true;
 
@@ -109,6 +110,40 @@ back2uo_helmpopping(damageDir, idamage, hitloc, attacker)
 
 		helm back2uo_helmmove(damageDir);
 	}
+}
+
+/*
+=============
+back2uo_helmpopping_save
+
+Helmet protection: the first head hit per life (while the player still wears a helmet) can absorb
+a lethal hit. With the chance back2uo_helmluck_chance (percent) the damage is capped so the player
+survives with 1 health. Any head hit uses up the helmet (it pops in back2uo_helmpopping), so only the
+first one can save. self.pers["back2uo_helmsave"] is cleared on spawn in back2uo_helmpopping_off.
+Called on: self = hit player (from the gametype damage callbacks)
+Params: iDamage - damage of the hit
+		sHitLoc - hit location
+Returns: the (possibly reduced) damage
+=============
+*/
+back2uo_helmpopping_save(iDamage, sHitLoc)
+{
+	if(!isdefined(sHitLoc) || sHitLoc != "head") return iDamage;
+
+	// Helmet already used up in this life, or no helmet at all
+	if(isdefined(self.pers["back2uo_helmsave"])) return iDamage;
+	if(!isdefined(self.hatModel)) return iDamage;
+
+	self.pers["back2uo_helmsave"] = true;
+
+	// Only a lethal hit can be saved (and only if there is health to leave)
+	if(iDamage < self.health || self.health <= 1) return iDamage;
+
+	if(RandomInt(100) >= level.back2uo_helmpopping_chance) return iDamage;
+
+	back2uo\_back2uo_cvars::back2uo_logevent("helmet", "save", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " damage=" + iDamage + " health=" + self.health);
+
+	return self.health - 1;
 }
 
 /*
