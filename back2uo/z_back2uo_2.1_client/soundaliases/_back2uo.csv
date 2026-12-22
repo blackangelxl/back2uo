@@ -29,6 +29,24 @@ name,sequence,file,vol_min,vol_max,vol_mod,pitch_min,pitch_max,dist_min,dist_max
 amb_rain,,amb_emitters/amb_rain_foliage.wav,0.2,0.3,,,,,,local,loaded,looping
 amb_wind,,amb_emitters/emt_corner_wind_1.wav,0.2,0.4,,,,,,local,loaded,looping
 
+#Rain / Wind pieces (6 s, fade in and out over 1 s, see _back2uo_weather.gsc)
+back2uo_rain_light,1,back2uo/weather/rain_soft_1.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_rain_light,2,back2uo/weather/rain_soft_2.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_rain_medium,1,back2uo/weather/rain_dense_1.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_medium,2,back2uo/weather/rain_dense_2.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_heavy,1,back2uo/weather/rain_dense_1.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_heavy,2,back2uo/weather/rain_dense_2.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_light_roof,1,back2uo/weather/rain_roof_1.wav,0.2,0.2,,,,,,auto,loaded
+back2uo_rain_light_roof,2,back2uo/weather/rain_roof_2.wav,0.2,0.2,,,,,,auto,loaded
+back2uo_rain_medium_roof,1,back2uo/weather/rain_roof_1.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_medium_roof,2,back2uo/weather/rain_roof_2.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_heavy_roof,1,back2uo/weather/rain_roof_1.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_heavy_roof,2,back2uo/weather/rain_roof_2.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_wind_light,1,back2uo/weather/wind_1.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_wind_light,2,back2uo/weather/wind_2.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_wind_heavy,1,back2uo/weather/wind_1.wav,0.75,0.75,,,,,,auto,loaded
+back2uo_wind_heavy,2,back2uo/weather/wind_2.wav,0.75,0.75,,,,,,auto,loaded
+
 #Thunder
 elm_thunder,1,amb_elements/elm_thunder1b.wav,1,1,,,,5000,10000,auto,streamed
 elm_thunder,2,amb_elements/elm_thunder2b.wav,1,1,,,,5000,10000,auto,streamed

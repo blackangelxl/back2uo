@@ -349,9 +349,6 @@ back2uo_admin_weather(type)
 	running = false;
 	if(isdefined(level.back2uo_weatherart) && level.back2uo_weatherart == type) running = true;
 
-	// Ends the sd spawn weather (back2uo_weather_startup).
-	level.rain_startup = false;
-
 	if(running)
 	{
 		back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(undefined);

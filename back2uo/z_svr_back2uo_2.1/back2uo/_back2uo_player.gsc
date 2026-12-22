@@ -206,7 +206,7 @@ back2uo_player_spawn
 
 Per-spawn setup: picks a grenade-shout voice, clears leftovers from the last life, then starts
 all HUD elements (health bar, position, ranking, scores, weapon pickup), unlimited pistol
-ammo, grenade/smoke checks, the sprint system, startup weather, welcome message, spawn
+ammo, grenade/smoke checks, the sprint system, welcome message, spawn
 protection, cold breath, grenade throw sounds and the development test hook.
 Called on: self = player
 =============
@@ -255,9 +255,6 @@ back2uo_player_spawn()
 
 	// Bullet gravity on or off (back2uo_bulletdrop), set on every spawn.
 	self back2uo\_back2uo_libcod::back2uo_libcod_setbulletdrop(level.back2uo_bulletdrop);
-
-	// SD only: weather above the player until the main weather loop takes over.
-	thread back2uo\weatherfx\_back2uo_weather::back2uo_weather_startup();
 
 	thread back2uo\messages\_back2uo_welcome::back2uo_wellc_messages_draw();
 
