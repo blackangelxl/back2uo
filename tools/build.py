@@ -5,9 +5,9 @@ Every directory in back2uo/ is zipped into an .iwd archive of the same name
 next to them. The result is written to dist/back2uo/, ready to be copied into
 the Call of Duty 2 install directory.
 
-All .gsc files are minified on the way into the archive: comments are removed,
-indentation, blank lines and redundant whitespace are dropped. Developer blocks
-(/# ... #/) are kept. Pass --no-minify to pack the scripts unchanged, which
+All .gsc files are minified on the way into the archive: comments and blank lines
+are removed. Developer blocks (/# ... #/) are kept with their markers. Pass
+--no-minify to pack the scripts unchanged, which
 keeps the line numbers in script errors matching the sources.
 
 Pass --test to build the test server instead: the output goes to dist-test/back2uo/
@@ -52,12 +52,14 @@ def needs_space(prev, nxt):
 
 
 def minify_gsc(text):
-    """Remove comments and empty lines from GSC source."""
+    """Remove comments and empty lines from GSC source.
+
+    The developer block markers /# and #/ stay: without them the code between would run on
+    every server instead of only with developer 1 (e.g. assertmsg in maps/mp/_utility.gsc).
+    """
     import re
     text = re.sub(r'/\*.*?\*/', '', text, flags=re.DOTALL)
     text = re.sub(r'//.*', '', text)
-    text = re.sub(r'(?m)^\s*/#\s*$', '', text)
-    text = re.sub(r'(?m)^\s*#/\s*$', '', text)
     return '\n'.join(line for line in text.splitlines() if line.strip()) + '\n'
 
 

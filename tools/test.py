@@ -3,16 +3,20 @@
 Steps:
     1. python tools/build.py --no-minify
        then dist/back2uo/cod2server.cfg gets "exec back2uomod.test.cfg" after "exec back2uomod.cfg"
-    2. server/sync_mod.sh (dist/back2uo -> docker volume "back2uo")
-    3. Copy dist/back2uo into <cod2_setup_dir>/back2uo
-    4. docker compose up -d (server/docker-compose.yml)
+    2. Copy dist/back2uo into <cod2_setup_dir>/back2uo
+    3. docker compose up -d --build (server/docker-compose.yml + docker-compose.override.yml, or the
+       variant chosen with --server)
 
 cod2_setup_dir is read from the .env file in the repository root:
     cod2_setup_dir=D:\\Disc\\Call of Duty 2
 
 Usage:
-    python tools/test.py
+    python tools/test.py                            # server/docker-compose.yml + .override.yml
+    python tools/test.py --server raw               # server/docker-compose.raw.yml + .override.yml
+    python tools/test.py --server zk_libcod         # server/docker-compose.zk_libcod.yml + .override.yml
+    python tools/test.py --server zk_libcod_extra   # server/docker-compose.zk_libcod_extra.yml + .override.yml
 """
+import argparse
 import os
 import shutil
 import subprocess
@@ -25,6 +29,14 @@ ENV_FILE = os.path.join(ROOT, ".env")
 ENV_KEY = "cod2_setup_dir"
 SERVER_CFG = "cod2server.cfg"
 TEST_CFG = "back2uomod.test.cfg"
+# --server value -> compose files in server/. docker-compose.yml is the public server; with -f,
+# docker compose does not load docker-compose.override.yml (local settings) on its own.
+COMPOSE_FILES = {
+    "default": ("docker-compose.yml", "docker-compose.override.yml"),
+    "raw": ("docker-compose.raw.yml", "docker-compose.raw.override.yml"),
+    "zk_libcod": ("docker-compose.zk_libcod.yml", "docker-compose.zk_libcod.override.yml"),
+    "zk_libcod_extra": ("docker-compose.zk_libcod_extra.yml", "docker-compose.zk_libcod_extra.override.yml"),
+}
 
 
 def read_env(path, key):
@@ -38,22 +50,6 @@ def read_env(path, key):
             if name.strip() == key:
                 return value.strip().strip("\"'")
     return None
-
-
-def find_bash():
-    """Return the shell for sync_mod.sh. On Windows, plain "bash" would be WSL's, so use Git Bash."""
-    if os.name != "nt":
-        return "bash"
-    # git.exe is in Git\cmd or, inside Git Bash, in Git\mingw64\bin: search upwards for Git\bin\bash.exe
-    git = shutil.which("git")
-    folder = os.path.dirname(git) if git else None
-    while folder:
-        bash = os.path.join(folder, "bin", "bash.exe")
-        if os.path.isfile(bash):
-            return bash
-        parent = os.path.dirname(folder)
-        folder = parent if parent != folder else None
-    sys.exit("Git Bash not found (needed for server/sync_mod.sh)")
 
 
 def read_target():
@@ -98,22 +94,43 @@ def run(title, cmd, cwd):
         sys.exit(f"{title} failed with exit code {e.returncode}")
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Build the mod and deploy it to the local docker server and CoD2 install.")
+    parser.add_argument(
+        "--server", choices=COMPOSE_FILES, default="default",
+        help="docker compose variant in server/ (default: docker-compose.yml + docker-compose.override.yml)",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    names = COMPOSE_FILES[args.server]
+    compose_files = [os.path.join(SERVER, name) for name in names]
+    for compose_file in compose_files:
+        if not os.path.isfile(compose_file):
+            sys.exit(f"File not found: {compose_file}")
+
     # Check the setup first, so a bad .env fails before anything is built or synced
     target = os.path.join(read_target(), "back2uo")
-    bash = find_bash()
 
     # docker-compose.yml reads cod2_setup_dir from the .env in the repository root
     compose = ["docker", "compose", "--env-file", ENV_FILE]
+    for compose_file in compose_files:
+        compose += ["-f", compose_file]
+    print(f"Server: {args.server} ({' + '.join(names)})", flush=True)
 
-    run("Stop server", compose + ["down"], SERVER)
+    # All variants share the compose project "server": --remove-orphans also stops
+    # containers of another variant that is still running
+    run("Stop server", compose + ["down", "--remove-orphans"], SERVER)
     run("Build", [sys.executable, os.path.join(ROOT, "tools", "build.py"), "--no-minify"], ROOT)
     include_test_cfg()
 
     print(f"\n=== Copy to {target} ===", flush=True)
     shutil.copytree(DIST, target, dirs_exist_ok=True)
 
-    run("Start server", compose + ["up", "-d"], SERVER)
+    # --build: without it an existing image is kept, also after changes in server/extra
+    run("Start server", compose + ["up", "-d", "--build"], SERVER)
     print("\nDone.")
 
 
