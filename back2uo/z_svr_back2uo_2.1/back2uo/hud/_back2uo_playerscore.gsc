@@ -10,7 +10,7 @@
 =============
 back2uo_playerscore_draw
 
-Creates the DM score panel in the top left corner: life icon (one shared level element),
+Creates the DM score panel in the top left corner: life icon,
 team flag icon and the player's score. Only active in DM with game["back2uo_playerscore_enable"].
 Called on: self = player
 =============
@@ -40,18 +40,18 @@ back2uo_playerscore_draw()
 	assert(game["axis"] == "german");
 	game["hudicon_axis"] = "gfx/custom/back2uo_flag_german.tga";
 
-	// Life icon: identical for all players, so one shared level element for the whole map
-	// (a client element per player would use 64 slots of the engine's pool of 1024).
-	if(!isDefined(level.back2uo_ps_lifeicon))
+	// Life icon: a client element per player (a shared level element would stay visible for
+	// spectators, who have no score), removed together with the score in playerscore_clear.
+	if(!isDefined(self.hud_playerlifeicon))
 	{
-		level.back2uo_ps_lifeicon = newHudElem();
-		level.back2uo_ps_lifeicon.horzAlign = "left";
-		level.back2uo_ps_lifeicon.vertAlign = "top";
-		level.back2uo_ps_lifeicon.x = 6;
-		level.back2uo_ps_lifeicon.y = 28;
-		level.back2uo_ps_lifeicon.archived = true;
-		level.back2uo_ps_lifeicon.alpha = level.back2uo_hudscore_alpha;
-		level.back2uo_ps_lifeicon setShader("gfx/custom/back2uo_liveicon.tga", 26, 24);
+		self.hud_playerlifeicon = newClientHudElem(self);
+		self.hud_playerlifeicon.horzAlign = "left";
+		self.hud_playerlifeicon.vertAlign = "top";
+		self.hud_playerlifeicon.x = 6;
+		self.hud_playerlifeicon.y = 28;
+		self.hud_playerlifeicon.archived = true;
+		self.hud_playerlifeicon.alpha = level.back2uo_hudscore_alpha;
+		self.hud_playerlifeicon setShader("gfx/custom/back2uo_liveicon.tga", 26, 24);
 	}
 
 	// Team flag icon (shader set below by team)
@@ -123,7 +123,7 @@ back2uo_playerscore_update()
 =============
 back2uo_playerscore_clear
 
-Destroys the player's DM score panel elements (the shared life icon stays).
+Destroys the player's DM score panel elements (life icon, flag, score).
 Called on: self = player
 =============
 */
@@ -132,6 +132,9 @@ back2uo_playerscore_clear()
 	if(!game["back2uo_playerscore_enable"] || getcvar("g_gametype") != "dm") return;
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Player Score", "Clear");
+
+	if(isDefined(self.hud_playerlifeicon))
+		self.hud_playerlifeicon destroy();
 
 	if(isDefined(self.hud_playericon))
 		self.hud_playericon destroy();
