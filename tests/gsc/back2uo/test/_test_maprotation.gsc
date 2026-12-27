@@ -205,9 +205,8 @@ test_parse_random()
 =============
 test_parse_random_default_gametype
 
-Known bug: maps before the first "gametype" token should get the current gametype.
-back2uo_getmaprotation() starts with level.back2uo_gametype, which is never set. After the
-shuffle such a map can follow an "sd" map and is then played as sd.
+Maps before the first "gametype" token get the current gametype (g_gametype), so after the
+shuffle such a map is not played with the gametype of the map before it.
 =============
 */
 test_parse_random_default_gametype()
@@ -220,7 +219,7 @@ test_parse_random_default_gametype()
 		if(x.maps[i]["map"] == "mp_a") gametype = x.maps[i]["gametype"];
 	}
 
-	back2uo\test\_assert::known_bug("random map without gametype gets current gametype", gametype, getcvar("g_gametype"));
+	back2uo\test\_assert::assert_eq("random map without gametype gets current gametype", gametype, getcvar("g_gametype"));
 }
 
 /*

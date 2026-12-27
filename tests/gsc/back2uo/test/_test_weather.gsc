@@ -23,7 +23,7 @@ run()
 	test_phase_next();
 	test_weather_level();
 	test_randtime();
-	test_curstr();
+	test_rate();
 	test_weather_force();
 }
 
@@ -117,16 +117,64 @@ test_randtime()
 
 /*
 =============
-test_curstr
+test_rate
 
-back2uo_weather_curstr(): strength scaled by the intensity, never below 1.
+back2uo_weather_rate(): grows with strength and intensity, never above the limit.
+back2uo_weather_stage() / back2uo_weather_interval(): every rate has a loaded effect and a pace
+the drawing loop can keep (0.1 - 1 second).
 =============
 */
-test_curstr()
+test_rate()
 {
-	back2uo\test\_assert::assert_eq("curstr full", back2uo\weatherfx\_back2uo_weather::back2uo_weather_curstr(30, 1), 30);
-	back2uo\test\_assert::assert_eq("curstr half", back2uo\weatherfx\_back2uo_weather::back2uo_weather_curstr(30, 0.5), 15);
-	back2uo\test\_assert::assert_eq("curstr minimum", back2uo\weatherfx\_back2uo_weather::back2uo_weather_curstr(30, 0), 1);
+	back2uo\test\_assert::assert_true("rain rate strength 1", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 1, 1, 1800), 50));
+	back2uo\test\_assert::assert_true("rain rate strength 30", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 30, 1, 1800), 500));
+	back2uo\test\_assert::assert_true("rain rate strength 100", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 100, 1, 1800), 1800));
+	back2uo\test\_assert::assert_true("rain rate limited", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 100, 1, 400), 400));
+	back2uo\test\_assert::assert_true("snow rate strength 100", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("snow", 100, 1, 1800), 200));
+	back2uo\test\_assert::assert_true("snow rate limited", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("snow", 100, 1, 500), 100));
+	back2uo\test\_assert::assert_eq("stage drizzle", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("rain", 50), "rain_light");
+	back2uo\test\_assert::assert_eq("stage rain", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("rain", 300), "rain");
+	back2uo\test\_assert::assert_eq("stage downpour", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("rain", 1800), "rain_heavy");
+	back2uo\test\_assert::assert_eq("stage snow", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("snow", 120), "snow");
+
+	arts[0] = "rain";
+	arts[1] = "snow";
+	bad_pace = 0;
+	bad_fx = 0;
+	bad_order = 0;
+
+	for(a = 0; a < arts.size; a++)
+	{
+		last = 0;
+		for(s = 1; s <= 100; s++)
+		{
+			rate = back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate(arts[a], s, 1, 1800);
+			stage = back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage(arts[a], rate);
+			pause = back2uo\weatherfx\_back2uo_weather::back2uo_weather_interval(stage, rate);
+
+			if(rate < last) bad_order++;
+			if(pause < 0.1 || pause > 1.01) bad_pace++;
+			if(!isdefined(level.back2uo_effect[stage])) bad_fx++;
+			last = rate;
+		}
+	}
+
+	back2uo\test\_assert::assert_eq("rate rises with strength", bad_order, 0);
+	back2uo\test\_assert::assert_eq("pace within 0.1 - 1 s", bad_pace, 0);
+	back2uo\test\_assert::assert_eq("every stage has an effect", bad_fx, 0);
+}
+
+/*
+=============
+back2uo_test_near
+
+True if two numbers differ by less than 0.5.
+=============
+*/
+back2uo_test_near(got, want)
+{
+	diff = got - want;
+	return (diff < 0.5 && diff > -0.5);
 }
 
 /*

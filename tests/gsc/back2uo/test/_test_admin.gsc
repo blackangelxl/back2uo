@@ -21,6 +21,7 @@ run()
 	test_admin_command();
 	test_admin_password();
 	test_admin_weather();
+	test_botdebug();
 }
 
 /*
@@ -61,6 +62,45 @@ test_admin_weather()
 
 	// Put the weather back (forced weather continues in the cycle).
 	back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(saved);
+}
+
+/*
+=============
+test_botdebug
+
+b2u_botdebug is parsed like the other value commands; back2uo_botdebug_lines() gives 10 lines for
+a living test bot, and a wrong follow target gives no bot.
+=============
+*/
+test_botdebug()
+{
+	command = back2uo\_back2uo_admin::back2uo_admin_command("b2u_botdebug:1:secret");
+	back2uo\test\_assert::assert_eq("botdebug name", command["name"], "b2u_botdebug");
+	back2uo\test\_assert::assert_eq("botdebug value", command["value"], "1");
+	back2uo\test\_assert::assert_eq("botdebug password", command["password"], "secret");
+
+	bot = undefined;
+	players = getentarray("player", "classname");
+	for(i = 0; i < players.size; i++)
+	{
+		if(isdefined(players[i].b2ubot) && isAlive(players[i]) && players[i].sessionstate == "playing") bot = players[i];
+	}
+
+	if(!isdefined(bot))
+	{
+		back2uo\test\_assert::skip("botdebug lines", "no living test bot");
+		return;
+	}
+
+	lines = back2uo\bots\_back2uo_botdebug::back2uo_botdebug_lines(bot);
+	back2uo\test\_assert::assert_eq("botdebug 10 lines", lines.size, 10);
+	back2uo\test\_assert::assert_true("botdebug first line names the bot", isSubStr(lines[0], "BOT " + bot.name));
+	back2uo\test\_assert::assert_true("botdebug weapon line", isSubStr(lines[2], bot getCurrentWeapon()));
+	back2uo\test\_assert::assert_eq("botdebug yes", back2uo\bots\_back2uo_botdebug::back2uo_botdebug_yn(true), "yes");
+	back2uo\test\_assert::assert_eq("botdebug no", back2uo\bots\_back2uo_botdebug::back2uo_botdebug_yn(undefined), "no");
+
+	// A player who follows nobody sees no bot
+	back2uo\test\_assert::assert_true("botdebug no target", !isdefined(bot back2uo\bots\_back2uo_botdebug::back2uo_botdebug_target()));
 }
 
 /*
@@ -140,6 +180,11 @@ test_admin_command()
 	back2uo\test\_assert::assert_eq("botskill name", command["name"], "b2u_botskill");
 	back2uo\test\_assert::assert_eq("botskill value", command["value"], "3");
 	back2uo\test\_assert::assert_eq("botskill password", command["password"], "secret");
+
+	command = back2uo\_back2uo_admin::back2uo_admin_command("b2u_botjoin:12:secret");
+	back2uo\test\_assert::assert_eq("botjoin name", command["name"], "b2u_botjoin");
+	back2uo\test\_assert::assert_eq("botjoin value", command["value"], "12");
+	back2uo\test\_assert::assert_eq("botjoin password", command["password"], "secret");
 
 	names[0] = "b2u_mortar";
 	names[1] = "b2u_ambtracer";

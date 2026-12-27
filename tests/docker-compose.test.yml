@@ -8,7 +8,7 @@ services:
   cod2_test_server:
     # Same server build as server/docker-compose.yml: CoD2 1.3 with zk_libcod plus the
     # cod2-server and Back2Uo extra modules (graph*, getPlayersByViewOriginInRange,
-    # setBinocularsBlocked), which z_svr_back2uo_2.1_libcod.iwd needs to compile.
+    # setBinocularsBlocked), which z_svr_back2uo_2.1_libcod_ext*.iwd need to compile.
     # Built from server/Dockerfile when the image is missing.
     build:
       context: ../server
@@ -32,6 +32,7 @@ services:
         +set fs_homepath /cod2/home
         +set fs_game back2uo
         +set dedicated 1
+        +set com_hunkMegs 512
         +set loc_language 2
         +set net_port 28960
         +set net_ip 0.0.0.0

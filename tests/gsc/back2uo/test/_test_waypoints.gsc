@@ -35,6 +35,7 @@ run()
 	test_special_edges();
 	test_closest();
 	test_paths();
+	test_components();
 	test_graph();
 
 	switch(getcvar("mapname"))
@@ -210,6 +211,64 @@ test_paths()
 	}
 	else
 		back2uo\test\_assert::skip("no path to unreachable node", "every node is reachable from node 0");
+}
+
+/*
+=============
+test_components
+
+The parts from wp_buildcomponents: every entry points to the root of its part (the lowest
+id), every node reached from node 0 along edges is in node 0's part, and
+back2uo_wp_path_request finds a path within its part and leaves the search counter at 0.
+=============
+*/
+test_components()
+{
+	badroot = 0;
+	roots = 0;
+	for(id = 0; id < level.back2uo_wp_count; id++)
+	{
+		comp = level.back2uo_wp_comp[id];
+		if(!isdefined(comp) || comp > id || level.back2uo_wp_comp[comp] != comp) badroot++;
+		else if(comp == id) roots++;
+	}
+	back2uo\test\_assert::out("INFO;" + roots + " waypoint components");
+	back2uo\test\_assert::assert_eq("component entries point to their root", badroot, 0);
+
+	// Breadth-first walk from node 0, as in test_paths
+	seen = [];
+	queue = [];
+	seen[0] = true;
+	queue[0] = 0;
+	for(head = 0; head < queue.size; head++)
+	{
+		links = level.back2uo_wp_links[queue[head]];
+		for(i = 0; i < links.size; i++)
+		{
+			if(isdefined(seen[links[i]])) continue;
+			seen[links[i]] = true;
+			queue[queue.size] = links[i];
+		}
+	}
+
+	outside = 0;
+	for(i = 0; i < queue.size; i++)
+	{
+		if(!back2uo\bots\_back2uo_waypoints::back2uo_wp_connected(0, queue[i])) outside++;
+	}
+	back2uo\test\_assert::assert_eq("nodes reached from node 0 share its component", outside, 0);
+
+	far = queue[queue.size - 1];
+	goals = [];
+	goals[0] = far;
+
+	request = spawnstruct();
+	request thread back2uo\bots\_back2uo_waypoints::back2uo_wp_path_request(0, goals);
+	for(waited = 0; !isdefined(request.finished) && waited < 400; waited++)
+		wait .05;
+
+	back2uo\test\_assert::assert_true("path request 0 -> " + far, isdefined(request.path) && request.path[request.path.size - 1] == far);
+	back2uo\test\_assert::assert_eq("path request frees its search slot", level.back2uo_wp_searches, 0);
 }
 
 /*
