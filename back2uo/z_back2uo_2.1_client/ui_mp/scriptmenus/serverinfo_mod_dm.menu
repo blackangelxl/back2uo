@@ -36,6 +36,7 @@
 		{
 			show back2uo_logo;
 			show back2uo_sprint_bild;
+			show back2uo_satchel_bild;
 		  show back2uo_artillerie_bild;				
 		}		
 		
@@ -355,6 +356,19 @@
 			decoration
 		}  
     
+	  // Satchel Bild (next to the satchel line)
+	  itemDef
+	  {
+		 name			    "back2uo_satchel_bild"
+		 visible 		  1
+		 rect			    370 312 40 40 
+	 	 style			  WINDOW_STYLE_SHADER
+		 background   "gfx/custom/back2uo_actioninfo_satchel.tga"
+		 dvartest		"back2uo_ui_actioninfo"
+		 showDvar		{ "2" }
+		 decoration
+	  }
+
 	// Satchel Anleitung
 		itemDef
 		{
