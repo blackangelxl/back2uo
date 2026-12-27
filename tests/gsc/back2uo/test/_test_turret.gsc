@@ -22,6 +22,7 @@ run()
 	test_heat_cooldown();
 	test_heat_partial();
 	test_smokeinterval();
+	test_stutter();
 	test_fireblock();
 }
 
@@ -124,6 +125,36 @@ test_smokeinterval()
 	back2uo\test\_assert::assert_true("denser smoke at 100%", hot > 0.39 && hot < 0.41);
 
 	back2uo\test\_assert::assert_eq("dense smoke when overheated", back2uo\_back2uo_weaponsystem::back2uo_turret_smokeinterval(0.3, true), 0.2);
+}
+
+/*
+=============
+test_stutter
+
+Never below the start heat or with start 0; 2 of 10 steps blocked at the start heat, 7 at full
+heat; the blocked steps of one cycle are spread, not in a row.
+=============
+*/
+test_stutter()
+{
+	w = back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(0.5, 0, 80);
+	back2uo\test\_assert::assert_eq("no stutter below the start heat", w, false);
+	w = back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(1, 0, 0);
+	back2uo\test\_assert::assert_eq("no stutter when off", w, false);
+
+	start = 0;
+	full = 0;
+	for(s = 0; s < 10; s++)
+	{
+		if(back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(0.8, s, 80)) start++;
+		if(back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(1, s, 80)) full++;
+	}
+
+	back2uo\test\_assert::assert_eq("2 steps blocked at the start heat", start, 2);
+	back2uo\test\_assert::assert_eq("7 steps blocked at full heat", full, 7);
+
+	// Steps 0 and 1 of the order: 0 is blocked, 1 is not
+	back2uo\test\_assert::assert_true("steps are spread", back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(0.8, 0, 80) && !back2uo\_back2uo_weaponsystem::back2uo_turret_stutter(0.8, 1, 80));
 }
 
 /*

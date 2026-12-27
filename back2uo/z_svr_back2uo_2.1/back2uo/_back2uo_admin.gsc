@@ -22,6 +22,9 @@
 			test bot skill 1 easy, 2 normal, 3 hard, also for living bots; sets cvar back2uo_testbots_skill
 		/openscriptmenu -1 b2u_botjoin:<count>:<password>
 			adds <count> test bots (1-64, as many as there are free slots), each to the team with fewer players
+		/openscriptmenu -1 b2u_botdebug:<0|1>:<password>
+			bot debug panel for the admin (1) or off (0): while following a test bot as spectator it shows
+			the bot's state, weapons, enemy, path and stuck detection (_back2uo_botdebug.gsc)
 	Handled by back2uo_admin_menuresponse() from maps\mp\gametypes\_menus::onMenuResponse.
 	Results are written to the server log as "B2U;admin;..." (back2uo_logprint 1).
 */
@@ -73,6 +76,7 @@ back2uo_admin_menuresponse(response)
 	case "b2u_botattack": self back2uo_admin_botattack(command["value"]); break;
 	case "b2u_botskill": self back2uo_admin_botskill(command["value"]); break;
 	case "b2u_botjoin": self back2uo_admin_botjoin(command["value"]); break;
+	case "b2u_botdebug": self back2uo_admin_botdebug(command["value"]); break;
 	}
 
 	return true;
@@ -83,7 +87,7 @@ back2uo_admin_menuresponse(response)
 back2uo_admin_command
 
 Splits an admin command at ":": "<name>:<password>" or "<name>:<value>:<password>"
-(b2u_airplanes, b2u_botattack, b2u_botskill, b2u_botjoin).
+(b2u_airplanes, b2u_botattack, b2u_botskill, b2u_botjoin, b2u_botdebug).
 The password is the rest of the line, so it may contain ":" itself.
 Params: response - menu response
 Returns: array ["name"], ["value"] ("" for commands without a value), ["password"];
@@ -113,6 +117,7 @@ back2uo_admin_command(response)
 	case "b2u_botattack":
 	case "b2u_botskill":
 	case "b2u_botjoin":
+	case "b2u_botdebug":
 		break;
 
 	default:
@@ -123,7 +128,7 @@ back2uo_admin_command(response)
 	i++;
 
 	value = "";
-	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill" || name == "b2u_botjoin")
+	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill" || name == "b2u_botjoin" || name == "b2u_botdebug")
 	{
 		for(; i < response.size; i++)
 		{
@@ -344,9 +349,6 @@ back2uo_admin_weather(type)
 	running = false;
 	if(isdefined(level.back2uo_weatherart) && level.back2uo_weatherart == type) running = true;
 
-	// Ends the sd spawn weather (back2uo_weather_startup).
-	level.rain_startup = false;
-
 	if(running)
 	{
 		back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(undefined);
@@ -476,6 +478,35 @@ back2uo_admin_botjoin(value)
 	if(added == 0) self iprintln("Back2Uo: no bot added, server is full");
 	else if(added < count) self iprintln("Back2Uo: " + added + " of " + count + " bots added, server is full");
 	else self iprintln("Back2Uo: " + added + " bots added");
+}
+
+/*
+=============
+back2uo_admin_botdebug
+
+Switches the bot debug panel of the admin on (1) or off (0). While the admin follows a test bot as
+spectator it shows the state of the bot (see _back2uo_botdebug.gsc).
+Called on: self = player (gets the messages)
+Params: value - "0" or "1"
+=============
+*/
+back2uo_admin_botdebug(value)
+{
+	on = back2uo_admin_toint(value);
+
+	if(!isdefined(on) || on > 1)
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botdebug", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
+		self iprintln("Back2Uo: bot debug must be 0 or 1");
+		return;
+	}
+
+	self back2uo\bots\_back2uo_botdebug::back2uo_botdebug_set(on);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botdebug", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " on=" + on);
+
+	if(on) self iprintln("Back2Uo: bot debug on, follow a bot as spectator");
+	else self iprintln("Back2Uo: bot debug off");
 }
 
 /*

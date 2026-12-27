@@ -12,6 +12,10 @@ During a map, the weather comes and goes in a **cycle of four phases**:
 - The **type of weather depends on the map**: winter maps get snow (with visible breath),
   all others rain. Rain can be a **thunderstorm** with lightning and thunder and optionally
   brings **fog**, whose density follows the weather intensity.
+- **Rain and snow are equally dense for every player**, no matter how many players are on the server.
+  Depending on `back2uo_weatherfx_str` and the phase there is drizzle, rain or a downpour, and from about
+  strength 40 dense, slanted snow.
+- **Rain and wind can be heard** and get louder and quieter with the weather. Rain is muffled under a roof.
 - The state is kept across rounds (S&D): if it rains in round 3, it keeps raining in round 4.
 - A HUD icon shows which weather is currently active (see [HUD displays](hud.md)).
 
@@ -20,6 +24,7 @@ Admins can also trigger rain, snow and thunder directly, see [Admin commands](..
 !!! warning "Performance"
     High values for `back2uo_weatherfx_str` can cause stutters for the server and for players
     with weak computers.
+    `back2uo_weatherfx_max` limits the amount of rain per player.
 
 ## Settings
 

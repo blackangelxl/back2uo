@@ -113,36 +113,43 @@ back2uo_main()
 	def_pistolmags = [];
 	def_frags = [];
 	def_smokes = [];
+	def_satchels = [];
 	// 1 Private,
 	def_primags[1] = 3;
 	def_pistolmags[1] = 1;
 	def_frags[1] = 1;
 	def_smokes[1] = 1;
+	def_satchels[1] = 0;
 	// 2 Rifleman
 	def_primags[2] = 3;
 	def_pistolmags[2] = 2;
 	def_frags[2] = 2;
 	def_smokes[2] = 1;
+	def_satchels[2] = 0;
 	// 3 Squad Leader
 	def_primags[3] = 4;
 	def_pistolmags[3] = 3;
 	def_frags[3] = 2;
 	def_smokes[3] = 2;
+	def_satchels[3] = 0;
 	// 4 Section Sergeant
 	def_primags[4] = 5;
 	def_pistolmags[4] = 3;
 	def_frags[4] = 2;
 	def_smokes[4] = 2;
+	def_satchels[4] = 1;
 	// 5 Platoon Sergeant
 	def_primags[5] = 5;
 	def_pistolmags[5] = 3;
 	def_frags[5] = 3;
 	def_smokes[5] = 2;
+	def_satchels[5] = 1;
 
 	level.back2uo_rank_primags = [];
 	level.back2uo_rank_pistolmags = [];
 	level.back2uo_rank_frags = [];
 	level.back2uo_rank_smokes = [];
+	level.back2uo_rank_satchels = [];
 
 	for(i = 1; i <= 5; i++)
 	{
@@ -150,6 +157,7 @@ back2uo_main()
 		level.back2uo_rank_pistolmags[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_pistolmags", def_pistolmags[i], 0, 10, "int");
 		level.back2uo_rank_frags[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_frags", def_frags[i], 0, 5, "int");
 		level.back2uo_rank_smokes[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_smokes", def_smokes[i], 0, 5, "int");
+		level.back2uo_rank_satchels[i] = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rank" + i + "_satchels", def_satchels[i], 0, 5, "int");
 	}
 
 	// --- Player points (rank points) ---
@@ -304,15 +312,18 @@ back2uo_main()
 	level.back2uo_medipacks_health1 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health1", 25, 1, 100, "int");
 	level.back2uo_medipacks_health2 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health2", 50, 1, 100, "int");
 	level.back2uo_medipacks_health3 = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_health3", 75, 1, 100, "int");
-	level.back2uo_medipacks_hide = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_hide", 35, 0, 999, "int");
+	level.back2uo_medipacks_hide = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_hide", 35, 0, 120, "int");
 	level.back2uo_medipacks_pickup = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_pickup", 0, 0, 1, "int");
+	level.back2uo_medipacks_chance = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_medipacks_chance", 50, 0, 100, "int");
 
 	// --- Helmet popping ---
 
 	game["back2uo_helmpoppping_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_helmpopping", 1, 0, 1);
 
-	// Helmet luck: the first head hit only knocks the helmet off (gametype damage callbacks)
+	// Helmet luck: the first head hit can absorb a lethal hit with the given chance in percent
+	// (back2uo_helmpopping_save, called from the gametype damage callbacks)
 	level.back2uo_helmpopping_luck = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_helmluck", 1, 0, 1, "int");
+	level.back2uo_helmpopping_chance = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_helmluck_chance", 85, 0, 100, "int");
 
 	// Object queue for helmet models (not referenced elsewhere in the mod)
 	level.back2uo_objectQ["helm"] = [];
@@ -413,6 +424,8 @@ back2uo_main()
 	level.back2uo_artillery_alert = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_alert", 0, 0, 1, "int");
 	level.back2uo_artillery_order = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_order", 1, 0, 1, "int");
 	level.back2uo_artillery_danger = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_danger", 400, 0, 999, "int");
+	// Smoke marker on the target: 0 = off, 1 = on
+	level.back2uo_artillery_marker = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_artillery_marker", 1, 0, 1, "int");
 
 	// Impact effect per surface type
 	level.back2uo_effect["artillery_beach"] = loadfx("fx/explosions/artilleryExp_desert_yellow.efx");
@@ -421,6 +434,11 @@ back2uo_main()
 	level.back2uo_effect["artillery_snow"] = loadfx("fx/explosions/grenadeExp_snow.efx");
 	level.back2uo_effect["artillery_wood"] = loadfx("fx/explosions/artilleryExp_grass.efx");
 	level.back2uo_effect["artillery_water"] = loadfx("fx/explosions/mortarExp_water.efx");
+
+	// Marker on the marked target: trail of the falling grenade, smoke and a glowing ember on the ground
+	level.back2uo_effect["artillery_marker_trail"] = loadfx("fx/back2uo/artillery_marker_trail.efx");
+	level.back2uo_effect["artillery_marker"] = loadfx("fx/back2uo/artillery_marker.efx");
+	level.back2uo_effect["artillery_marker_glow"] = loadfx("fx/back2uo/artillery_marker_glow.efx");
 
 	// Artillery hint text (duplicate of the assignment in the binocular section)
 	level.back2uo_artilm = &"BACK2UOMOD_ARTILLERY_USE";
@@ -431,6 +449,12 @@ back2uo_main()
 
 	level.back2uo_weatherfx_random = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_random", 20 ,1, 100, "int");
 	level.back2uo_weatherfx_strength = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_str", 30 ,1, 100, "int");
+
+	// Upper limit per player: rain drops per second (snow flakes: a fifth of it).
+	level.back2uo_weatherfx_max = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weatherfx_max", 1800, 100, 1800, "int");
+
+	// Rain and wind sounds.
+	game["back2uo_weathersound_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_weathersound_active", 1, 0, 1);
 
 	// Weather cycle: average phase lengths in seconds (each phase is 50 - 150 % of it).
 	level.back2uo_weather_clear = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weather_clear", 300, 30, 3600, "int");
@@ -447,7 +471,9 @@ back2uo_main()
 
 	game["back2uo_rainfx_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfx_active", 1, 0, 1);
 
+	level.back2uo_effect["rain_light"] = loadfx("fx/back2uo/rain_light.efx");
 	level.back2uo_effect["rain"]	= loadfx ("fx/back2uo/rain.efx");
+	level.back2uo_effect["rain_heavy"] = loadfx("fx/back2uo/rain_heavy.efx");
 
 	game["back2uo_rainfog_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rainfog_active", 1, 0, 1);
 
@@ -513,6 +539,31 @@ back2uo_main()
 
 	level.back2uo_nosprint_msg = &"BACK2UOMOD_NOSPRINT_TAST";
 
+	// --- Rage mode (back2uo\_back2uo_rage.gsc) ---
+
+	game["back2uo_rage_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_rage_active", 1, 0, 1);
+
+	// Trigger: deaths within the window (seconds, 0 deaths = every spawn); pause between two
+	// rages. Duration 0 = until the death.
+	level.back2uo_rage_deaths = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_deaths", 3, 0, 10, "int");
+	level.back2uo_rage_window = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_window", 120, 30, 600, "int");
+	level.back2uo_rage_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_cooldown", 180, 0, 1800, "int");
+	level.back2uo_rage_bots = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_bots", 0, 0, 1, "int");
+	// Effects: duration (s) with extension per kill and longest duration (s, 0 = no limit), damage taken (%), stamina and recovery factor, melee damage (%)
+	// and throw (units/s), red screen edge with pulse (s), scream with repeat (s, 0 = once)
+	level.back2uo_rage_time = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_time", 20, 0, 60, "int");
+	level.back2uo_rage_killtime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_killtime", 5, 0, 30, "int");
+	level.back2uo_rage_maxtime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_maxtime", 40, 0, 180, "int");
+	level.back2uo_rage_damage = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_damage", 70, 10, 100, "int");
+	level.back2uo_rage_sprint = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_sprint", 2, 1, 5, "float");
+	level.back2uo_rage_recovery = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_recovery", 2, 1, 5, "float");
+	level.back2uo_rage_melee = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_melee", 200, 100, 500, "int");
+	level.back2uo_rage_meleepush = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_meleepush", 450, 0, 1000, "int");
+	level.back2uo_rage_screen = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_screen", 1, 0, 1, "int");
+	level.back2uo_rage_pulse = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_pulse", 1, 1, 10, "float");
+	level.back2uo_rage_scream = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_scream", 1, 0, 1, "int");
+	level.back2uo_rage_screaminterval = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_rage_screaminterval", 6, 0, 30, "int");
+
 	// --- Bullet drop ---
 
 	// Bullet gravity for every player's shots (zk_libcod enableBulletDrop, needs g_bulletDrop 1)
@@ -523,9 +574,9 @@ back2uo_main()
 	game["back2uo_weaponsystem_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_weaponsetup_active", 1, 0, 1);
 
 	// Allowed weapon class (0 = all), pistol/turret/binocular/shotgun availability
-	level.back2uo_weapon_limit = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weapons_allow", 0, 0, 4, "float");
+	level.back2uo_weapon_limit = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_weapons_allow", 0, 0, 4, "int");
 	level.back2uo_pistel_unammo = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistolonly_unammo", 1, 0, 1, "int");
-	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "float");
+	level.back2uo_pistel_allow	= back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_pistel_allow", 1, 0, 1, "int");
 	level.back2uo_turret_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_allow", 1, 0, 1, "float");
 
 	// MG overheat: seconds of continuous fire until the MG stops, seconds to cool down from
@@ -533,6 +584,8 @@ back2uo_main()
 	level.back2uo_turret_overheat = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_overheat", 1, 0, 1, "int");
 	level.back2uo_turret_firetime = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_firetime", 12, 1, 120, "float");
 	level.back2uo_turret_cooldown = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_cooldown", 25, 1, 300, "float");
+	// Stutter before the stop: from this heat in percent the MG skips shots (0 = off)
+	level.back2uo_turret_stutter = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_turret_stutter", 80, 0, 99, "int");
 
 	if(level.back2uo_turret_allow && level.back2uo_turret_overheat) level.back2uo_effect["turret_overheat"] = loadfx("fx/back2uo/mg_overheat_smoke.efx");
 	level.back2uo_binocular_allow = back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_binocular_allow", 1, 0, 1, "float");
@@ -557,6 +610,11 @@ back2uo_main()
 	// The 5th setconfig parameter is the stock value used while the mod is disabled.
 
 	game["back2uo_deathicon_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_deathicon", 0, 0, 1, 1);
+
+	// Death icons use 2 team HUD elements per death. On big servers they would fill the engine's
+	// global pool of 1024 HUD elements, so they are switched off above back2uo_deathicon_maxclients.
+	if(game["back2uo_enable"] && game["back2uo_deathicon_enable"] && getcvarint("sv_maxclients") > back2uo\_back2uo_cvars::back2uo_getcvardef("back2uo_deathicon_maxclients", 24, 1, 64, "int"))
+		game["back2uo_deathicon_enable"] = 0;
 
 	game["back2uo_friendicon_enable"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_friendicon", 1, 0, 1, level.back2uo_drawfriend);
 
@@ -788,9 +846,16 @@ back2uo_precached()
 	// Weapon name used as damage source for artillery hits (warfx\_back2uo_artillery)
 	precacheItem("artillery_mp");
 
+	// Smoke grenade dropped on the marked target
+	PrecacheModel("xmodel/projectile_us_smoke_grenade");
+
 	// --- Weapon pickup hint ---
 
 	precacheString(level.back2uo_weaponpickup);
+
+	// --- Rage mode ---
+
+	back2uo\_back2uo_rage::back2uo_rage_precache();
 
 	game["back2uo_precached_complett"] = true;
 }

@@ -56,7 +56,7 @@ Jede Seite ist gleich aufgebaut:
 
     ---
 
-    Funktionen, die noch nicht im Branch sind (Satchel, Bot-Kamera, Profiler …):
+    Funktionen, die noch nicht im Branch sind (Bot-Kamera, Profiler …):
     [In Arbeit](../referenz/in-arbeit.md)
 
 </div>

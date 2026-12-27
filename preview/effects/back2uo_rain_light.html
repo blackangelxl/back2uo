@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fxview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #202020; color: #ddd; font: 12px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #ui { position: absolute; left: 0; top: 0; bottom: 0; width: 260px; padding: 8px; box-sizing: border-box; background: rgba(0,0,0,.75); overflow-y: auto; }
+  #ui h1 { font-size: 12px; margin: 0 0 6px; word-break: break-all; }
+  #ui label { display: block; margin: 2px 0; }
+  #ui input[type=range] { width: 100%; }
+  #ui select, #ui input[type=number] { background: #333; color: #ddd; border: 1px solid #555; width: 100%; box-sizing: border-box; }
+  #ui button { background: #444; color: #ddd; border: 1px solid #666; padding: 2px 8px; margin-right: 4px; }
+  #ui .row { display: flex; gap: 4px; align-items: center; margin: 4px 0; }
+  #ui .row > * { flex: 1; }
+  #elements label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #elements .n { color: #8c8; float: right; }
+  #warn { color: #f88; white-space: pre-wrap; }
+  #stats { color: #999; }
+  #fps { position: absolute; right: 8px; top: 6px; color: #8c8; font: 12px monospace; background: rgba(0,0,0,.5); padding: 2px 6px; }
+  canvas { position: absolute; left: 260px; top: 0; }
+  .hideui #ui { display: none; }
+  .hideui canvas { left: 0; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <h1 id="title"></h1>
+  <div class="row"><button id="play">Pause</button><button id="restart">Restart</button><button id="fit">Fit</button></div>
+  <input id="time" type="range" min="0" max="1000" step="1" value="0">
+  <div id="stats"></div>
+  <div class="row"><label>Speed <select id="speed"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+  <label>Loop <input id="loop" type="checkbox" checked></label></div>
+  <div class="row"><label>Forward <select id="forward"><option value="x">+X (level)</option><option value="z">+Z (up)</option><option value="-z">-Z (down)</option><option value="-x">-X</option></select></label>
+  <label>Seed <input id="seed" type="number" value="1" min="0"></label></div>
+  <div class="row"><label>Ground <select id="ground"><option value="0">z = 0</option><option value="off">off</option></select></label>
+  <label>Background <select id="bg"><option>dark</option><option>mid</option><option>light</option><option>black</option></select></label></div>
+  <div class="row"><label><input id="grid" type="checkbox" checked> Grid</label><label><input id="player" type="checkbox" checked> Player ref</label></div>
+  <div class="row"><label title="Hide what the game would not spawn or draw at this camera distance (spawnRange, cullrange)"><input id="ranges" type="checkbox" checked> View ranges</label></div>
+  <div id="elements"></div>
+  <div id="warn"></div>
+  <p id="help" style="color:#777">Drag: orbit · Shift+drag: pan · Wheel: zoom · Space: play/pause · ←/→: step 50 ms · H: hide panel</p>
+</div>
+<canvas id="gl"></canvas>
+<div id="fps"></div>
+<script id="bundle" type="application/json">{"root":"fx/back2uo/rain_light","effects":{"fx/back2uo/rain_light":{"path":"fx/back2uo/rain_light","elements":[{"type":"Tail","name":"streaks","flags":["usePhysics","impactKills","impactFx","useAlpha","useRandomAlpha","useRandomVelocity","absoluteVel","affectedByWind"],"spawnFlags":["cheapOrgCalc","evenDistribution"],"count":[25,25],"life":[800,800],"delay":[0,400],"origin":[[-400,-400,0],[400,400,0]],"origin2":null,"spawnRange":null,"cullRange":null,"radius":[200,200],"height":[0,0],"rotation":[0,0],"gravity":[0,0],"wind":[75,100],"bounce":[0,0],"density":[0,0],"variance":[0,0],"velocity":null,"acceleration":null,"angle":null,"angleDelta":null,"nonUniformScale":true,"curves":{"rgb":[[0,0.7529,0.7529,0.7529],[1,0.7529,0.7529,0.7529]],"rgbRand":[[0,0.2471,0.2471,0.2471],[1,-0.7529,-0.7529,-0.7529]],"alpha":[[0,0.35],[0.7471,0.35],[1,0]],"alphaRand":[[0,-0.028200000000000003],[0.7471,-0.0428182403151674],[0.7615,-0.023171174377224213],[1,0]],"size":[[0,0.3608],[1,0.3671]],"sizeRand":[[0,0.6392],[1,-0.3671]],"size2":[[0,0.75],[0.06667,0.75],[0.1333,0.75],[0.2,0.75],[0.2667,0.75],[0.3333,0.75],[0.4,0.75],[0.4667,0.75],[0.5333,0.75],[0.6,0.75],[0.6667,0.75],[0.7333,0.75],[0.8,0.75],[0.8667,0.75],[0.9333,0.75],[1,0.75]],"size2Rand":[[0,0.25],[0.06667,0.18333],[0.1333,0.11670000000000003],[0.2,0.050000000000000044],[0.2667,-0.016699999999999937],[0.3333,-0.08329999999999993],[0.4,-0.15000000000000002],[0.4667,-0.2167],[0.5333,-0.2833],[0.6,-0.35],[0.6667,-0.41669999999999996],[0.7333,-0.48329999999999995],[0.8,-0.55],[0.8667,-0.6167],[0.9333,-0.6833],[1,-0.75]],"length":[[0,0.75],[1,0.75]],"lengthRand":[[0,0.25],[1,-0.75]],"rotationDelta":[[0,0],[1,0]],"rotationDeltaRand":[[0,0],[1,0]],"velocityX":[[0,0],[1,0]],"velocityY":[[0,0],[1,0]],"velocityZ":[[0,-0.5],[1,-0.5]],"velocityXRand":[[0,0.055],[1,0.055]],"velocityYRand":[[0,0.055],[1,0.055]],"velocityZRand":[[0,0.275],[1,0.275]],"velocity2X":[[0,0],[1,0]],"velocity2Y":[[0,0],[1,0]],"velocity2Z":[[0,0],[1,0]],"velocity2XRand":[[0,0],[1,0]],"velocity2YRand":[[0,0],[1,0]],"velocity2ZRand":[[0,0],[1,0]]},"scales":{"rgb":[1,1],"rgbRand":[1,1],"alpha":[1,1],"alphaRand":[1,1],"size":[1,1],"sizeRand":[1,1],"size2":[133.3,133.3],"size2Rand":[1,1],"length":[35,35],"lengthRand":[1,1],"rotationDelta":[1,1],"rotationDeltaRand":[1,1],"velocityX":[0,0],"velocityY":[0,0],"velocityZ":[3000,3000],"velocityXRand":[1,1],"velocityYRand":[1,1],"velocityZRand":[1,1],"velocity2X":[1,1],"velocity2Y":[1,1],"velocity2Z":[1,1],"velocity2XRand":[1,1],"velocity2YRand":[1,1],"velocity2ZRand":[1,1]},"sequence":{"startMode":0,"fixedFrame":1,"fps":0,"playRateMode":0,"loopMode":0,"loopTimes":0},"shaders":["gfx_rain_drop"],"models":[],"playfx":null,"emitfx":null,"impactfx":"fx/misc/rain_splash","deathfx":null}]},"fx/misc/rain_splash":{"path":"fx/misc/rain_splash","elements":[{"type":"Particle","name":"Particle","flags":["useAlpha","useRandomVelocity","absoluteVel"],"spawnFlags":["evenDistribution","frustumCull"],"count":[5,5],"life":[500,500],"delay":[0,400],"origin":[[0,-20,-20],[0,20,20]],"origin2":null,"spawnRange":null,"cullRange":null,"radius":[0,0],"height":[0,0],"rotation":[-360,360],"gravity":[-100,-50],"wind":[0,0],"bounce":[0,0],"density":[0,0],"variance":[0,0],"velocity":null,"acceleration":null,"angle":null,"angleDelta":null,"nonUniformScale":false,"curves":{"rgb":[[0,1,1,1],[1,1,1,1]],"rgbRand":[[0,0,0,0],[1,-1,-1,-1]],"alpha":[[0,0.6832],[0.6466,0.6683],[0.8276,0.5297],[0.9339,0.2822],[1,0]],"alphaRand":[[0,0.31679999999999997],[0.6466,-0.31489999999999996],[0.8276,-0.35729999999999995],[0.9339,-0.21609999999999996],[1,0]],"size":[[0,0],[1,1]],"sizeRand":[[0,1],[1,-1]],"size2":[[0,1],[1,0]],"size2Rand":[[0,0],[1,0]],"length":[[0,1],[1,0]],"lengthRand":[[0,0],[1,0]],"rotationDelta":[[0,0],[1,0]],"rotationDeltaRand":[[0,0],[1,0]],"velocityX":[[0,0],[1,0]],"velocityY":[[0,0],[1,0]],"velocityZ":[[0,0.2],[1,0.2]],"velocityXRand":[[0,0],[1,0]],"velocityYRand":[[0,0],[1,0]],"velocityZRand":[[0,-0.12157000000000001],[1,-0.11667000000000001]],"velocity2X":[[0,0],[1,0]],"velocity2Y":[[0,0],[1,0]],"velocity2Z":[[0,0],[1,0]],"velocity2XRand":[[0,0],[1,0]],"velocity2YRand":[[0,0],[1,0]],"velocity2ZRand":[[0,0],[1,0]]},"scales":{"rgb":[1,1],"rgbRand":[1,1],"alpha":[1,1],"alphaRand":[1,1],"size":[10,10],"sizeRand":[1,1],"size2":[1,1],"size2Rand":[1,1],"length":[1,1],"lengthRand":[1,1],"rotationDelta":[1,1],"rotationDeltaRand":[1,1],"velocityX":[100,100],"velocityY":[100,100],"velocityZ":[200,200],"velocityXRand":[1,1],"velocityYRand":[1,1],"velocityZRand":[1,1],"velocity2X":[1,1],"velocity2Y":[1,1],"velocity2Z":[1,1],"velocity2XRand":[1,1],"velocity2YRand":[1,1],"velocity2ZRand":[1,1]},"sequence":{"startMode":0,"fixedFrame":1,"fps":0,"playRateMode":0,"loopMode":0,"loopTimes":0},"shaders":["gfx_rain_spray"],"models":[],"playfx":null,"emitfx":null,"impactfx":null,"deathfx":null}]}},"materials":{"gfx_rain_drop":{"image":"rain_drop","techset":"effect","blend":"blend","feather":false,"atlasCols":1,"atlasRows":1,"width":16,"height":32,"png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAgCAYAAAAbifjMAAACVUlEQVR4nL2Vz0tUURTHX006M47YmE6JpRkWUVIG/ZiQVAqECqNIESJMaJO1UbFFRdRCWpTthKJFCbVOJBAkaBFBQZsgaBP9L5/eke+N0+Vps2rx3dz7vp9z7nnnnpsAibQJ2ALkga1OjZGKQD2QM19SA6BF2hAQzAWZ2oAuaQ/QLrVovyhAzmdg5m0yHQFOSwNAVWsGq7hM1gD1UhnYC5wDxoEZ6TYwofVjDmKAogdYiidlfgS8kBaBJw7UJ8hfgLIAZxTVjB+lFWlRkMvAoZBFEqU/rOhvgR/SV2lFmVxTFgaoJEqlFTgAjADz6VFWgW/AT+BXGvU78AF4CdxSUTuB5v8OWIgAnesBrAafBDHzF+CdAOMxwJpiuwAXU+Bj4I0iWvE+p0V7DywJfiUt6PH0m277c1mA+wIsCxLMr4GHtQKeCbDszM+BWeDSvwBTAoQsgnl+PUCrtA84q06cE8S675WK9wCYVLP1hltqgFIEuCHAU0EWVNiaAINq1XsOEsyz2huqBRCOMSdziD6SBSjoMnUJMArcBO5Id4FpXeUL6a/t13DpsOLHgKrOeF2QGZkt+pgDHNwIYCledZBJRR/TXtUByjGgVx8NO8iEi35K6Xerd9YAeTVTm5qpT5PpvKbPqIAGPqHouzVQGsJIb9RENnJPBBly5sP6W+3K+g/AZxEgRwXqd+b9LnomwLLY6SA9Mmaa0/lZFx6VnIppTdWcXp4dqnKHTKZdzlwKz1sAbNaCh4RLVpFsrUn7hazHNRdBmiI1SOFhzQTUCRAgpcicD8ag34E3ebIW2HbZAAAAAElFTkSuQmCC"},"gfx_rain_spray":{"image":"rain_spray","techset":"effect_zfeather_nofog","blend":"blend","feather":true,"atlasCols":1,"atlasRows":1,"width":256,"height":256,"png":"data:image/png;base64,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"}},"models":{},"missing":{"effects":[],"materials":[],"images":[],"models":[]},"defaults":{"bg":"dark"}}</script>
+<script type="module">
+const module_sim = (() => {
+// Effect simulation. Pure JS, no DOM: used by the viewer and by the CLI for stats.
+// Units are CoD2 world units, Z up, effect forward = local X. Time in milliseconds.
+const STEP = 1000 / 120
+const MAX_PARTICLES = 20000
+const MAX_DEPTH = 4
+// org2fromTrace without a ground hit: the trace stops here instead, as if it met a wall.
+const TRACE_RANGE = 512
+// z: pointing up, like playFx without a forward vector or an explosion on the ground. x: level, like a muzzle.
+const FORWARD = { x: [1, 0, 0], z: [0, 0, 1], '-z': [0, 0, -1], '-x': [-1, 0, 0] }
+
+// `opts.forward` is a FORWARD key or a direction; `opts.ground` the height of the ground plane, null for none.
+function createSim(bundle, opts = {}) {
+  const rngSeed = opts.seed ?? 1
+  const forward = Array.isArray(opts.forward) ? opts.forward : FORWARD[opts.forward ?? 'z']
+  const axis = axisFacing(forward)
+  const ground = opts.ground === undefined ? 0 : opts.ground
+  const origin = [0, 0, 0]
+  const sim = {
+    time: 0,
+    axis,
+    particles: [],
+    pending: [],
+    instances: 0,
+    dropped: 0,
+    warnings: new Set(),
+    duration: effectDuration(bundle, bundle.root, 0, false),
+    // Without long-lived decals, used for the slider and default render frames.
+    activeDuration: Math.max(100, effectDuration(bundle, bundle.root, 0, true)),
+    reset,
+    seek,
+    counts,
+    bounds,
+    shake,
+  }
+  let rng
+  // Whole steps taken since reset. The state always sits on this fixed grid, so a seed gives the same result whatever seeks led there.
+  let steps
+  reset()
+  return sim
+
+  function reset() {
+    rng = mulberry32(rngSeed)
+    steps = 0
+    sim.time = 0
+    sim.particles = []
+    sim.pending = []
+    sim.instances = 0
+    sim.dropped = 0
+    spawnEffect(bundle.root, origin, axis, 0, 0, [])
+  }
+
+  function seek(t) {
+    if (t < steps * STEP) reset()
+    while ((steps + 1) * STEP <= t) step()
+    sim.time = t
+  }
+
+  function step() {
+    const t1 = (steps + 1) * STEP
+    // Spawn everything due in this step, in time order, so emitters started here still get stepped.
+    sim.pending.sort((a, b) => a.time - b.time)
+    while (sim.pending.length && sim.pending[0].time <= t1) {
+      const s = sim.pending.shift()
+      if (s.effect) spawnEffect(s.effect, s.pos, s.axis, s.time, s.depth, s.spawnRanges)
+      else spawnParticle(s)
+    }
+    const dts = STEP / 1000
+    const alive = []
+    for (const p of sim.particles) {
+      if (p.spawnTime > t1) { alive.push(p); continue }
+      p.age = t1 - p.spawnTime
+      if (p.age >= p.life) { onDeath(p, t1); continue }
+      const f = p.age / p.life
+      if (p.type !== 'Decal' && p.type !== 'Light' && p.type !== 'CameraShake') integrate(p, f, dts, t1)
+      if (p.dead) continue
+      alive.push(p)
+    }
+    sim.particles = alive
+    steps++
+  }
+
+  function integrate(p, f, dts, now) {
+    const d = p.def
+    p.last[0] = p.pos[0]; p.last[1] = p.pos[1]; p.last[2] = p.pos[2]
+    // Graph velocities: local graph in the particle axis, second graph in the effect axis, or world when absolute.
+    const v = [0, 0, 0]
+    const g1 = graphVel(p, f, 'velocityX', 'velocityY', 'velocityZ', p.r.vel, p.hasRandVel)
+    const g2 = graphVel(p, f, 'velocity2X', 'velocity2Y', 'velocity2Z', p.r.vel2, p.hasRandVel2)
+    addAxis(v, g1, p.absVel ? null : p.axis)
+    addAxis(v, g2, p.absVel2 ? null : p.effectAxis)
+    p.physVel[2] += p.gravity * dts
+    if (d.acceleration) for (let i = 0; i < 3; i++) p.physVel[i] += p.accel[i] * dts
+    for (let i = 0; i < 3; i++) v[i] += p.physVel[i] + p.wind[i]
+    for (let i = 0; i < 3; i++) p.pos[i] += v[i] * dts
+    p.vel = v
+    p.rot += rotationRate(p, f) * dts
+    if (p.angles) for (let i = 0; i < 3; i++) p.angles[i] += p.angleRate[i] * dts
+    if (p.usePhysics && ground !== null && p.pos[2] <= ground && v[2] < 0) {
+      p.pos[2] = ground
+      // Only the first hit: a resting particle keeps touching the ground every step.
+      if (d.impactfx && p.bounces === 0) queueEffect(d.impactfx, [p.pos[0], p.pos[1], ground], axisFacing([0, 0, 1]), now, p.depth + 1, p.spawnRanges)
+      if (p.impactKills) {
+        p.dead = true
+        return
+      }
+      p.physVel[2] = -p.physVel[2] * p.bounce
+      p.physVel[0] *= 0.8
+      p.physVel[1] *= 0.8
+      p.bounces++
+      if (p.bounces > 20) p.physVel[2] = 0
+    }
+    if (p.type === 'Emitter' && d.emitfx && p.emitEvery > 0) {
+      p.travel += dist(p.pos, p.last)
+      while (p.travel >= p.emitEvery) {
+        p.travel -= p.emitEvery
+        queueEffect(d.emitfx, [...p.pos], p.axis, now, p.depth + 1, p.spawnRanges)
+      }
+    }
+  }
+
+  function onDeath(p, now) {
+    if ((p.type === 'Emitter' || p.type === 'Line') && p.def.deathfx && p.def.flags.includes('deathFx')) queueEffect(p.def.deathfx, [...p.pos], p.axis, now, p.depth + 1, p.spawnRanges)
+  }
+
+  function queueEffect(path, pos, axis, time, depth, spawnRanges) {
+    if (depth > MAX_DEPTH) { sim.warnings.add(`sub-effect depth over ${MAX_DEPTH}: ${path}`); return }
+    if (!bundle.effects[path]) { sim.warnings.add(`missing effect ${path}`); return }
+    sim.pending.push({ effect: path, pos, axis, time, depth, spawnRanges })
+  }
+
+  function spawnEffect(path, pos, axis, time, depth, spawnRanges) {
+    const effect = bundle.effects[path]
+    if (!effect) return
+    sim.instances++
+    for (const def of effect.elements) {
+      const count = randInt(def.count)
+      const even = def.spawnFlags.includes('evenDistribution')
+      for (let i = 0; i < count; i++) {
+        const delay = even ? def.delay[0] + (def.delay[1] - def.delay[0]) * ((i + 0.5) / count) : rand(def.delay)
+        sim.pending.push({ def, path, index: i, count, time: time + delay, effectPos: pos, effectAxis: axis, depth, spawnRanges })
+      }
+    }
+  }
+
+  function spawnParticle(s) {
+    if (sim.particles.length >= MAX_PARTICLES) { sim.dropped++; return }
+    const d = s.def
+    const flags = d.flags
+    const axis = d.spawnFlags.includes('axisFromSphere') ? axisFrom(randDir(), randDir()) : s.effectAxis
+    const pos = [...s.effectPos]
+    if (d.origin) addAxis(pos, randInBox(d.origin), s.effectAxis)
+    if (d.spawnFlags.includes('orgOnCylinder')) {
+      const a = rng() * Math.PI * 2
+      const r = rand(d.radius)
+      addAxis(pos, [rand(d.height), Math.cos(a) * r, Math.sin(a) * r], s.effectAxis)
+    } else if (d.spawnFlags.includes('orgOnSphere')) {
+      const dir = randDir()
+      const r = rand(d.radius)
+      for (let i = 0; i < 3; i++) pos[i] += dir[i] * r
+    }
+    // Every spawnRange on the way from the root effect, checked against the camera when drawing.
+    const spawnRanges = d.spawnRange ? [...s.spawnRanges, { at: [...pos], range: d.spawnRange }] : s.spawnRanges
+    if (d.type === 'FxRunner') {
+      let runAxis = s.effectAxis
+      if (d.spawnFlags.includes('randrotaroundfwd')) runAxis = rotateAroundForward(s.effectAxis, rng() * Math.PI * 2)
+      queueEffect(d.playfx, pos, runAxis, s.time, s.depth + 1, spawnRanges)
+      return
+    }
+    const windSpeed = rand(d.wind)
+    const windAngle = rng() * Math.PI * 2
+    const p = {
+      def: d,
+      type: d.type,
+      path: s.path,
+      index: s.index,
+      depth: s.depth,
+      spawnRanges,
+      spawnTime: s.time,
+      age: 0,
+      life: Math.max(1, rand(d.life)),
+      pos,
+      last: [...pos],
+      vel: [0, 0, 0],
+      physVel: randInBox(d.velocity),
+      accel: d.acceleration ? randInBox(d.acceleration) : null,
+      gravity: rand(d.gravity),
+      wind: [Math.cos(windAngle) * windSpeed, Math.sin(windAngle) * windSpeed, 0],
+      bounce: rand(d.bounce),
+      bounces: 0,
+      rot: rand(d.rotation),
+      axis,
+      effectAxis: s.effectAxis,
+      absVel: flags.includes('absoluteVel') || d.spawnFlags.includes('absoluteVel'),
+      absVel2: flags.includes('absoluteVel2'),
+      absAccel: flags.includes('absoluteAccel') || d.spawnFlags.includes('absoluteAccel'),
+      hasRandVel: flags.includes('useRandomVelocity'),
+      hasRandVel2: flags.includes('useRandomVelocity2'),
+      usePhysics: flags.includes('usePhysics'),
+      impactKills: flags.includes('impactKills'),
+      emitEvery: d.emitfx ? Math.max(0, rand(d.density) + (rng() * 2 - 1) * rand(d.variance)) : 0,
+      travel: 0,
+      shader: d.shaders.length ? d.shaders[Math.floor(rng() * d.shaders.length)] : null,
+      atlasFrames: 1,
+      model: d.models.length ? d.models[Math.floor(rng() * d.models.length)] : null,
+      angles: d.models.length ? randInBox(d.angle) : null,
+      angleRate: d.models.length ? randInBox(d.angleDelta) : null,
+      r: {
+        size: rng(), size2: rng(), length: rng(), rotDelta: rng(), alpha: rng(), rgb: rng(), vel: [rng(), rng(), rng()], vel2: [rng(), rng(), rng()],
+        scale: rng(), frame: rng(),
+      },
+      dead: false,
+    }
+    const material = bundle.materials[p.shader]
+    if (material) p.atlasFrames = material.atlasCols * material.atlasRows
+    // A Line runs from its origin to `origin2` in the effect axis, or to where a trace along the effect forward stops.
+    if (d.type === 'Line' && d.spawnFlags.includes('org2fromTrace')) {
+      const hit = trace(pos, s.effectAxis[0])
+      p.end = hit.end
+      if (d.impactfx && d.spawnFlags.includes('traceImpactFx')) queueEffect(d.impactfx, hit.end, axisFacing(hit.normal), s.time, s.depth + 1, spawnRanges)
+    } else if (d.type === 'Line') {
+      p.end = [...s.effectPos]
+      addAxis(p.end, randInBox(d.origin2), s.effectAxis)
+    }
+    if (d.velocity && !p.absVel) p.physVel = toWorld(p.physVel, axis)
+    if (p.accel && !p.absAccel) p.accel = toWorld(p.accel, axis)
+    sim.particles.push(p)
+  }
+
+  // The only world is the ground plane; a miss stops at TRACE_RANGE facing back along the trace.
+  function trace(from, dir) {
+    const groundDist = ground !== null && dir[2] < 0 ? (ground - from[2]) / dir[2] : Infinity
+    const hitGround = groundDist >= 0 && groundDist <= TRACE_RANGE
+    const end = from.map((x, i) => x + dir[i] * (hitGround ? groundDist : TRACE_RANGE))
+    return { end, normal: hitGround ? [0, 0, 1] : dir.map((x) => -x) }
+  }
+
+  function graphVel(p, f, kx, ky, kz, r, hasRand) {
+    const d = p.def
+    return [value(d, kx, f, r[0], hasRand, p.r.scale), value(d, ky, f, r[1], hasRand, p.r.scale), value(d, kz, f, r[2], hasRand, p.r.scale)]
+  }
+
+  function rotationRate(p, f) {
+    return value(p.def, 'rotationDelta', f, p.r.rotDelta, p.def.flags.includes('useRandomRotationDelta'), p.r.scale)
+  }
+
+  function counts() {
+    const out = {}
+    for (const p of sim.particles) if (p.spawnTime <= sim.time) out[`${p.type}:${p.def.name}`] = (out[`${p.type}:${p.def.name}`] ?? 0) + 1
+    return out
+  }
+
+  // Sum of the live camera shakes that `include` accepts, read from their size graph.
+  function shake(include) {
+    let total = 0
+    for (const p of sim.particles) if (p.type === 'CameraShake' && p.spawnTime <= sim.time && include(p)) total += sampleSize(p)[0]
+    return total
+  }
+
+  // Extent of the effect over its whole life, sampled every 50 ms. `radius` covers 90% of the
+  // particle sightings around `center`, weighted by sprite area, so a few stray pebbles do not blow up the frame.
+  function bounds() {
+    const saved = sim.time
+    const lo = [Infinity, Infinity, Infinity]
+    const hi = [-Infinity, -Infinity, -Infinity]
+    const points = []
+    reset()
+    for (let t = 0; t <= sim.duration; t += 50) {
+      seek(t)
+      for (const p of sim.particles) {
+        if (p.spawnTime > sim.time || p.type === 'CameraShake' || (ground !== null && p.pos[2] < ground - 2)) continue
+        const s = sampleSize(p)
+        const pad = Math.max(s[0], s[1])
+        for (const q of p.end ? [p.pos, p.end] : [p.pos]) {
+          points.push([q[0], q[1], q[2], pad])
+          for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i] - pad); hi[i] = Math.max(hi[i], q[i] + pad) }
+        }
+      }
+    }
+    reset()
+    seek(saved)
+    if (!points.length) return { lo: origin, hi: origin, center: origin, radius: 48 }
+    const weight = (q) => 1 + q[3] * q[3]
+    const center = [0, 1, 2].map((i) => weightedPercentile(points.map((q) => [q[i], weight(q)]), 0.5))
+    const radius = weightedPercentile(points.map((q) => [Math.hypot(q[0] - center[0], q[1] - center[1], q[2] - center[2]) + q[3], weight(q)]), 0.9)
+    return { lo, hi, center, radius }
+  }
+
+  function rand(range) {
+    return range[0] + (range[1] - range[0]) * rng()
+  }
+  // `box` is [min corner, max corner] or null.
+  function randInBox(box) {
+    if (!box) return [0, 0, 0]
+    return [rand([box[0][0], box[1][0]]), rand([box[0][1], box[1][1]]), rand([box[0][2], box[1][2]])]
+  }
+  function randInt(range) {
+    return Math.round(rand(range))
+  }
+  function randDir() {
+    const z = rng() * 2 - 1
+    const a = rng() * Math.PI * 2
+    const r = Math.sqrt(1 - z * z)
+    return [Math.cos(a) * r, Math.sin(a) * r, z]
+  }
+}
+
+// Visual state at the particle's current age: all per-particle randomness is fixed at spawn.
+function sampleVisual(p) {
+  const d = p.def
+  const f = Math.min(1, Math.max(0, p.age / p.life))
+  const flags = d.flags
+  const rgb = colorAt(d.curves.rgb, f)
+  if (flags.includes('useRandomColors') && d.curves.rgbRand) {
+    const rr = colorAt(d.curves.rgbRand, f)
+    for (let i = 0; i < 3; i++) rgb[i] += rr[i] * p.r.rgb
+  }
+  // The colour's scale, then held from 0 to 1 as the game writes it into a byte (opencod2's FxPrimitives.c 1263-1272);
+  // a light's is not held (1111-1136).
+  const colorScale = d.scales.rgb ?? [1, 1]
+  for (let i = 0; i < 3; i++) {
+    const scaled = Math.max(0, rgb[i] * (colorScale[0] + (colorScale[1] - colorScale[0]) * p.r.scale))
+    rgb[i] = d.type === 'Light' ? scaled : Math.min(1, scaled)
+  }
+  const alpha = Math.min(1, Math.max(0, value(d, 'alpha', f, p.r.alpha, flags.includes('useRandomAlpha'), p.r.scale)))
+  const size = sampleSize(p)
+  const length = value(d, 'length', f, p.r.length, flags.includes('useRandomLength'), p.r.scale)
+  return { rgb, alpha, width: size[0], height: size[1], length, rotation: p.rot, frame: atlasFrame(p, f) }
+}
+
+function sampleSize(p) {
+  const d = p.def
+  const f = Math.min(1, Math.max(0, p.age / p.life))
+  const w = value(d, 'size', f, p.r.size, d.flags.includes('useRandomSize'), p.r.scale)
+  const h = d.nonUniformScale ? value(d, 'size2', f, p.r.size2, d.flags.includes('useRandomSize2'), p.r.scale) : w
+  return [Math.max(0, w), Math.max(0, h)]
+}
+
+function atlasFrame(p, f) {
+  const s = p.def.sequence
+  const frames = p.atlasFrames
+  if (frames <= 1) return 0
+  // The game counts a fixed start from 1 (opencod2's FxTemplate.c 1340-1345, FxUtil.c 855).
+  let start = s.startMode === 1 ? Math.floor(p.r.frame * frames) : s.startMode === 2 ? p.index : Math.round(s.fixedFrame) - 1
+  let played
+  if (s.playRateMode === 1) played = f * frames
+  else played = (p.age / 1000) * (s.fps || 0)
+  if (s.loopMode === 1 && s.loopTimes > 0) played = Math.min(played, frames * s.loopTimes - 0.001)
+  return (((start + Math.floor(played)) % frames) + frames) % frames
+}
+
+function value(d, key, f, r, useRand, rScale) {
+  const curve = d.curves[key]
+  if (!curve) return 0
+  const scale = d.scales[key] ?? [1, 1]
+  let v = scalarAt(curve, f)
+  if (useRand && d.curves[key + 'Rand']) v += r * scalarAt(d.curves[key + 'Rand'], f)
+  return v * (scale[0] + (scale[1] - scale[0]) * rScale)
+}
+
+function scalarAt(curve, f) {
+  if (curve.length === 1) return curve[0][1]
+  if (f <= curve[0][0]) return curve[0][1]
+  for (let i = 1; i < curve.length; i++) {
+    if (f <= curve[i][0]) {
+      const a = curve[i - 1]
+      const b = curve[i]
+      const span = b[0] - a[0]
+      return span <= 0 ? b[1] : a[1] + (b[1] - a[1]) * ((f - a[0]) / span)
+    }
+  }
+  return curve[curve.length - 1][1]
+}
+
+function colorAt(curve, f) {
+  if (!curve) return [1, 1, 1]
+  const pick = (i) => [curve[i][1] ?? 1, curve[i][2] ?? 1, curve[i][3] ?? 1]
+  if (curve.length === 1 || f <= curve[0][0]) return pick(0)
+  for (let i = 1; i < curve.length; i++) {
+    if (f <= curve[i][0]) {
+      const span = curve[i][0] - curve[i - 1][0]
+      const k = span <= 0 ? 1 : (f - curve[i - 1][0]) / span
+      const a = pick(i - 1)
+      const b = pick(i)
+      return a.map((x, j) => x + (b[j] - x) * k)
+    }
+  }
+  return pick(curve.length - 1)
+}
+
+// Upper bound: a runner starts its effect at its delay, other sub-effects start at the latest before the particle dies.
+function effectDuration(bundle, path, depth, skipDecals) {
+  const effect = bundle.effects[path]
+  if (!effect || depth > MAX_DEPTH) return 0
+  const sub = (p) => (p ? effectDuration(bundle, p, depth + 1, skipDecals) : 0)
+  let max = 0
+  for (const d of effect.elements) {
+    if (skipDecals && d.type === 'Decal') continue
+    const end = d.type === 'FxRunner' ? d.delay[1] + sub(d.playfx) : d.delay[1] + d.life[1] + Math.max(sub(d.emitfx), sub(d.impactfx), sub(d.deathfx))
+    max = Math.max(max, end)
+  }
+  return max
+}
+
+// The game spawns an element only while the camera is within its spawnRange of the spawn point, and stops drawing it past cullrange.
+function inViewRange(p, eye) {
+  if (p.def.cullRange && dist(eye, p.pos) > p.def.cullRange) return false
+  return p.spawnRanges.every((r) => {
+    const d = dist(eye, r.at)
+    return d >= r.range[0] && d <= r.range[1]
+  })
+}
+
+// World axis of a model particle: its own axis turned by its pitch, yaw and roll in degrees.
+function modelAxis(p) {
+  const [sp, sy, sr] = p.angles.map((a) => Math.sin((a * Math.PI) / 180))
+  const [cp, cy, cr] = p.angles.map((a) => Math.cos((a * Math.PI) / 180))
+  const local = [
+    [cp * cy, cp * sy, -sp],
+    [sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, sr * cp],
+    [cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp],
+  ]
+  return local.map((v) => toWorld(v, p.axis))
+}
+
+function axisFacing(forward) {
+  return axisFrom(forward, Math.abs(forward[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])
+}
+
+// Axis: rows forward, left, up (CoD convention: X forward, Y left, Z up).
+function axisFrom(forward, upHint) {
+  const f = norm(forward)
+  let l = cross(upHint, f)
+  if (len(l) < 1e-6) l = cross([0, 1, 0], f)
+  l = norm(l)
+  const u = cross(f, l)
+  return [f, l, u]
+}
+
+function rotateAroundForward(axis, angle) {
+  const c = Math.cos(angle)
+  const s = Math.sin(angle)
+  const l = axis[1].map((x, i) => x * c + axis[2][i] * s)
+  const u = axis[2].map((x, i) => x * c - axis[1][i] * s)
+  return [axis[0], l, u]
+}
+
+function toWorld(v, axis) {
+  const out = [0, 0, 0]
+  addAxis(out, v, axis)
+  return out
+}
+
+function addAxis(out, v, axis) {
+  if (!axis) { out[0] += v[0]; out[1] += v[1]; out[2] += v[2]; return }
+  for (let i = 0; i < 3; i++) out[i] += v[0] * axis[0][i] + v[1] * axis[1][i] + v[2] * axis[2][i]
+}
+
+function cross(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+function len(a) {
+  return Math.hypot(a[0], a[1], a[2])
+}
+function norm(a) {
+  const l = len(a) || 1
+  return [a[0] / l, a[1] / l, a[2] / l]
+}
+function dist(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+}
+
+function weightedPercentile(pairs, fraction) {
+  const sorted = [...pairs].sort((a, b) => a[0] - b[0])
+  const total = sorted.reduce((s, p) => s + p[1], 0)
+  let acc = 0
+  for (const [value, w] of sorted) { acc += w; if (acc >= total * fraction) return value }
+  return sorted[sorted.length - 1][0]
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+return { FORWARD, createSim, sampleVisual, inViewRange, modelAxis }
+})()
+const module_quads = (() => {
+// The quad a particle draws as at its current age, facing the eye where its type does: four corners in the effect's
+// frame, its colour, the material (or 'missing', 'light' or 'model') and atlas frame. `hasTexture` and `hasModel`
+// say what the renderer can draw; a model the renderer draws itself gets no quad.
+const { sampleVisual } = module_sim
+
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: (a) => Math.hypot(a[0], a[1], a[2]),
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] },
+}
+
+function particleQuad(p, eye, viewRight, viewUp, { hasTexture, hasModel }) {
+  const vis = sampleVisual(p)
+  const d = p.def
+  let tex = p.shader ?? 'missing'
+  if (p.shader && !hasTexture(p.shader)) tex = 'missing'
+  const color = [vis.rgb[0], vis.rgb[1], vis.rgb[2], vis.alpha]
+  // A size is from the middle to a side, as the game draws it (opencod2's rb_tess.c 450-465, 579-588, 815-817).
+  const w = vis.width, h = vis.height
+  if (w <= 0 && d.type !== 'Light') return null
+  const rot = (vis.rotation * Math.PI) / 180
+  let right, up, center = p.pos
+  switch (d.type) {
+    case 'Particle':
+    case 'Cloud': {
+      const c = Math.cos(rot), s = Math.sin(rot)
+      right = V.add(V.mul(viewRight, c), V.mul(viewUp, s))
+      up = V.sub(V.mul(viewUp, c), V.mul(viewRight, s))
+      return quad(center, V.mul(right, w), V.mul(up, h), color, tex, vis.frame)
+    }
+    case 'Tail': {
+      let dir = V.sub(p.pos, p.last)
+      if (V.len(dir) < 1e-4) dir = p.vel && V.len(p.vel) > 1e-4 ? p.vel : p.axis[0]
+      dir = V.norm(dir)
+      const toEye = V.sub(eye, p.pos)
+      let side = V.cross(dir, toEye)
+      if (V.len(side) < 1e-4) side = viewRight
+      side = V.norm(side)
+      const len = Math.max(vis.length, w)
+      center = V.sub(p.pos, V.mul(dir, len / 2))
+      return quad(center, V.mul(side, w), V.mul(dir, len / 2), color, tex, vis.frame)
+    }
+    case 'Line': {
+      const along = V.sub(p.end, p.pos)
+      if (V.len(along) < 1e-3) return null
+      let side = V.cross(along, V.sub(eye, p.pos))
+      if (V.len(side) < 1e-4) side = viewRight
+      center = V.mul(V.add(p.pos, p.end), 0.5)
+      return quad(center, V.mul(V.norm(side), w), V.mul(along, 0.5), color, tex, vis.frame)
+    }
+    case 'OrientedParticle':
+    case 'Decal': {
+      const c = Math.cos(rot), s = Math.sin(rot)
+      const l = p.effectAxis[1], u = p.effectAxis[2]
+      right = V.add(V.mul(l, c), V.mul(u, s))
+      up = V.sub(V.mul(u, c), V.mul(l, s))
+      if (d.type === 'Decal') center = V.add(p.pos, V.mul(p.effectAxis[0], 0.4))
+      return quad(center, V.mul(right, w), V.mul(up, h), color, tex, vis.frame)
+    }
+    case 'Light': {
+      const r = Math.max(8, w)
+      return quad(center, V.mul(viewRight, r / 2), V.mul(viewUp, r / 2), [color[0], color[1], color[2], color[3] * 0.35], 'light', 0)
+    }
+    case 'Emitter': {
+      if (hasModel(p.model)) return null
+      const size = d.flags.includes('useModel') ? 10 * Math.max(0.2, w) : 4
+      return quad(center, V.mul(viewRight, size / 2), V.mul(viewUp, size / 2), d.flags.includes('useModel') ? [0.8, 0.8, 0.8, 1] : [1, 1, 0, 0.6], 'model', 0)
+    }
+  }
+  return null
+}
+
+function quad(center, r, u, color, tex, frame) {
+  return { corners: [V.sub(V.sub(center, r), u), V.sub(V.add(center, r), u), V.add(V.add(center, r), u), V.add(V.sub(center, r), u)], color, tex, frame }
+}
+
+return { V, particleQuad }
+})()
+const module_draw = (() => {
+// WebGL drawing: reference lines, then opaque models, then particles far to near, batched by material, then distortion particles over a copy of the frame.
+const { sampleVisual, modelAxis, inViewRange } = module_sim
+const { V, particleQuad } = module_quads
+
+function perspective(fovDeg, aspect, near, far) {
+  const f = 1 / Math.tan((fovDeg * Math.PI) / 360)
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]
+}
+function lookAt(eye, target, up) {
+  const z = V.norm(V.sub(eye, target))
+  const x = V.norm(V.cross(up, z))
+  const y = V.cross(z, x)
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, eye), -V.dot(y, eye), -V.dot(z, eye), 1]
+}
+function mat4mul(a, b) {
+  const o = new Array(16)
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]
+  return o
+}
+function cameraEye(cam) {
+  const yaw = (cam.yaw * Math.PI) / 180
+  const pitch = (cam.pitch * Math.PI) / 180
+  return V.add(cam.target, [Math.cos(pitch) * Math.cos(yaw) * cam.dist, Math.cos(pitch) * Math.sin(yaw) * cam.dist, Math.sin(pitch) * cam.dist])
+}
+
+function createRenderer(canvas, { materials, models }) {
+  const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: true, alpha: false })
+  // ---------- textures ----------
+  const textures = {}
+  const materialMeta = {}
+  function solidTexture(w, h, fill) {
+    const c = document.createElement('canvas')
+    c.width = w; c.height = h
+    const ctx = c.getContext('2d')
+    fill(ctx, w, h)
+    return uploadTexture(c)
+  }
+  function uploadTexture(src, wrap = gl.CLAMP_TO_EDGE) {
+    const tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap)
+    return tex
+  }
+  textures.white = solidTexture(2, 2, (ctx, w, h) => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h) })
+  textures.missing = solidTexture(64, 64, (ctx, w, h) => { ctx.fillStyle = '#f0f'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w / 2, h / 2); ctx.fillRect(w / 2, h / 2, w / 2, h / 2) })
+  textures.light = solidTexture(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h) })
+  textures.model = solidTexture(32, 32, (ctx, w, h) => { ctx.fillStyle = '#9a9a9a'; ctx.fillRect(2, 2, w - 4, h - 4); ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(3, 3, w - 6, h - 6) })
+  materialMeta.white = materialMeta.missing = materialMeta.model = { blend: 'blend', atlasCols: 1, atlasRows: 1 }
+  materialMeta.light = { blend: 'add', atlasCols: 1, atlasRows: 1 }
+  // Model UVs run past 0..1 and expect the texture to tile.
+  const modelMaterials = new Set(Object.values(models).flatMap((m) => m.surfaces.map((s) => s.material)))
+  const textureLoads = Object.entries(materials).map(([name, m]) => new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => { textures[name] = uploadTexture(img, modelMaterials.has(name) ? gl.REPEAT : gl.CLAMP_TO_EDGE); materialMeta[name] = m; resolve() }
+    img.onerror = resolve
+    img.src = m.png
+  }))
+  // Distortion samples a copy of the frame drawn so far, kept on texture unit 1.
+  const sceneTexture = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  function copyFrame() {
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, sceneTexture)
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, canvas.width, canvas.height, 0)
+    gl.activeTexture(gl.TEXTURE0)
+  }
+
+  // ---------- shaders ----------
+  function createProgram(vertex, fragment) {
+    const program = gl.createProgram()
+    for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      const sh = gl.createShader(type)
+      gl.shaderSource(sh, `#version 300 es\n${src}`)
+      gl.compileShader(sh)
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh))
+      gl.attachShader(program, sh)
+    }
+    gl.linkProgram(program)
+    return program
+  }
+  // Guessed fade depth for zfeather materials, in units along the view ray to the ground plane.
+  const FEATHER_DEPTH = 16
+  // Guessed distortion strength: the largest offset as a fraction of the screen height.
+  const DISTORTION_STRENGTH = 0.03
+  const program = createProgram(`
+    layout(location = 0) in vec3 pos; layout(location = 1) in vec2 uv; layout(location = 2) in vec4 col; uniform mat4 vp; out vec2 vUv; out vec4 vCol; out vec3 vPos;
+    void main() { gl_Position = vp * vec4(pos, 1.0); vUv = uv; vCol = col; vPos = pos; }`, `
+    precision highp float; in vec2 vUv; in vec4 vCol; in vec3 vPos; uniform sampler2D tex; uniform int mode; uniform bool feather; uniform vec3 eye; uniform float ground; uniform sampler2D scene; out vec4 o;
+    void main() {
+      vec4 texel = texture(tex, vUv);
+      vec4 t = texel * vCol;
+      if (feather) {
+        vec3 ray = normalize(vPos - eye);
+        if (vPos.z < ground) t.a = 0.0;
+        else if (ray.z < 0.0) t.a *= clamp((vPos.z - ground) / -ray.z / float(${FEATHER_DEPTH}), 0.0, 1.0);
+      }
+      if (mode == 1) o = vec4(t.rgb * t.a, t.a);          // additive, premultiplied
+      else if (mode == 2) o = vec4(mix(vec3(1.0), t.rgb, t.a), 1.0); // multiply
+      else if (mode == 3) {                                 // distortion: red and green push along the texture's u and v on screen
+        vec2 u = vec2(dFdx(vUv.x), dFdy(vUv.x)), v = vec2(dFdx(vUv.y), dFdy(vUv.y));
+        vec2 dir = (texel.r * 2.0 - 1.0) * u / max(length(u), 1e-8) + (texel.g * 2.0 - 1.0) * v / max(length(v), 1e-8);
+        vec2 size = vec2(textureSize(scene, 0));
+        o = vec4(texture(scene, (gl_FragCoord.xy + dir * t.a * float(${DISTORTION_STRENGTH}) * size.y) / size).rgb, t.a);
+      }
+      else o = t;
+    }`)
+  const uVp = gl.getUniformLocation(program, 'vp')
+  const uMode = gl.getUniformLocation(program, 'mode')
+  const uFeather = gl.getUniformLocation(program, 'feather')
+  const uEye = gl.getUniformLocation(program, 'eye')
+  const uGround = gl.getUniformLocation(program, 'ground')
+  gl.useProgram(program)
+  gl.uniform1i(gl.getUniformLocation(program, 'scene'), 1)
+  // Models get a fixed light from above so their shape reads without the level's lighting.
+  const meshProgram = createProgram(`
+    layout(location = 0) in vec3 pos; layout(location = 1) in vec3 nrm; layout(location = 2) in vec2 uv;
+    uniform mat4 vp; uniform mat4 model; out vec2 vUv; out float vLight;
+    void main() {
+      gl_Position = vp * model * vec4(pos, 1.0);
+      vUv = uv;
+      vLight = 0.5 + 0.5 * max(dot(normalize(mat3(model) * nrm), normalize(vec3(0.4, 0.3, 0.85))), 0.0);
+    }`, `
+    precision mediump float; in vec2 vUv; in float vLight; uniform sampler2D tex; uniform int mode; out vec4 o;
+    void main() {
+      vec4 t = texture(tex, vUv);
+      if (mode == 1 && t.a < 0.5) discard;
+      o = vec4(t.rgb * vLight, mode == 2 ? t.a : 1.0);
+    }`)
+  const uMeshVp = gl.getUniformLocation(meshProgram, 'vp')
+  const uMeshModel = gl.getUniformLocation(meshProgram, 'model')
+  const uMeshMode = gl.getUniformLocation(meshProgram, 'mode')
+  // From the material's technique set: phong_replace*, phong_alphatest*, phong_blend.
+  const MESH_MODES = { opaque: 0, alphaTest: 1, blend: 2 }
+  function meshMode(techset = '') {
+    if (techset.includes('_blend')) return MESH_MODES.blend
+    if (techset.includes('alphatest')) return MESH_MODES.alphaTest
+    return MESH_MODES.opaque
+  }
+  const vbo = gl.createBuffer()
+  const ibo = gl.createBuffer()
+  const vao = gl.createVertexArray()
+  gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
+  const STRIDE = 9 * 4
+  for (const [i, size, offset] of [[0, 3, 0], [1, 2, 12], [2, 4, 20]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, STRIDE, offset) }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo)
+  let verts = new Float32Array(9 * 4 * 4096)
+  let indices = new Uint32Array(6 * 4096)
+  function ensureCapacity(quads) {
+    if (indices.length >= quads * 6) return
+    verts = new Float32Array(9 * 4 * quads)
+    indices = new Uint32Array(6 * quads)
+  }
+  function fillIndices(quads) {
+    for (let q = 0; q < quads; q++) { const v = q * 4, i = q * 6; indices[i] = v; indices[i + 1] = v + 1; indices[i + 2] = v + 2; indices[i + 3] = v; indices[i + 4] = v + 2; indices[i + 5] = v + 3 }
+  }
+
+  // ---------- model meshes ----------
+  const meshes = {}
+  for (const [name, model] of Object.entries(models)) meshes[name] = model.surfaces.map((s) => {
+    const meshVao = gl.createVertexArray()
+    gl.bindVertexArray(meshVao)
+    for (const [i, data, size] of [[0, s.positions, 3], [1, s.normals, 3], [2, s.uvs, 2]]) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
+      gl.enableVertexAttribArray(i)
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0)
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(s.indices), gl.STATIC_DRAW)
+    return { vao: meshVao, count: s.indices.length, material: s.material, mode: meshMode(materials[s.material]?.techset) }
+  })
+
+  // ---------- drawing ----------
+  const drawable = { hasTexture: (name) => !!textures[name], hasModel: (name) => !!meshes[name] }
+  const lineQuads = []
+  function pushLine(a, b, color, width = 1) {
+    lineQuads.push({ a, b, color, width })
+  }
+  function sceneLines(sim, state, eye) {
+    lineQuads.length = 0
+    if (state.grid && state.ground !== null) {
+      const z = state.ground
+      for (let i = -16; i <= 16; i++) {
+        const g = state.bg + 0.12
+        const c = i === 0 ? [g + 0.4, g + 0.4, g + 0.4, 1] : i % 4 === 0 ? [g + 0.2, g + 0.2, g + 0.2, 1] : [g + 0.08, g + 0.08, g + 0.08, 1]
+        // Short segments keep the screen-space width right when a line passes close to the camera.
+        for (let k = -16; k < 16; k++) {
+          pushLine([i * 64, k * 64, z + 0.2], [i * 64, (k + 1) * 64, z + 0.2], c)
+          pushLine([k * 64, i * 64, z + 0.2], [(k + 1) * 64, i * 64, z + 0.2], c)
+        }
+      }
+    }
+    pushLine([0, 0, 0], V.mul(sim.axis[0], 48), [1, 0.3, 0.3, 1], 2)
+    pushLine([0, 0, 0], V.mul(sim.axis[1], 32), [0.3, 1, 0.3, 1], 2)
+    pushLine([0, 0, 0], V.mul(sim.axis[2], 32), [0.4, 0.5, 1, 1], 2)
+    if (state.player) {
+      // 72-unit player silhouette, 30 wide, standing 120 units to the left as a scale reference.
+      const z = state.ground ?? 0
+      const toEye = V.norm(V.sub(eye, [0, 120, z + 36]))
+      const side = V.norm(V.cross([0, 0, 1], toEye))
+      const c = [0.55, 0.55, 0.6, 1]
+      const p = (s, h) => V.add([0, 120, z + h], V.mul(side, s))
+      pushLine(p(-15, 0), p(15, 0), c); pushLine(p(15, 0), p(15, 72), c); pushLine(p(15, 72), p(-15, 72), c); pushLine(p(-15, 72), p(-15, 0), c)
+      pushLine(p(-15, 60), p(15, 60), c)
+    }
+  }
+
+  function render({ sim, cam, state, hidden }) {
+    const eye = cameraEye(cam)
+    const inRange = (p) => !state.ranges || inViewRange(p, eye)
+    const shake = sim.shake(inRange)
+    const target = shakenTarget(eye, cam, shake, sim.time)
+    const aspect = canvas.width / canvas.height
+    const vp = mat4mul(perspective(cam.fov, aspect, 2, 20000), lookAt(eye, target, [0, 0, 1]))
+    const viewFwd = V.norm(V.sub(target, eye))
+    const viewRight = V.norm(V.cross(viewFwd, [0, 0, 1]))
+    const viewUp = V.cross(viewRight, viewFwd)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    gl.clearColor(state.bg, state.bg, state.bg, 1)
+    gl.depthMask(true)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.enable(gl.DEPTH_TEST)
+    gl.useProgram(meshProgram)
+    gl.uniformMatrix4fv(uMeshVp, false, vp)
+    gl.useProgram(program)
+    gl.uniformMatrix4fv(uVp, false, vp)
+    gl.uniform3fv(uEye, eye)
+    gl.uniform1f(uGround, state.ground ?? 0)
+    const visible = (p) => p.spawnTime <= sim.time && !hidden.has(p.def.key) && (state.ground === null || p.pos[2] >= state.ground - 2 || p.type === 'Decal')
+
+    // Reference lines and models, with depth write so particles sort against them.
+    sceneLines(sim, state, eye)
+    gl.enable(gl.BLEND)
+    gl.depthMask(true)
+    // Screen-constant line width: each end is widened in proportion to its distance from the eye.
+    const lq = lineQuads.map((l) => {
+      const d = V.sub(l.b, l.a)
+      const dir = V.norm(V.cross(d, V.sub(eye, l.a)))
+      const sideA = V.mul(dir, l.width * 0.0012 * V.len(V.sub(eye, l.a)))
+      const sideB = V.mul(dir, l.width * 0.0012 * V.len(V.sub(eye, l.b)))
+      return { corners: [V.add(l.a, sideA), V.add(l.b, sideB), V.sub(l.b, sideB), V.sub(l.a, sideA)], color: l.color, tex: 'white', frame: 0 }
+    })
+    drawQuads(lq)
+    drawModels(sim.particles.filter((p) => meshes[p.model] && visible(p) && inRange(p)), eye, viewFwd)
+    gl.enable(gl.BLEND)
+    gl.depthMask(false)
+
+    // Particles, far to near, batched by material; distortion last, as it bends what is already drawn.
+    const items = []
+    let outOfViewRange = 0
+    for (const p of sim.particles) {
+      if (!visible(p)) continue
+      if (!inRange(p)) { outOfViewRange++; continue }
+      const q = particleQuad(p, eye, viewRight, viewUp, drawable)
+      if (!q) continue
+      const at = p.end ? V.mul(V.add(p.pos, p.end), 0.5) : p.pos
+      q.depth = V.dot(V.sub(at, eye), viewFwd)
+      q.feather = state.ground !== null && p.type !== 'Decal' && materialMeta[q.tex].feather
+      items.push(q)
+    }
+    items.sort((a, b) => b.depth - a.depth)
+    const isDistortion = (q) => materialMeta[q.tex].blend === 'distortion'
+    drawQuads(items.filter((q) => !isDistortion(q)))
+    drawQuads(items.filter(isDistortion))
+    return { outOfViewRange, shake }
+  }
+
+  // Camera shake turns the view by up to its amplitude in degrees, driven by sim time so the same frame always shakes the same way.
+  function shakenTarget(eye, cam, amount, time) {
+    if (amount <= 0) return cam.target
+    const fwd = V.norm(V.sub(cam.target, eye))
+    const right = V.norm(V.cross(fwd, [0, 0, 1]))
+    const up = V.cross(right, fwd)
+    const k = Math.tan((amount * Math.PI) / 180) * cam.dist
+    return V.add(cam.target, V.add(V.mul(right, k * Math.sin(time * 0.071)), V.mul(up, k * Math.sin(time * 0.053 + 1))))
+  }
+
+  // Opaque and alpha-tested surfaces first, then blended ones far to near without depth write.
+  function drawModels(particles, eye, viewFwd) {
+    gl.useProgram(meshProgram)
+    const placed = []
+    for (const p of particles) {
+      const scale = sampleVisual(p).width
+      if (scale <= 0) continue
+      const [f, l, u] = modelAxis(p).map((a) => V.mul(a, scale))
+      placed.push({ matrix: [...f, 0, ...l, 0, ...u, 0, ...p.pos, 1], surfaces: meshes[p.model], depth: V.dot(V.sub(p.pos, eye), viewFwd) })
+    }
+    gl.disable(gl.BLEND)
+    drawSurfaces(placed, (s) => s.mode !== MESH_MODES.blend)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    gl.depthMask(false)
+    drawSurfaces(placed.sort((a, b) => b.depth - a.depth), (s) => s.mode === MESH_MODES.blend)
+  }
+
+  function drawSurfaces(placed, include) {
+    for (const { matrix, surfaces } of placed) {
+      gl.uniformMatrix4fv(uMeshModel, false, matrix)
+      for (const surface of surfaces) {
+        if (!include(surface)) continue
+        gl.uniform1i(uMeshMode, surface.mode)
+        gl.bindTexture(gl.TEXTURE_2D, textures[surface.material] ?? textures.missing)
+        gl.bindVertexArray(surface.vao)
+        gl.drawElements(gl.TRIANGLES, surface.count, gl.UNSIGNED_SHORT, 0)
+      }
+    }
+  }
+
+  const MODES = { blend: 0, add: 1, multiply: 2, distortion: 3 }
+  function drawQuads(items) {
+    if (!items.length) return
+    gl.useProgram(program)
+    gl.bindVertexArray(vao)
+    ensureCapacity(items.length)
+    let n = 0
+    let batchTex = null
+    let batchFeather = false
+    let batchStart = 0
+    const flush = (end) => {
+      if (end === batchStart) return
+      const meta = materialMeta[batchTex]
+      const mode = MODES[meta.blend] ?? 0
+      if (mode === 3) copyFrame()
+      if (mode === 1) gl.blendFunc(gl.ONE, gl.ONE)
+      else if (mode === 2) gl.blendFunc(gl.DST_COLOR, gl.ZERO)
+      else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+      gl.uniform1i(uMode, mode)
+      gl.uniform1i(uFeather, batchFeather)
+      gl.bindTexture(gl.TEXTURE_2D, textures[batchTex])
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
+      gl.bufferData(gl.ARRAY_BUFFER, verts.subarray(batchStart * 36, end * 36), gl.STREAM_DRAW)
+      fillIndices(end - batchStart)
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo)
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices.subarray(0, (end - batchStart) * 6), gl.STREAM_DRAW)
+      gl.drawElements(gl.TRIANGLES, (end - batchStart) * 6, gl.UNSIGNED_INT, 0)
+      batchStart = end
+    }
+    for (const it of items) {
+      const feather = !!it.feather
+      if (it.tex !== batchTex || feather !== batchFeather) { flush(n); batchTex = it.tex; batchFeather = feather }
+      const meta = materialMeta[it.tex]
+      const cols = meta.atlasCols, rows = meta.atlasRows
+      const fx = it.frame % cols, fy = Math.floor(it.frame / cols) % rows
+      const uvs = [[fx / cols, (fy + 1) / rows], [(fx + 1) / cols, (fy + 1) / rows], [(fx + 1) / cols, fy / rows], [fx / cols, fy / rows]]
+      for (let k = 0; k < 4; k++) {
+        const o = (n * 4 + k) * 9
+        verts[o] = it.corners[k][0]; verts[o + 1] = it.corners[k][1]; verts[o + 2] = it.corners[k][2]
+        verts[o + 3] = uvs[k][0]; verts[o + 4] = uvs[k][1]
+        verts[o + 5] = it.color[0]; verts[o + 6] = it.color[1]; verts[o + 7] = it.color[2]; verts[o + 8] = it.color[3]
+      }
+      n++
+    }
+    flush(n)
+  }
+
+  return { ready: Promise.all(textureLoads), render }
+}
+
+return { cameraEye, createRenderer }
+})()
+const module_viewer = (() => {
+const { createSim } = module_sim
+const { createRenderer, cameraEye } = module_draw
+const { V } = module_quads
+
+const bundle = JSON.parse(document.getElementById('bundle').textContent)
+const params = { ...(bundle.defaults ?? {}), ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) }
+const canvas = document.getElementById('gl')
+const $ = (id) => document.getElementById(id)
+const BG = { dark: 0.125, mid: 0.45, light: 0.8, black: 0 }
+
+// ---------- element keys, hidden set ----------
+let elementIndex = 0
+for (const effect of Object.values(bundle.effects)) for (const def of effect.elements) def.key = `${effect.path.split('/').pop()}:${def.name}#${elementIndex++}`
+const hidden = new Set()
+
+// ---------- state ----------
+const state = {
+  playing: params.t === undefined,
+  speed: 1,
+  loop: true,
+  forward: params.forward ?? 'z',
+  seed: Number(params.seed ?? 1),
+  ground: params.ground === 'off' ? null : 0,
+  bg: BG[params.bg ?? 'dark'],
+  grid: params.grid !== 'off',
+  player: params.player !== 'off',
+  ranges: params.ranges !== 'off',
+}
+let sim = makeSim()
+const cam = { target: [0, 0, 40], dist: 400, yaw: 35, pitch: 18, fov: 60 }
+
+const renderer = createRenderer(canvas, bundle)
+
+function makeSim() {
+  return createSim(bundle, { seed: state.seed, forward: state.forward, ground: state.ground })
+}
+
+let lastFrame = { outOfViewRange: 0, shake: 0 }
+function render() {
+  lastFrame = renderer.render({ sim, cam, state, hidden })
+}
+
+// ---------- camera fit ----------
+// Frames the bulk of the effect: a few stray particles flying far away must not shrink everything else.
+function fit() {
+  const b = sim.bounds()
+  cam.target = b.center
+  const radius = Math.max(64, b.radius)
+  cam.dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * 1.15
+}
+
+// ---------- UI ----------
+function buildElementList() {
+  const box = $('elements')
+  box.innerHTML = ''
+  for (const effect of Object.values(bundle.effects)) {
+    const h = document.createElement('div')
+    h.style.color = '#aaa'
+    h.style.marginTop = '6px'
+    h.textContent = effect.path
+    box.appendChild(h)
+    for (const def of effect.elements) {
+      const label = document.createElement('label')
+      const cb = document.createElement('input')
+      cb.type = 'checkbox'
+      cb.checked = !hidden.has(def.key)
+      cb.onchange = () => { cb.checked ? hidden.delete(def.key) : hidden.add(def.key) }
+      label.appendChild(cb)
+      label.appendChild(document.createTextNode(` ${def.type} ${def.name} `))
+      const n = document.createElement('span')
+      n.className = 'n'
+      n.dataset.key = def.key
+      label.appendChild(n)
+      label.title = `${def.type} ${def.name}\nshaders: ${def.shaders.join(', ') || '-'}\nmodels: ${def.models.join(', ') || '-'}\nlife ${def.life} delay ${def.delay} count ${def.count}\nflags: ${def.flags.join(' ')}\nspawn: ${def.spawnFlags.join(' ')}`
+      box.appendChild(label)
+    }
+  }
+}
+function updateUi() {
+  $('time').max = Math.ceil(sim.activeDuration)
+  $('time').value = Math.min(sim.time, sim.activeDuration)
+  const live = sim.particles.filter((p) => p.spawnTime <= sim.time).length
+  const { shake } = lastFrame
+  $('stats').textContent = [
+    `t = ${Math.round(sim.time)} ms / ${Math.round(sim.activeDuration)} ms (full ${Math.round(sim.duration)})`,
+    `${live} particles`,
+    `${sim.instances} effect instances`,
+    sim.dropped && `${sim.dropped} dropped`,
+    shake && `camera shake ${shake.toFixed(2)}`,
+    `camera ${Math.round(V.len(cameraEye(cam)))} units away`,
+    lastFrame.outOfViewRange && `${lastFrame.outOfViewRange} out of view range`,
+  ].filter(Boolean).join(' · ')
+  const counts = {}
+  for (const p of sim.particles) if (p.spawnTime <= sim.time) counts[p.def.key] = (counts[p.def.key] ?? 0) + 1
+  for (const n of document.querySelectorAll('#elements .n')) n.textContent = counts[n.dataset.key] ?? ''
+  const warn = [...sim.warnings]
+  if (bundle.missing.materials.length) warn.push(`missing materials: ${bundle.missing.materials.join(', ')}`)
+  if (bundle.missing.images.length) warn.push(`missing images: ${bundle.missing.images.join(', ')}`)
+  if (bundle.missing.effects.length) warn.push(`missing effects: ${bundle.missing.effects.join(', ')}`)
+  if (bundle.missing.models.length) warn.push(`models drawn as gray boxes: ${bundle.missing.models.join(', ')}`)
+  $('warn').textContent = warn.join('\n')
+}
+$('title').textContent = bundle.root
+$('play').onclick = () => { state.playing = !state.playing; $('play').textContent = state.playing ? 'Pause' : 'Play' }
+$('restart').onclick = () => { sim.reset() }
+$('fit').onclick = fit
+$('time').oninput = (e) => { state.playing = false; $('play').textContent = 'Play'; sim.seek(Number(e.target.value)) }
+$('speed').onchange = (e) => { state.speed = Number(e.target.value) }
+$('loop').onchange = (e) => { state.loop = e.target.checked }
+$('forward').value = state.forward
+$('forward').onchange = (e) => { state.forward = e.target.value; sim = makeSim(); fit() }
+$('seed').value = state.seed
+$('seed').onchange = (e) => { state.seed = Number(e.target.value); sim = makeSim() }
+$('ground').value = state.ground === null ? 'off' : '0'
+$('ground').onchange = (e) => { state.ground = e.target.value === 'off' ? null : 0; sim = makeSim() }
+$('bg').value = params.bg ?? 'dark'
+$('bg').onchange = (e) => { state.bg = BG[e.target.value] }
+$('grid').checked = state.grid
+$('grid').onchange = (e) => { state.grid = e.target.checked }
+$('player').checked = state.player
+$('player').onchange = (e) => { state.player = e.target.checked }
+$('ranges').checked = state.ranges
+$('ranges').onchange = (e) => { state.ranges = e.target.checked }
+buildElementList()
+
+let drag = null
+canvas.onmousedown = (e) => { drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey } }
+window.onmouseup = () => { drag = null }
+window.onmousemove = (e) => {
+  if (!drag) return
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+  drag.x = e.clientX; drag.y = e.clientY
+  if (drag.pan) {
+    const eye = cameraEye(cam)
+    const fwd = V.norm(V.sub(cam.target, eye))
+    const right = V.norm(V.cross(fwd, [0, 0, 1]))
+    const up = V.cross(right, fwd)
+    const k = cam.dist * 0.0015
+    cam.target = V.add(cam.target, V.add(V.mul(right, -dx * k), V.mul(up, dy * k)))
+  } else {
+    cam.yaw -= dx * 0.4
+    cam.pitch = Math.max(-89, Math.min(89, cam.pitch + dy * 0.4))
+  }
+}
+canvas.onwheel = (e) => { cam.dist = Math.max(10, Math.min(20000, cam.dist * Math.exp(e.deltaY * 0.001))); e.preventDefault() }
+window.onkeydown = (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return
+  if (e.code === 'Space') { $('play').click(); e.preventDefault() }
+  if (e.code === 'ArrowRight') { state.playing = false; sim.seek(sim.time + 50) }
+  if (e.code === 'ArrowLeft') { state.playing = false; sim.seek(Math.max(0, sim.time - 50)) }
+  if (e.key === 'h') document.body.classList.toggle('hideui')
+}
+
+function resize() {
+  const uiWidth = document.body.classList.contains('hideui') ? 0 : 260
+  canvas.width = Math.max(1, window.innerWidth - uiWidth)
+  canvas.height = Math.max(1, window.innerHeight)
+}
+window.onresize = resize
+
+// ---------- loop ----------
+let last = performance.now()
+let fpsAcc = 0
+let fpsFrames = 0
+function frame(now) {
+  const dt = Math.min(100, now - last)
+  fpsAcc += now - last
+  fpsFrames++
+  if (fpsAcc >= 500) { $('fps').textContent = `${Math.round((fpsFrames * 1000) / fpsAcc)} fps`; fpsAcc = 0; fpsFrames = 0 }
+  last = now
+  if (state.playing) {
+    const t = sim.time + dt * state.speed
+    if (t > sim.activeDuration + 400) { if (state.loop) sim.reset(); else state.playing = false }
+    else sim.seek(t)
+  }
+  render()
+  updateUi()
+  requestAnimationFrame(frame)
+}
+
+// ---------- headless API ----------
+// Renders the given times into one labelled contact sheet and returns it as a PNG data URL.
+window.efx = {
+  sim: () => sim,
+  hidden,
+  state,
+  cam,
+  seek: (t) => { sim.seek(t); render(); updateUi() },
+  fit,
+  setCamera: ({ yaw, pitch, dist, target }) => { if (yaw !== undefined) cam.yaw = yaw; if (pitch !== undefined) cam.pitch = pitch; if (dist !== undefined) cam.dist = dist; if (target) cam.target = target },
+  counts: () => sim.counts(),
+  info: () => ({ duration: sim.duration, activeDuration: sim.activeDuration, bounds: sim.bounds(), warnings: [...sim.warnings], missing: bundle.missing, instances: sim.instances }),
+  capture: ({ times, cols = 4, width = 480, height = 360 }) => {
+    state.playing = false
+    document.body.classList.add('hideui')
+    canvas.width = width
+    canvas.height = height
+    const rows = Math.ceil(times.length / cols)
+    const sheet = document.createElement('canvas')
+    sheet.width = cols * width
+    sheet.height = rows * height
+    const ctx = sheet.getContext('2d')
+    const frames = []
+    times.forEach((t, i) => {
+      sim.seek(t)
+      render()
+      const x = (i % cols) * width, y = Math.floor(i / cols) * height
+      ctx.drawImage(canvas, x, y)
+      const { shake, outOfViewRange } = lastFrame
+      const label = `t = ${Math.round(t)} ms${shake ? ` · shake ${shake.toFixed(2)}` : ''}${outOfViewRange ? ` · ${outOfViewRange} out of view range` : ''}`
+      ctx.font = '13px monospace'
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'
+      ctx.fillRect(x, y, ctx.measureText(label).width + 8, 18)
+      ctx.fillStyle = '#fff'
+      ctx.fillText(label, x + 4, y + 13)
+      ctx.strokeStyle = '#000'
+      ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1)
+      frames.push({ t, counts: sim.counts(), ...(shake ? { shake } : {}), ...(outOfViewRange ? { outOfViewRange } : {}) })
+    })
+    document.body.classList.remove('hideui')
+    resize()
+    return { png: sheet.toDataURL('image/png'), frames }
+  },
+}
+
+renderer.ready.then(() => {
+  resize()
+  if (params.cam) { const [yaw, pitch, dist] = params.cam.split(',').map(Number); Object.assign(cam, { yaw, pitch, dist }) } else fit()
+  if (params.t !== undefined) sim.seek(Number(params.t))
+  window.efxReady = true
+  requestAnimationFrame(frame)
+})
+
+return {  }
+})()
+</script>
+</body>
+</html>

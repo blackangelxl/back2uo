@@ -43,9 +43,9 @@ back2uo_clientset_init()
 	self setClientCvar("back2uo_ui_compassneedle", game["back2uo_compassneedle"]);
 
 	// UI flags for the mod's HUD menu elements (medic and weapon pickup icons).
-	self setClientCvar("back2uo_ui_medicicon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_medicicon", 0);
 	self setClientCvar("back2uo_ui_weaponpickup", 0);
-	self setClientCvar("back2uo_ui_weaponpickup_object", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 
 	// UI flags for the serverinfos menu: hide the action info of disabled features, and the whole box if both are off.
 	// back2uo_ui_sprint: 0 = sprint off, 1 = Use key, 2 = Hold Breath key (back2uo_sprint_key 1 with
@@ -53,8 +53,16 @@ back2uo_clientset_init()
 	ui_sprint = game["back2uo_sprint_enable"];
 	if(ui_sprint && isdefined(level.back2uo_sprint_key) && level.back2uo_sprint_key == 1 && back2uo\_back2uo_libcod::back2uo_libcod_active()) ui_sprint = 2;
 	self setClientCvar("back2uo_ui_sprint", ui_sprint);
-	self setClientCvar("back2uo_ui_artillery", game["back2uo_artilleryfx_enable"]);
-	self setClientCvar("back2uo_ui_actioninfo", game["back2uo_sprint_enable"] || game["back2uo_artilleryfx_enable"]);
+	// Satchel charges (back2uo_rank<n>_satchels): one more line above the artillery one, so the box is taller.
+	// back2uo_ui_actioninfo: 0 = no box, 1 = box, 2 = box with the satchel line.
+	// back2uo_ui_artillery: 0 = off, 1 = artillery line in the second place, 2 = in the third place.
+	ui_satchel = (isdefined(level.back2uo_satchel_weapon));
+	ui_artillery = game["back2uo_artilleryfx_enable"];
+	if(ui_artillery && ui_satchel) ui_artillery = 2;
+	ui_actioninfo = (game["back2uo_sprint_enable"] || game["back2uo_artilleryfx_enable"]);
+	if(ui_satchel) ui_actioninfo = 2;
+	self setClientCvar("back2uo_ui_artillery", ui_artillery);
+	self setClientCvar("back2uo_ui_actioninfo", ui_actioninfo);
 
 	// Blood effects (0 = off, 1 = on, default 1).
 	game["back2uo_blood"] = back2uo\_back2uo_cvars::back2uo_setconfig("back2uo_blood_active", 1, 0, 1);

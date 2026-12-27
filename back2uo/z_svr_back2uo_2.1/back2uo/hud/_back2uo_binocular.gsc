@@ -42,6 +42,9 @@ back2uo_binocular_control()
 		self.back2uo_bino_up = true;
 		self thread back2uo_binocular_distance_clear();
 
+		// No crosshair over the binocular view (also not after a grenade or satchel charge in the hand).
+		self back2uo_binocular_crosshair(false);
+
 		// Short delay before the display starts.
 		wait (0.3);
 
@@ -122,8 +125,7 @@ back2uo_binocular_icon_update
 
 Binocular icon above the frag / smoke icons with a count like the grenades, drawn by the
 client menu ui_mp/hud/offhand.menu (same font and position as the grenade count) through the
-client cvar back2uo_ui_binocular: "1" = usable, "0" = locked, "" = no icon. Without zk_libcod
-the key cannot be locked, so it is always "1". No icon when binoculars are not allowed.
+client cvar back2uo_ui_binocular (values: see back2uo_binocular_icon_value).
 Sends the cvar only when the value changes.
 Called on: self = player
 Params: blocked - lock state from back2uo_binocular_rankblocked
@@ -131,11 +133,27 @@ Params: blocked - lock state from back2uo_binocular_rankblocked
 */
 back2uo_binocular_icon_update(blocked)
 {
-	value = "1";
-	if(!level.back2uo_binocular_allow) value = "";
-	else if(blocked && back2uo\_back2uo_libcod::back2uo_libcod_active()) value = "0";
+	back2uo_binocular_icon_set(self back2uo_binocular_icon_value(blocked));
+}
 
-	back2uo_binocular_icon_set(value);
+/*
+=============
+back2uo_binocular_icon_value
+
+Icon state: "" = no icon (binoculars not allowed or still locked), otherwise the count of
+artillery strikes: "1" = strike available, "0" = none. Without zk_libcod the key cannot be
+locked, so the icon is never hidden by the rank.
+Called on: self = player
+Params: blocked - lock state from back2uo_binocular_rankblocked
+=============
+*/
+back2uo_binocular_icon_value(blocked)
+{
+	if(!level.back2uo_binocular_allow) return "";
+	if(blocked && back2uo\_back2uo_libcod::back2uo_libcod_active()) return "";
+	if(game["back2uo_artilleryfx_enable"] && isdefined(self.pers["artillery_save"]) && self.pers["artillery_save"] == true) return "1";
+
+	return "0";
 }
 
 /*
@@ -157,6 +175,9 @@ back2uo_binocular_icon_set(value)
 
 	self.back2uo_ui_binocular = value;
 	self setClientCvar("back2uo_ui_binocular", value);
+
+	// The satchel charge icon takes the place of a hidden binocular icon.
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_hud_send();
 }
 
 /*
@@ -260,7 +281,7 @@ back2uo_binocular_distance_draw()
 			binopositarget = back2uo\_back2uo_cvars::back2uo_getpositarget();
 
 			// Show the name/meters/unknown labels of the mod's binocular UI.
-			self setClientCvar("back2uo_ui_artillery_name", 1);
+			self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 1);
 
 			if(isdefined(binopositarget))
 			{
@@ -284,8 +305,8 @@ back2uo_binocular_distance_draw()
 					back2uo\_back2uo_cvars::back2uo_logevent("binocular", "measure", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " meters=" + dangerzonemeter + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin) + " target=" + back2uo\_back2uo_cvars::back2uo_logvec(binopositarget) + " artready=" + artready);
 				}
 
-				self setClientCvar("back2uo_ui_artillery_meters", 1);
-				self setClientCvar("back2uo_ui_artillery_unknown", 0);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 1);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 			}
 			else
 			{
@@ -294,8 +315,8 @@ back2uo_binocular_distance_draw()
 					self.back2uo_artlength.alpha = 0;
 				}
 
-				self setClientCvar("back2uo_ui_artillery_meters", 0);
-				self setClientCvar("back2uo_ui_artillery_unknown", 1);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+				self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 1);
 			}
 		}
 
@@ -304,11 +325,34 @@ back2uo_binocular_distance_draw()
 		{
 			if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing.alpha = 1;
 
-			self setClientCvar("back2uo_ui_artillery_icon", 1);
+			self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 1);
 		}
 
 		wait (0.1);
 	}
+}
+
+/*
+=============
+back2uo_binocular_crosshair
+
+Hides the crosshair while the binoculars are up and gives it back as set by the server
+(back2uo_crosshair, game["back2uo_drawcrosshair"]) afterwards. Sends the client cvar only when
+the state changes.
+Called on: self = player
+Params: show - true = crosshair as the server setting, false = hidden
+=============
+*/
+back2uo_binocular_crosshair(show)
+{
+	if(!isdefined(game["back2uo_drawcrosshair"]) || !game["back2uo_drawcrosshair"]) return;
+
+	if(isdefined(self.back2uo_bino_crosshide) && self.back2uo_bino_crosshide == !show) return;
+
+	self.back2uo_bino_crosshide = !show;
+
+	if(show) self setClientCvar("cg_drawcrosshair", game["back2uo_drawcrosshair"]);
+	else self setClientCvar("cg_drawcrosshair", 0);
 }
 
 /*
@@ -335,15 +379,17 @@ back2uo_binocular_distance_clear()
 	self.back2uo_bino_up = false;
 	self.back2uo_playerdo = "none";
 
+	self back2uo_binocular_crosshair(true);
+
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
-	self setClientCvar("back2uo_ui_artillery_icon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 	if(!game["back2uo_binocularhud_enable"]) return;
 
-	self setClientCvar("back2uo_ui_artillery_name", 0);
-	self setClientCvar("back2uo_ui_artillery_meters", 0);
-	self setClientCvar("back2uo_ui_artillery_unknown", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 
 	if(isdefined(self.back2uo_artlength)) self.back2uo_artlength destroy();
 }
@@ -368,15 +414,17 @@ back2uo_binocular_distance_clear2()
 	self.back2uo_bino_up = false;
 	self.back2uo_playerdo = "none";
 
+	self back2uo_binocular_crosshair(true);
+
 	if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
-	self setClientCvar("back2uo_ui_artillery_icon", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 	if(!game["back2uo_binocularhud_enable"]) return;
 
-	self setClientCvar("back2uo_ui_artillery_name", 0);
-	self setClientCvar("back2uo_ui_artillery_meters", 0);
-	self setClientCvar("back2uo_ui_artillery_unknown", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_name", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_meters", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_unknown", 0);
 
 	if(isdefined(self.back2uo_artlength)) self.back2uo_artlength destroy();
 }

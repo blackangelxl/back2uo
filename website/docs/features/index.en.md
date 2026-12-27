@@ -56,7 +56,7 @@ Every page has the same structure:
 
     ---
 
-    Features not yet in the branch (satchel, bot camera, profiler …):
+    Features not yet in the branch (bot camera, profiler …):
     [Work in progress](../referenz/in-arbeit.md)
 
 </div>

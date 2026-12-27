@@ -1,9 +1,11 @@
 /*
 	Back2Uo v2.1 - Weather/war FX status icons.
 
-	Part of the per-player HUD (split from the former _back2uo_hudfx.gsc). Called from
-	_back2uo_player.gsc on spawn, damage and death.
-	Update threads end on level "back2uo_killthreads" and player "disconnect" or
+	Per-player HUD (client HUD elements): global HUD elements cannot be hidden for
+	spectators or dead players, so every player gets his own icons. They are destroyed on
+	death and when the player becomes spectator (back2uo_hudfx_clear).
+	Called from _back2uo_player.gsc on spawn, damage and death.
+	The update thread ends on level "back2uo_killthreads" and player "disconnect" or
 	"back2uo_life_end".
 */
 
@@ -27,34 +29,31 @@ back2uo_hudfx_draw()
 	back2uo_hudfx_clear();
 
 	// Start position before the first icon; each icon moves 16 px to the right.
-	level.hudfx_x = 89;
-	level.hudfx_y = 461;
+	x = 89;
+	y = 461;
 
 	// Weather icon
-	if(!isDefined(self.hud_weatherfx))
+	x = x + 16;
+
+	self.hud_weatherfx = newClientHudElem(self);
+	self.hud_weatherfx.x = x;
+	self.hud_weatherfx.y = y;
+	self.hud_weatherfx.horzAlign = "left";
+	self.hud_weatherfx.vertAlign = "top";
+	self.hud_weatherfx.alpha = 0.9;
+	self.hud_weatherfx.sort = 1;
+	self.hud_weatherfx.archived = true;
+
+	self back2uo_hudfx_weathericon();
+
+	// Impact icon (mortar, or artillery while the player owns a strike), only with war FX enabled
+	if(game["back2uo_warfx_enable"])
 	{
-		level.hudfx_x = level.hudfx_x + 16;
-
-		self.hud_weatherfx = newClientHudElem(self);
-		self.hud_weatherfx.x = level.hudfx_x;
-		self.hud_weatherfx.y = level.hudfx_y;
-		self.hud_weatherfx.horzAlign = "left";
-		self.hud_weatherfx.vertAlign = "top";
-		self.hud_weatherfx.alpha = 0.9;
-		self.hud_weatherfx.sort = 1;
-		self.hud_weatherfx.archived = true;
-
-		self back2uo_hudfx_weathericon();
-	}
-
-	// Impact icon (mortar), only with war FX enabled
-	if(!isDefined(self.hud_impactfx) && game["back2uo_warfx_enable"])
-	{
-		level.hudfx_x = level.hudfx_x + 16;
+		x = x + 16;
 
 		self.hud_impactfx = newClientHudElem(self);
-		self.hud_impactfx.x = level.hudfx_x;
-		self.hud_impactfx.y = level.hudfx_y;
+		self.hud_impactfx.x = x;
+		self.hud_impactfx.y = y;
 		self.hud_impactfx.horzAlign = "left";
 		self.hud_impactfx.vertAlign = "top";
 		self.hud_impactfx.alpha = 0.7;
@@ -69,16 +68,13 @@ back2uo_hudfx_draw()
 		{
 			self.hud_impactfx setShader("gfx/custom/back2uo_hud_nomortarfx.tga", 16, 16);
 		}
-	}
 
-	// Air icon (airplanes or flak), only with war FX enabled
-	if(!isDefined(self.hud_airfx) && game["back2uo_warfx_enable"])
-	{
-		level.hudfx_x = level.hudfx_x + 16;
+		// Air icon (airplanes or flak)
+		x = x + 16;
 
 		self.hud_airfx = newClientHudElem(self);
-		self.hud_airfx.x = level.hudfx_x;
-		self.hud_airfx.y = level.hudfx_y;
+		self.hud_airfx.x = x;
+		self.hud_airfx.y = y;
 		self.hud_airfx.horzAlign = "left";
 		self.hud_airfx.vertAlign = "top";
 		self.hud_airfx.sort = 1;
@@ -127,8 +123,9 @@ back2uo_hudfx_draw()
 =============
 back2uo_hudfx_weathericon
 
-Sets the weather icon to the current weather of the cycle (none, snow, rain or thunder,
-see back2uo_weather_iconkey). Called on spawn and by the weather cycle when the weather changes.
+Sets the player's weather icon to the current weather of the cycle (none, snow, rain or
+thunder, see back2uo_weather_iconkey). Called on spawn and by the weather cycle when the
+weather changes.
 Called on: self = player
 =============
 */
@@ -180,21 +177,20 @@ back2uo_hudfx_update()
 
 	for(;;)
 	{
-		// Artillery strike available: show the artillery icon instead of the mortar icon.
-		// game[] switches are fixed for the map, so only the artillery state can change.
-		if(game["back2uo_artilleryfx_enable"] && isdefined(self.pers["artillery_save"]) && self.pers["artillery_save"] == true)
+		if(isDefined(self.hud_impactfx))
 		{
-			if(isDefined(self.hud_impactfx)) self.hud_impactfx setShader("gfx/custom/back2uo_hud_artilleryfx.tga", 16, 16);
-		}
-		else
-		{
-			if(game["back2uo_mortarfx_enable"])
+			// game[] switches are fixed for the map, so only the artillery state can change.
+			if(game["back2uo_artilleryfx_enable"] && isdefined(self.pers["artillery_save"]) && self.pers["artillery_save"] == true)
 			{
-				if(isDefined(self.hud_impactfx)) self.hud_impactfx setShader("gfx/custom/back2uo_hud_mortarfx.tga", 16, 16);
+				self.hud_impactfx setShader("gfx/custom/back2uo_hud_artilleryfx.tga", 16, 16);
+			}
+			else if(game["back2uo_mortarfx_enable"])
+			{
+				self.hud_impactfx setShader("gfx/custom/back2uo_hud_mortarfx.tga", 16, 16);
 			}
 			else
 			{
-				if(isDefined(self.hud_impactfx)) self.hud_impactfx setShader("gfx/custom/back2uo_hud_nomortarfx.tga", 16, 16);
+				self.hud_impactfx setShader("gfx/custom/back2uo_hud_nomortarfx.tga", 16, 16);
 			}
 		}
 

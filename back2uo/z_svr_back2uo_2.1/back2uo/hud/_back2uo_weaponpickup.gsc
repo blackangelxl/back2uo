@@ -2,7 +2,7 @@
 	Back2Uo v2.1 - Weapon pickup hint.
 
 	Part of the per-player HUD (split from the former _back2uo_hudfx.gsc). Called from
-	_back2uo_player.gsc on spawn, damage and death.
+	_back2uo_weaponsystem.gsc when a pickup is in reach.
 	Update threads end on level "back2uo_killthreads" and player "back2uo_killplayerthreads",
 	"disconnect" or "killed_player".
 */
@@ -11,8 +11,10 @@
 =============
 back2uo_weaponpickup_hud_draw
 
-Creates the hidden "swap weapons" hint text shown when the player stands on a pickup
-weapon (made visible by _back2uo_weaponsystem.gsc).
+Creates the hidden "swap weapons" hint text the first time the player stands on a pickup
+weapon, not on every spawn: a client HUD element for every player would use up slots of the
+engine's global pool of 1024 elements (64 players). Called by _back2uo_weaponsystem.gsc
+right before the text is made visible; later calls do nothing.
 Called on: self = player
 =============
 */

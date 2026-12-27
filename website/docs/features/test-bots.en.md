@@ -30,6 +30,7 @@ Test bots fill the server for testing the mod, e.g. on a LAN or a test server.
 
 Skill and attack can also be changed during the game with the
 [admin commands](../erste-schritte/admin-befehle.md) `b2u_botskill` and `b2u_botattack`.
+`b2u_botjoin` adds more bots to the running game, each to the team with fewer players.
 
 ## Settings
 
@@ -37,7 +38,8 @@ Skill and attack can also be changed during the game with the
 
 ## Example
 
-8 bots that only walk the map (e.g. for testing weather or mortars):
+8 bots that only walk the map (e.g. for testing weather or mortars). They do not shoot, but
+melee an enemy right in front of them:
 
 ```cfg
 set back2uo_testbots_active "1"
@@ -51,6 +53,7 @@ Switch to “attack” and hard in game:
 ```text
 /openscriptmenu -1 b2u_botattack:1:<password>
 /openscriptmenu -1 b2u_botskill:3:<password>
+/openscriptmenu -1 b2u_botjoin:4:<password>
 ```
 
 ??? note "For developers: waypoints"

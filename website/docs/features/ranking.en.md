@@ -15,7 +15,7 @@ Like in *United Offensive*, players rise through **5 ranks** with their points:
 - The rank determines the **loadout in the next life**: on every spawn the player gets the
   magazines and grenades of their current rank (`back2uo_rank<n>_*`).
 - A rank change during a life only changes icon, sound and message. The new loadout comes with
-  the next spawn. A **demotion** (e.g. by teamkill minus points) is taken into account too.
+  the next spawn; only artillery and satchel charges are given at once on a promotion. A **demotion** (e.g. by teamkill minus points) is taken into account too.
 - Rank icons appear in the HUD, on the scoreboard and above teammates.
 - From a certain rank there are **binoculars and artillery**, see [Binoculars & artillery](artillerie.md).
 
@@ -23,6 +23,21 @@ Like in *United Offensive*, players rise through **5 ranks** with their points:
 
 With `back2uo_rang_overlv_active` it goes on after rank 5: every `back2uo_rang_lv_points` points
 there is an extra rank with the loadout of rank 5 and **one more artillery strike**.
+
+### Satchel charges
+
+From rank 4 on there is a satchel charge as in *United Offensive*; `back2uo_rank<n>_satchels` sets the number
+per rank. It shares the second weapon slot with the pistol.
+
+- **Take it in hand:** key **3**. The server binds it itself on the first spawn on a map
+  (`bind 3 "openscriptmenu ingame satchel"`). The same key again or the
+  normal weapon keys (1, 2, mouse wheel) go back to the weapon used last.
+- **Throw and melee:** with the fire key and the melee key. It can be cooked if the frag grenades can be cooked
+  too (`back2uo_spezial_grenade_active`) and libcod runs.
+- The HUD shows icon and count as soon as the rank gives charges (spawn or promotion), in a row of their own above binoculars and grenades.
+- After the last throw the pistol is back in the slot.
+
+This works the same on every server, also without libcod. Without libcod the charge is only thrown, not cooked.
 
 !!! note "Grenade count is limited"
     The grenades per rank can never be higher than `back2uo_frag_allow` or `back2uo_smoke_allow`

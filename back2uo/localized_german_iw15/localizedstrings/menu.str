@@ -3267,8 +3267,8 @@ LANG_ENGLISH		    "Show Skull Icons:"
 LANG_GERMAN 		    "Totenkopf Icon Anzeige:"
 
 REFERENCE			      BACK2UO_CREDITS
-LANG_ENGLISH		    "This Server is running with ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Created by: [GCF]Wulf\nGraphics by: Le-Style\n\n^7Issues on ^3github.com/blackangelxl/back2uo ^7!!!"
-LANG_GERMAN 		    "Dieser Server läuft mit dem ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Erstellt von: [GCF]Wulf\nGrafiken von: Le-Style\n\n^7Fragen an ^3github.com/blackangelxl/back2uo ^7!!!"
+LANG_ENGLISH		    "This Server is running with ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Created by: -]GCF[-Wulf\nGraphics by: Le-Style\n\n^7Issues on ^3https://back2uo.gcf-team.de ^7!!!"
+LANG_GERMAN 		    "Dieser Server läuft mit dem ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Erstellt von: -]GCF[-Wulf\nGrafiken von: Le-Style\n\n^7Fragen an ^3https://back2uo.gcf-team.de ^7!!!"
 
 REFERENCE			      BACK2UO_ACTIONINFO_TITLE
 LANG_ENGLISH		    "^3Game Instructions"
@@ -3281,6 +3281,10 @@ LANG_GERMAN         "Um zu Sprinten,\nlaufen Sie in eine Richtung und\nhalten Si
 REFERENCE			      BACK2UO_ACTIONINFO_SPRINT_HOLDBREATH
 LANG_ENGLISH		    "Around to Sprint,\nyou run into a direction and hold pressed HOLD BREATH KEY!"
 LANG_GERMAN         "Um zu Sprinten,\nlaufen Sie in eine Richtung und\nhalten Sie ATEM ANHALTEN TASTE gedrückt!"
+
+REFERENCE			      BACK2UO_ACTIONINFO_SATCHEL
+LANG_ENGLISH		    "Around to use the Satchel Charge,\npress key 3. Throw it right away\nor hold the FIRE KEY pressed!"
+LANG_GERMAN         "Um das Sprengpaket zu benutzen,\ndrücken Sie die Taste 3. Direkt werfen\noder FEUER TASTE gedrückt halten!"
 
 REFERENCE			      BACK2UO_ACTIONINFO_ARTILLERY
 LANG_ENGLISH		    "Around to fire the Artillery,\nselect your Binocular and pressed USE KEY to\nconfirm the position!"

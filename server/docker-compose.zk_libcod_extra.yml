@@ -1,3 +1,10 @@
+# Public server with the plain cod2-server image (zk_libcod + cod2-server extra module), reported
+# to the master server.
+#
+# Local development settings are in docker-compose.zk_libcod_extra.override.yml. With -f, docker
+# compose loads only the files named, so the public host starts with
+#     docker compose --env-file ../.env -f docker-compose.zk_libcod_extra.yml up -d
+# and tools/test.py --server zk_libcod_extra names both files.
 services:
   cod2_main_sync:
     image: alpine:3.24
@@ -14,7 +21,8 @@ services:
     image: alpine:3.24
     volumes:
       - type: bind
-        source: ../dist/back2uo
+        # Mod folder: back2uo/ of the release zip (set back2uo_dir in the .env), default the build output
+        source: "${back2uo_dir:-../dist/back2uo}"
         target: /source
         read_only: true
       - back2uo:/dest
@@ -43,12 +51,16 @@ services:
       #- cod2_library:/cod2/library:ro
     environment:
       PARAMS_BEFORE: "+exec cod2server.cfg"
+      # Only values the engine reads at start, before cod2server.cfg runs. COD2_SET_* values come
+      # after "+exec cod2server.cfg" and override it; all other server cvars belong in the cfg.
       COD2_SET_fs_homepath: "/cod2/home"
       COD2_SET_fs_library: "library"
       COD2_SET_fs_game: "back2uo"
       COD2_SET_loc_language: 2
-      COD2_SET_dedicated: 1
-      COD2_SET_sv_cheats: 1
+      # 2 = internet server: reports to the master server and shows in the server browser
+      COD2_SET_dedicated: 2
+      COD2_SET_com_hunkMegs: 512
+      COD2_SET_sv_punkbuster: 1
       COD2_SET_net_ip: "0.0.0.0"
       COD2_SET_net_port: 28970
     stdin_open: true

@@ -10,8 +10,8 @@
 =============
 back2uo_playerscore_draw
 
-Creates the DM score panel in the top left corner: life icon, team flag icon and
-the player's score. Only active in DM with game["back2uo_playerscore_enable"].
+Creates the DM score panel in the top left corner: life icon,
+team flag icon and the player's score. Only active in DM with game["back2uo_playerscore_enable"].
 Called on: self = player
 =============
 */
@@ -40,17 +40,18 @@ back2uo_playerscore_draw()
 	assert(game["axis"] == "german");
 	game["hudicon_axis"] = "gfx/custom/back2uo_flag_german.tga";
 
-	// Life icon
-	if(!isDefined(self.hud_lifeicon))
+	// Life icon: a client element per player (a shared level element would stay visible for
+	// spectators, who have no score), removed together with the score in playerscore_clear.
+	if(!isDefined(self.hud_playerlifeicon))
 	{
-		self.hud_lifeicon = newClientHudElem(self);
-		self.hud_lifeicon.horzAlign = "left";
-		self.hud_lifeicon.vertAlign = "top";
-		self.hud_lifeicon.x = 6;
-		self.hud_lifeicon.y = 28;
-		self.hud_lifeicon.archived = true;
-		self.hud_lifeicon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_lifeicon setShader("gfx/custom/back2uo_liveicon.tga", 26, 24);
+		self.hud_playerlifeicon = newClientHudElem(self);
+		self.hud_playerlifeicon.horzAlign = "left";
+		self.hud_playerlifeicon.vertAlign = "top";
+		self.hud_playerlifeicon.x = 6;
+		self.hud_playerlifeicon.y = 28;
+		self.hud_playerlifeicon.archived = true;
+		self.hud_playerlifeicon.alpha = level.back2uo_hudscore_alpha;
+		self.hud_playerlifeicon setShader("gfx/custom/back2uo_liveicon.tga", 26, 24);
 	}
 
 	// Team flag icon (shader set below by team)
@@ -122,7 +123,7 @@ back2uo_playerscore_update()
 =============
 back2uo_playerscore_clear
 
-Destroys the DM score panel elements.
+Destroys the player's DM score panel elements (life icon, flag, score).
 Called on: self = player
 =============
 */
@@ -132,8 +133,8 @@ back2uo_playerscore_clear()
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Player Score", "Clear");
 
-	if(isDefined(self.hud_lifeicon))
-		self.hud_lifeicon destroy();
+	if(isDefined(self.hud_playerlifeicon))
+		self.hud_playerlifeicon destroy();
 
 	if(isDefined(self.hud_playericon))
 		self.hud_playericon destroy();

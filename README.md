@@ -127,16 +127,26 @@ the scripts from compiling, so delete it:
 | Server | `_libcod.iwd` | `_libcod_ext.iwd` | `_libcod_ext_b2u.iwd` | Compose file |
 |---|---|---|---|---|
 | CoD2 1.3 without zk_libcod (`bgauduch/cod2server:1_3_nodelay`) | delete | delete | delete | `server/docker-compose.raw.yml` |
-| plain zk_libcod (`bgauduch/cod2server:*-ibuddieat`) | keep | delete | delete | `server/docker-compose.libcod.yml` |
-| [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`) | keep | keep | delete | `server/docker-compose.libcod_extra.yml` |
-| [`server/Dockerfile`](server/Dockerfile) (cod2-server + Back2Uo modules) | keep | keep | keep | `server/docker-compose.yml` |
+| plain zk_libcod (`bgauduch/cod2server:*-ibuddieat`) | keep | delete | delete | `server/docker-compose.zk_libcod.yml` |
+| [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) (`ghcr.io/rutkowski-tomasz/cod2-server-1.3`) | keep | keep | delete | `server/docker-compose.zk_libcod_extra.yml` |
+| [`server/Dockerfile`](server/Dockerfile) (zk_libcod v16 + Back2Uo modules + cod2-server level functions) | keep | keep | keep | `server/docker-compose.yml` |
 
-- `_libcod_ext.iwd`: the `graph*` path finding (bot paths and nearest waypoint in C++) and
-  `getPlayersByViewOriginInRange` (bot enemy search) of the
-  [cod2-server extra module](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra).
+- `_libcod_ext.iwd`: the `graph*` path finding (bot paths and nearest waypoint in C++, in
+  zk_libcod v16 and in the cod2-server extra module) and `getPlayersByViewOriginInRange` (bot enemy
+  search) of the
+  [cod2-server extra module](https://github.com/rutkowski-tomasz/cod2-server/tree/master/server/extra)
+  (`server/Dockerfile` builds its `nl_level.cpp` in).
   Without it, bot paths and enemy search run in GSC.
 - `_libcod_ext_b2u.iwd`: `setBinocularsBlocked` and `setTurretFireBlocked` (`server/extra/`).
   Without it, there is no binocular lock and no fire block of the overheated MG.
+
+`server/docker-compose.yml` runs a public server: the published image, `dedicated 2` (listed by
+the master server), no cheats. The local settings (image built from `server/Dockerfile`, LAN server,
+`sv_cheats 1`) are in `server/docker-compose.override.yml`. `docker compose up` loads it
+automatically and `tools/test.py` names it, so leave it out on the public host or start there with
+`docker compose --env-file ../.env -f docker-compose.yml up -d`. The mod folder comes from
+`back2uo_dir` in the `.env` (default `../dist/back2uo`; on the public host the `back2uo/` folder
+of the release zip).
 
 Keep both `localized_*_iw15.iwd` files on the server, so English and German clients get text and sounds in their language.
 Clients download the mod through auto-download (`sv_allowDownload`). Optionally, players without auto-download are kicked (`back2uo_autodownload`).

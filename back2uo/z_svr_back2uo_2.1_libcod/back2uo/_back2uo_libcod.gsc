@@ -14,8 +14,9 @@
 	an unmodified zk_libcod (for example bgauduch/cod2server:*-ibuddieat). Functions of extra
 	modules are called through two more files; the versions in this .iwd use the fallbacks, and
 	an extra .iwd replaces each of them with the version that calls the extra functions:
-	- back2uo\_back2uo_libcod_ext.gsc: graph* and getPlayersByViewOriginInRange of the
-	  cod2-server extra module (github.com/rutkowski-tomasz/cod2-server), replaced by
+	- back2uo\_back2uo_libcod_ext.gsc: graph* (zk_libcod v16 or cod2-server) and
+	  getPlayersByViewOriginInRange of the cod2-server extra module
+	  (github.com/rutkowski-tomasz/cod2-server), replaced by
 	  z_svr_back2uo_2.1_libcod_ext.iwd (cod2-server image or server/Dockerfile build)
 	- back2uo\_back2uo_libcod_b2u.gsc: setBinocularsBlocked and setTurretFireBlocked of the
 	  Back2Uo extra modules (server/extra/back2uo_*.cpp), replaced by
@@ -166,6 +167,22 @@ back2uo_libcod_renameclient(name)
 
 /*
 =============
+back2uo_libcod_playfxforplayer
+
+Plays an effect that only this player sees (and whoever spectates him or sees his killcam).
+Called on: self = player
+Params: fx - effect id from loadfx
+        pos - position of the effect
+=============
+*/
+back2uo_libcod_playfxforplayer(fx, pos)
+{
+	if(back2uo_libcod_active()) self playFxForPlayer(fx, pos);
+	else playfx(fx, pos);
+}
+
+/*
+=============
 back2uo_libcod_getvieworigin
 
 Returns the player's eye position.
@@ -237,6 +254,24 @@ back2uo_libcod_getvelocity()
 	if(back2uo_libcod_active()) return self getVelocity();
 
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getvelocity();
+}
+
+/*
+=============
+back2uo_libcod_setvelocity
+
+Sets the player's velocity vector (units per second), for example to throw the player back.
+Returns true if it was set, false without zk_libcod (then nothing happens).
+Called on: self = player
+=============
+*/
+back2uo_libcod_setvelocity(velocity)
+{
+	if(!back2uo_libcod_active()) return false;
+
+	self setVelocity(velocity);
+
+	return true;
 }
 
 /*
@@ -323,6 +358,61 @@ back2uo_libcod_setbulletdrop(on)
 		else self disableBulletDrop();
 	}
 	else self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_setbulletdrop(on);
+}
+
+// --- Grenades ---
+
+/*
+=============
+back2uo_libcod_getcooktime
+
+Returns the fuse time left in milliseconds of the grenade in the player's hand, 0 if none is
+primed. For a grenade in a weapon slot the engine sets the full fuse time and does not count down.
+Called on: self = player
+=============
+*/
+back2uo_libcod_getcooktime()
+{
+	if(back2uo_libcod_active()) return self getCookTime();
+
+	return 0;
+}
+
+/*
+=============
+back2uo_libcod_spawngrenade
+
+Creates a live grenade of a precached grenade weapon, owned by the player (kills and damage
+count for the player and that weapon). Model and explosion come from the weapon file.
+Called on: self = player
+Params: weapon - weapon name
+		origin - start position
+		direction - start velocity in units per second
+		velocity - player velocity; its part along the throw direction is added
+		fuse - seconds until the explosion
+Returns: the grenade entity, or undefined without zk_libcod
+=============
+*/
+back2uo_libcod_spawngrenade(weapon, origin, direction, velocity, fuse)
+{
+	if(back2uo_libcod_active()) return self spawnGrenade(weapon, origin, direction, velocity, fuse);
+
+	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_spawngrenade();
+}
+
+/*
+=============
+back2uo_libcod_playfireanim
+
+Plays the third-person fire animation of the current weapon, for a grenade weapon the throw, as if
+the player had just fired. Other players see it; the player's own view is not affected.
+Called on: self = player
+=============
+*/
+back2uo_libcod_playfireanim()
+{
+	// 2 = ANIM_ET_FIREWEAPON ("fireweapon" in mp/playeranim.script), not continued, forced
+	if(back2uo_libcod_active()) self playScriptAnimation(2, 0, 1);
 }
 
 // --- Bot input ---
@@ -521,6 +611,36 @@ back2uo_libcod_holdbreathbuttonpressed()
 	return false;
 }
 
+/*
+=============
+back2uo_libcod_offhandbuttonpressed
+
+Returns true while the player holds the frag or the smoke grenade key (zk_libcod
+fragButtonPressed, smokeButtonPressed); false without zk_libcod.
+Called on: self = player
+=============
+*/
+back2uo_libcod_offhandbuttonpressed()
+{
+	if(back2uo_libcod_active()) return (self fragButtonPressed() || self smokeButtonPressed());
+
+	return false;
+}
+
+/*
+=============
+back2uo_libcod_getspectatorclient
+
+Returns the player entity a spectator follows (zk_libcod getSpectatorClient), undefined when
+nobody is followed or without zk_libcod.
+Called on: self = player
+=============
+*/
+back2uo_libcod_getspectatorclient()
+{
+	if(back2uo_libcod_active()) return self getSpectatorClient();
+}
+
 // --- Time ---
 
 /*
@@ -577,7 +697,7 @@ back2uo_libcod_getplayersbyvieworigininrange(origin, maxdistsq, team)
 
 // --- Path finding graph ---
 //
-// A* graph of the cod2-server extra module (server/extra/gsc_graph.cpp), called through
+// A* graph of zk_libcod v16 or of the cod2-server extra module (gsc_graph.cpp), called through
 // back2uo\_back2uo_libcod_ext.gsc. Graphs live in the server, not in the script: they are
 // deleted on the next map load, but survive a round restart (map_restart).
 // The other functions must only be called with a graph id from back2uo_libcod_graphcreate and

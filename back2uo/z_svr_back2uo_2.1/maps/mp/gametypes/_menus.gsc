@@ -156,6 +156,13 @@ onMenuResponse()
 		if(game["back2uo_enable"] && self back2uo\_back2uo_admin::back2uo_admin_menuresponse(response))
 			continue;
 
+		// Back2Uo: key of the satchel charge (bind 3 "openscriptmenu ingame satchel"), see objects\_back2uo_satchel.gsc.
+		if(game["back2uo_enable"] && response == "satchel")
+		{
+			self back2uo\objects\_back2uo_satchel::back2uo_satchel_select();
+			continue;
+		}
+
 		// "back" steps one menu back: team menu -> ingame menu, weapon menu -> team menu.
 		if(response == "back")
 		{

@@ -67,5 +67,24 @@
 			ownerdraw		CG_PLAYER_AMMO_VALUE
 			visible			MENU_TRUE
 			decoration
+			// Back2Uo: the satchel charge without cooking holds 2 ammo for one charge, show 1 instead
+			dvartest		"back2uo_ui_satchel_ammo"
+			hideDvar		{ "1" }
+		}
+
+		// Back2Uo: ammo text of the satchel charge, see the item above
+		itemDef
+		{
+			name			"back2uo_satchelammo"
+			type			ITEM_TYPE_TEXT
+			rect			-73 -28 60 40
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			textscale		.3
+			forecolor		1.0 1.0 1.0 1.0
+			text			"1"
+			visible			MENU_TRUE
+			decoration
+			dvartest		"back2uo_ui_satchel_ammo"
+			showDvar		{ "1" }
 		}
 	}

@@ -66,7 +66,8 @@ Einige Funktionen brauchen [zk_libcod](https://github.com/ibuddieat/zk_libcod) a
     - `z_svr_back2uo_2.1_libcod.iwd` behalten und `exec zk_libcod.cfg` in der Serverconfig.
     - `z_svr_back2uo_2.1_libcod_ext.iwd` nur behalten, wenn der Server das Extra-Modul von
       [cod2-server](https://github.com/rutkowski-tomasz/cod2-server) hat (`graph*`-Wegfindung,
-      `getPlayersByViewOriginInRange`), z. B. `ghcr.io/rutkowski-tomasz/cod2-server-1.3`.
+      `getPlayersByViewOriginInRange`), z. B. `ghcr.io/rutkowski-tomasz/cod2-server-1.3` oder der Server
+      aus `server/Dockerfile` (zk_libcod v16 mit `nl_level.cpp` von cod2-server).
     - `z_svr_back2uo_2.1_libcod_ext_b2u.iwd` nur behalten, wenn zusätzlich die Back2Uo-Module eingebaut sind,
       die [`server/Dockerfile`](https://github.com/blackangelxl/back2uo/blob/feature/test-driven/server/Dockerfile)
       hinzufügt (`setBinocularsBlocked`, MG-Feuersperre).

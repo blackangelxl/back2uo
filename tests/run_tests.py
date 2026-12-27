@@ -47,7 +47,7 @@ def compose(*args, env=None, capture=False):
 
 def sync_volume():
     """Copy dist-test/back2uo/ into the volume; without this the server tests an old build."""
-    # Same as tests/sync_mod_test.sh; "bash" would be WSL's on Windows
+    # Same as tests/sync_mod_test.sh; "bash" would be WSL's on Windows.
     subprocess.run(["docker", "run", "--rm",
                     "--mount", f"type=bind,source={DIST_TEST},target=/src,readonly",
                     "--mount", f"type=volume,source={VOLUME},target=/dest",

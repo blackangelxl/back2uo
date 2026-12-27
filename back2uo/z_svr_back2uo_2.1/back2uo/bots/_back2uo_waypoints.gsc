@@ -64,6 +64,8 @@ back2uo_waypoints_load()
 	level.back2uo_wp_type = [];
 	level.back2uo_wp_stance = [];
 	level.back2uo_wp_angles = [];
+	level.back2uo_wp_comp = [];
+	level.back2uo_wp_searches = 0;
 
 	level.back2uo_wpbit = [];
 	level.back2uo_wpbit["fall"] = 1;
@@ -82,13 +84,135 @@ back2uo_waypoints_load()
 
 	[[level.back2uo_wp_mapscript]]();
 
+	components = wp_buildcomponents(level.back2uo_wp_added);
 	level.back2uo_wp_graph = wp_buildgraph(level.back2uo_wp_added);
 	level.back2uo_wp_count = level.back2uo_wp_added;
 
 	if(isdefined(level.back2uo_wp_graph)) search = "libcod graph " + level.back2uo_wp_graph;
 	else search = "script";
 
-	back2uo\_back2uo_cvars::back2uo_logprint("Bot Waypoints", getcvar("mapname") + " " + level.back2uo_wp_count + " nodes, search: " + search);
+	back2uo\_back2uo_cvars::back2uo_logprint("Bot Waypoints", getcvar("mapname") + " " + level.back2uo_wp_count + " nodes, " + components + " components, search: " + search);
+}
+
+/*
+=============
+wp_buildcomponents
+
+Groups the loaded nodes into connected parts (edges taken both ways, union-find), so bots
+only pick goals they can get to: some maps have islands of waypoints without a link to the
+rest. Afterwards level.back2uo_wp_comp[id] holds the lowest node id of the node's part.
+Waits one frame per 250 nodes.
+Params: count - number of loaded nodes
+Returns: number of parts
+=============
+*/
+wp_buildcomponents(count)
+{
+	for(id = 0; id < count; id++)
+		level.back2uo_wp_comp[id] = id;
+
+	for(id = 0; id < count; id++)
+	{
+		if(id % 250 == 249) wait .05;
+
+		links = level.back2uo_wp_links[id];
+
+		for(i = 0; i < links.size; i++)
+		{
+			if(links[i] < 0 || links[i] >= count) continue;
+
+			a = wp_findroot(id);
+			b = wp_findroot(links[i]);
+
+			// The lower id becomes the root, so comp[x] <= x always holds
+			if(a < b) level.back2uo_wp_comp[b] = a;
+			else if(b < a) level.back2uo_wp_comp[a] = b;
+		}
+	}
+
+	// comp[x] <= x: in id order every parent is final before its children
+	components = 0;
+	for(id = 0; id < count; id++)
+	{
+		if(id % 500 == 499) wait .05;
+
+		if(level.back2uo_wp_comp[id] == id) components++;
+		else level.back2uo_wp_comp[id] = level.back2uo_wp_comp[level.back2uo_wp_comp[id]];
+	}
+
+	return components;
+}
+
+/*
+=============
+wp_findroot
+
+Union-find: returns the root of a node's part and halves the path to it on the way.
+Params: id - node id
+=============
+*/
+wp_findroot(id)
+{
+	while(level.back2uo_wp_comp[id] != id)
+	{
+		level.back2uo_wp_comp[id] = level.back2uo_wp_comp[level.back2uo_wp_comp[id]];
+		id = level.back2uo_wp_comp[id];
+	}
+
+	return id;
+}
+
+/*
+=============
+back2uo_wp_connected
+
+Returns true if two nodes lie in the same part of the waypoint graph. One-way edges (falls)
+count both ways here, so a path can still fail; it rules out the islands.
+Params: a, b - node ids
+=============
+*/
+back2uo_wp_connected(a, b)
+{
+	if(!isdefined(a) || !isdefined(b)) return false;
+	if(!isdefined(level.back2uo_wp_comp[a]) || !isdefined(level.back2uo_wp_comp[b])) return true;
+
+	return level.back2uo_wp_comp[a] == level.back2uo_wp_comp[b];
+}
+
+/*
+=============
+back2uo_wp_path_request
+
+Searches a path from start to the first reachable goal of a list and stores it in
+self.path (undefined if none); sets self.finished when done. Runs as its own thread on a
+struct, so a bot that dies meanwhile cannot leave the search counter raised. The script
+A* waits and holds many variables, so at most two script searches run at once; with the
+zk_libcod graph there is no wait and no limit.
+Called on: self = request struct (threaded)
+Params: start - start node id
+		goals - array of goal node ids, tried in order
+=============
+*/
+back2uo_wp_path_request(start, goals)
+{
+	level endon("back2uo_wp_load");
+
+	script = !isdefined(level.back2uo_wp_graph);
+
+	if(script)
+	{
+		while(level.back2uo_wp_searches >= 2) wait .05;
+		level.back2uo_wp_searches++;
+	}
+
+	path = undefined;
+	for(i = 0; i < goals.size && !isdefined(path); i++)
+		path = back2uo_wp_path(start, goals[i]);
+
+	if(script) level.back2uo_wp_searches--;
+
+	self.path = path;
+	self.finished = true;
 }
 
 /*

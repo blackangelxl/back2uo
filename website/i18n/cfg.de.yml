@@ -28,6 +28,7 @@ sections:
   "Hud Display System": "HUD-Anzeigen"
   "Player Energy System": "Spieler-Energie"
   "Sprint System": "Sprintsystem"
+  "Rage Mode": "Rage-Modus"
   "Bullet Drop": "Bullet Drop"
   "Ranking System": "Ranking-System"
   "Weapon System": "Waffensystem"
@@ -74,6 +75,7 @@ subs:
   "S&D Ranking Points": "Punkte in S&D"
   "CTF Ranking Points": "Punkte in CTF"
   "Hud Display": "HUD-Anzeige"
+  "Killcam Filter": "Killcam-Filter"
   "Hud Point Display": "Punkteanzeige"
   "Hud Object Display": "Entfernungsanzeige"
   "Energy Notifications": "Lebensanzeige"
@@ -82,6 +84,7 @@ subs:
   "Medipacks": "Medipacks"
   "Helm Popping": "Helm-Popping"
   "Player Sprinting": "Sprinten"
+  "Rage after many deaths in a short time": "Wut nach vielen Toden in kurzer Zeit"
   "Bullet Gravity": "Schwerkraft"
   "Ranking Status": "Ranking an/aus"
   "Ranking Hud & Sounds": "Rang-Anzeigen & Sounds"
@@ -123,7 +126,7 @@ values:
   "0 = Normal": "0 = normal"
   "0 = Nothing": "0 = keine"
   "0 = Off": "0 = aus"
-  "0 = Off, Bots only walk the Map": "0 = aus, Bots laufen nur die Map ab"
+  "0 = Off, Bots only walk the Map and melee close Enemies": "0 = aus, Bots laufen nur die Map ab und schlagen nahe Gegner"
   "0 = On": "0 = an"
   "0 = Orginal": "0 = Original"
   "0 = Random": "0 = zufällig"
@@ -136,6 +139,7 @@ values:
   "1 = Damage Realistic": "1 = realistisch, Energie bleibt weg"
   "1 = Easy": "1 = leicht"
   "1 = Ein": "1 = an"
+  "1 = Grey": "1 = grau"
   "1 = Events with values \"B2U;...\"": "1 = Ereignisse mit Werten \"B2U;...\""
   "1 = Hold Breath Key": "1 = Taste „Atem anhalten“"
   "1 = Normal": "1 = normal"
@@ -148,10 +152,12 @@ values:
   "1-100, higher = more often, not percent; 25 = ~14 %": "1 bis 100, höher = häufiger, keine Prozent; 25 ≈ 14 %"
   "1-100, higher = more often, not percent; 40 = ~34 %": "1 bis 100, höher = häufiger, keine Prozent; 40 ≈ 34 %"
   "1-100, higher = more often, not percent; head/torso hits trigger more often": "1 bis 100, höher = häufiger, keine Prozent; Kopf- und Oberkörpertreffer lösen öfter aus"
+  "1-64": "1 bis 64"
   "2 = Events + function trace": "2 = Ereignisse + Funktions-Trace"
   "2 = Next Map Name and Gametype Name": "2 = Name der nächsten Map und Spielmodus"
   "2 = Normal": "2 = normal"
   "2 = Nr2": "2 = Nr2"
+  "2 = Sepia": "2 = Sepia"
   "20 -> 600": "20 bis 600"
   "3 = Hard": "3 = schwer"
   "30 -> 3600": "30 bis 3600"
@@ -169,9 +175,29 @@ values:
   "Value = 1 -> 100": "Wert = 1 bis 100"
   "Value = 1 -> 100 Points": "Wert = 1 bis 100 Punkte"
   "Value = 1 -> 15 Seconds": "Wert = 1 bis 15 Sekunden"
+  "Value = 0 -> 1800 Seconds": "Wert = 0 bis 1800 Sekunden"
+  "Value = 0.2 -> 1": "Wert = 0,2 bis 1"
+  "Value = 10 -> 100 Percent": "Wert = 10 bis 100 Prozent"
+  "100 -> 1800": "100 bis 1800"
+  "Value = 0 -> 100 Percent": "Wert = 0 bis 100 Prozent"
+  "Value = 50 -> 99": "Wert = 50 bis 99"
+  "lower it if Players get low FPS": "senken, wenn Spieler wenig FPS haben"
+  "Value = 0 -> 10": "Wert = 0 bis 10"
+  "0 = every Spawn": "0 = nach jedem Spawn"
+  "Value = 100 -> 500 Percent": "Wert = 100 bis 500 Prozent"
+  "Value = 0 -> 1000 Units/s": "Wert = 0 bis 1000 Einheiten/s"
+  "Value = 0 -> 30 Seconds": "Wert = 0 bis 30 Sekunden"
+  "0 = once per Sprint": "0 = einmal pro Sprint"
+  "Value = 30 -> 600 Seconds": "Wert = 30 bis 600 Sekunden"
+  "Value = 0 -> 60 Seconds": "Wert = 0 bis 60 Sekunden"
+  "0 = until Death": "0 = bis zum Tod"
+  "Value = 0 -> 180 Seconds": "Wert = 0 bis 180 Sekunden"
+  "0 = no Limit": "0 = unbegrenzt"
+  "Value = 1 -> 120 Seconds": "Wert = 1 bis 120 Sekunden"
   "Value = 1 -> 16": "Wert = 1 bis 16"
   "Value = 1 -> 3 x g_speed": "Wert = 1 bis 3 × g_speed"
   "Value = 1 -> 5": "Wert = 1 bis 5"
+  "Value = 1 -> 6": "Wert = 1 bis 6"
   "Value = 1 -> 60 Seconds": "Wert = 1 bis 60 Sekunden"
   "Value = 1 -> 8": "Wert = 1 bis 8"
   "Value = 1 -> 999": "Wert = 1 bis 999"
@@ -185,6 +211,7 @@ values:
   "each Phase 50 - 150 %": "jede Phase 50 bis 150 %"
 
 notes:
+  "Default = 24": "Standard = 24"
   "Density follows back2uo_weatherfx_str": "Dichte folgt back2uo_weatherfx_str"
   "Notice: automatically off on small Maps: under 6500 Units in Length and Width": "Hinweis: auf kleinen Maps unter 6500 Einheiten Länge und Breite automatisch aus"
   "Nr1 = Cookable | Nr2 = Cookable & Throwing Range  85%": "Nr1 = kochbar | Nr2 = kochbar & 85 % Wurfweite"
@@ -192,7 +219,9 @@ notes:
   "max. back2uo_frag_allow": "höchstens back2uo_frag_allow"
   "max. back2uo_smoke_allow": "höchstens back2uo_smoke_allow"
   "needs zk_libcod": "braucht zk_libcod"
+  "Key 3 = take it in hand": "Taste 3 nimmt es in die Hand"
   "only with Ranking System and zk_libcod": "nur mit Ranking-System und zk_libcod"
+  "protects the 1024 HUD element limit": "schützt das Limit von 1024 HUD-Elementen"
 
 cvars:
   # Back2Uo Mod Settings
@@ -215,6 +244,7 @@ cvars:
   back2uo_minicrosshair: "Mini-Fadenkreuz anzeigen"
   back2uo_redcrosshair: "Rotes Fadenkreuz über Gegnern"
   back2uo_deathicon: "Totenkopf-Icons an der Todesstelle"
+  back2uo_deathicon_maxclients: "Totenkopf-Icons werden abgeschaltet, wenn sv_maxclients höher ist"
   back2uo_friendicon: "Freund- / Back2Uo-Rang-Icons über Teamkameraden"
   back2uo_talkingicon: "Sprech-Icons beim Voice-Chat"
   back2uo_granatenindecator: "Warnsymbol bei geworfenen Granaten"
@@ -267,9 +297,11 @@ cvars:
   back2uo_weatherfx_active: "Wettereffekte aktiv"
   back2uo_weatherfx_random: "Wetter-Chance beim Mapstart und nach jeder klaren Phase"
   back2uo_weatherfx_str: "Stärke der Wettereffekte"
+  back2uo_weatherfx_max: "Wetter-Limit: maximale Regentropfen pro Sekunde und Spieler"
   back2uo_weather_clear: "Wetterzyklus: durchschnittliche Sekunden ohne Wetter"
   back2uo_weather_duration: "Wetterzyklus: durchschnittliche Sekunden mit vollem Wetter"
   back2uo_weather_change: "Wetterzyklus: durchschnittliche Sekunden für Aufzug / Abklingen"
+  back2uo_weathersound_active: "Regen- und Windgeräusche aktiv"
   back2uo_rainfx_active: "Regen aktiv"
   back2uo_rainfog_active: "Nebel bei Regen aktiv"
   back2uo_thunderfx_active: "Blitz & Donner aktiv"
@@ -330,6 +362,8 @@ cvars:
   # Hud Display System
   back2uo_hudfx_active: "HUD-Symbol für Wetter & Ambience"
   back2uo_playerposition: "Haltungsanzeige"
+  back2uo_killcam_filter: "Farbfilter über der Killcam, schwächt die Farben ab"
+  back2uo_killcam_filter_alpha: "Stärke des Killcam-Filters"
   back2uo_playerscore: "Punkteanzeige des Spielers, nur Deathmatch"
   back2uo_teamscore: "Punkteanzeige der Teams, nur Teammodi"
   back2uo_hudscore_alpha: "Deckkraft der Spieler- und Team-Punkteanzeige"
@@ -348,8 +382,10 @@ cvars:
   back2uo_medipacks_health3: "Heilung großes Medipack"
   back2uo_medipacks_hide: "Medipacks verschwinden nach"
   back2uo_medipacks_pickup: "Medipacks aufheben"
+  back2uo_medipacks_chance: "Wahrscheinlichkeit, dass bei einem Tod ein Medipack fällt"
   back2uo_helmpopping: "Helm fliegt bei Körpertreffern weg"
   back2uo_helmluck: "Helm schützt bei Körpertreffern"
+  back2uo_helmluck_chance: "Wahrscheinlichkeit, dass der Helm schützt"
 
   # Sprint System
   back2uo_sprint_active: "Sprinten aktiv"
@@ -359,6 +395,25 @@ cvars:
   back2uo_sprint_mode: "Sprint-Modus"
   back2uo_sprint_speedscale: "Sprintgeschwindigkeit im Modus „schneller laufen“"
   back2uo_sprint_key: "Sprinttaste, 1 braucht zk_libcod; Client: bind ALT \"+holdbreath\""
+
+  # Rage Mode
+  back2uo_rage_active: "Rage-Modus aktiv"
+  back2uo_rage_deaths: "Tode bis zur Wut"
+  back2uo_rage_window: "Zeitfenster für diese Tode"
+  back2uo_rage_cooldown: "Pause bis zur nächsten Wut"
+  back2uo_rage_bots: "Auch Test-Bots können wütend werden"
+  back2uo_rage_time: "Dauer der Wut, beginnt nach dem Spawnschutz"
+  back2uo_rage_killtime: "Ein Kill verlängert die Wut"
+  back2uo_rage_maxtime: "Längste Wut mit Kills"
+  back2uo_rage_damage: "Schaden, den der Spieler in der Wut nimmt"
+  back2uo_rage_sprint: "Sprint-Ausdauer hält x-mal so lange"
+  back2uo_rage_recovery: "Sprint-Ausdauer erholt sich x-mal so schnell"
+  back2uo_rage_melee: "Nahkampf-Schaden in der Wut"
+  back2uo_rage_meleepush: "Nahkampf schleudert den Gegner zurück, braucht zk_libcod"
+  back2uo_rage_screen: "Roter pulsierender Bildschirmrand, nur optisch"
+  back2uo_rage_pulse: "Sekunden zwischen zwei Pulsen des Bildschirmrands"
+  back2uo_rage_scream: "Wutschrei beim Sprinten, alle in der Nähe hören ihn"
+  back2uo_rage_screaminterval: "Sekunden zwischen zwei Schreien in einem Sprint"
 
   # Bullet Drop
   back2uo_bulletdrop: "Kugeln fallen durch Schwerkraft ab, braucht zk_libcod und g_bulletDrop \"1\" in der zk_libcod.cfg"
@@ -380,22 +435,27 @@ cvars:
   back2uo_rank1_pistolmags: &pistolmags "Pistolenmagazine, inkl. des geladenen"
   back2uo_rank1_frags: &frags "Splittergranaten"
   back2uo_rank1_smokes: &smokes "Rauchgranaten"
+  back2uo_rank1_satchels: &satchels "Sprengpakete"
   back2uo_rank2_primags: *primags
   back2uo_rank2_pistolmags: *pistolmags
   back2uo_rank2_frags: *frags
   back2uo_rank2_smokes: *smokes
+  back2uo_rank2_satchels: *satchels
   back2uo_rank3_primags: *primags
   back2uo_rank3_pistolmags: *pistolmags
   back2uo_rank3_frags: *frags
   back2uo_rank3_smokes: *smokes
+  back2uo_rank3_satchels: *satchels
   back2uo_rank4_primags: *primags
   back2uo_rank4_pistolmags: *pistolmags
   back2uo_rank4_frags: *frags
   back2uo_rank4_smokes: *smokes
+  back2uo_rank4_satchels: *satchels
   back2uo_rank5_primags: *primags
   back2uo_rank5_pistolmags: *pistolmags
   back2uo_rank5_frags: *frags
   back2uo_rank5_smokes: *smokes
+  back2uo_rank5_satchels: *satchels
   back2uo_binocular_onrang: "Fernglas ab Rang benutzbar, darunter ist die Fernglas-Taste gesperrt"
   back2uo_artillery_onrang: "Artillerie ab Rang"
   back2uo_artillery_active: "Artillerie aktiv"
@@ -403,6 +463,7 @@ cvars:
   back2uo_artillery_order: "Funksprüche beim Anfordern der Artillerie"
   back2uo_artillery_alert: "Warnrufe vor der Artillerie"
   back2uo_artillery_danger: "Warnung vor Beschuss der eigenen Position"
+  back2uo_artillery_marker: "Rauchmarkierung am Artillerieziel"
 
   # Weapon System
   back2uo_weaponsetup_active: "Waffeneinstellungen aktiv"
@@ -469,6 +530,7 @@ cvars:
   # Turret Overheat
   back2uo_turret_overheat: "MGs überhitzen bei langen Feuerstößen: Rauch ab 60 % Hitze, überhitzt feuert das MG nicht mehr, keine HUD-Anzeige"
   back2uo_turret_firetime: "Sekunden Dauerfeuer bis zur Überhitzung, MG42 ≈ 240 Schuss"
+  back2uo_turret_stutter: "MG stottert vor dem Ausfall: ab dieser Hitze in % setzt es Schüsse aus, je heißer, desto mehr"
   back2uo_turret_cooldown: "Sekunden zum Abkühlen eines voll überhitzten MGs"
 
 # Kommentarzeilen der cfg ohne Cvar (exakter Text der Zeile ohne Leerzeichen am Rand).
@@ -485,6 +547,7 @@ lines:
   "// /openscriptmenu -1 b2u_snowfx:<password>             // Player Console: Snow On/Off for the current Round ( replaces Rain )": "// /openscriptmenu -1 b2u_snowfx:<password>             // Spielerkonsole: Schnee an/aus für die aktuelle Runde ( ersetzt Regen )"
   "// /openscriptmenu -1 b2u_botattack:<0|1>:<password>    // Player Console: Test Bots attack ( 0 = Off, only walk | 1 = On || sets back2uo_testbots_attack )": "// /openscriptmenu -1 b2u_botattack:<0|1>:<password>    // Spielerkonsole: Test-Bots greifen an ( 0 = aus, nur laufen | 1 = an || setzt back2uo_testbots_attack )"
   "// /openscriptmenu -1 b2u_botskill:<1-3>:<password>     // Player Console: Test Bots Skill, also for living Bots ( 1 = Easy | 2 = Normal | 3 = Hard || sets back2uo_testbots_skill )": "// /openscriptmenu -1 b2u_botskill:<1-3>:<password>     // Spielerkonsole: Skill der Test-Bots, auch für lebende Bots ( 1 = leicht | 2 = normal | 3 = schwer || setzt back2uo_testbots_skill )"
+  "// /openscriptmenu -1 b2u_botjoin:<count>:<password>    // Player Console: add <count> Test Bots ( 1 - 64, each joins the Team with fewer Players, as many as Slots are free )": "// /openscriptmenu -1 b2u_botjoin:<count>:<password>    // Spielerkonsole: <count> Test-Bots hinzufügen ( 1 - 64, jeder ins Team mit weniger Spielern, so viele wie Plätze frei sind )"
   "// All Weapons         ( value = \"0\" ) //": "// alle Waffen         ( value = \"0\" ) //"
   "// only MG Weapons     ( value = \"1\" ) //": "// nur MG-Waffen       ( value = \"1\" ) //"
   "// only Rifle Weapons  ( value = \"2\" ) //": "// nur Gewehre         ( value = \"2\" ) //"

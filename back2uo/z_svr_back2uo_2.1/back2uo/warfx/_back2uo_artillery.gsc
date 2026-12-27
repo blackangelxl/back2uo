@@ -199,7 +199,7 @@ back2uo_artilleryfx_fire(binopositarget, selftarget_x, selftarget_y)
 		if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing destroy();
 
 		// Hide the artillery icon in the client UI.
-		self setClientCvar("back2uo_ui_artillery_icon", 0);
+		self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 0);
 
 		// The caller's team at fire time decides friendly fire (not the team at impact)
 		thread back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, self.pers["team"]);
@@ -255,6 +255,14 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 
 	thread back2uo_artillery_sound();
 
+	// Smoke marker on the marked spot, stays until the first shell hits.
+	flare = undefined;
+	if(level.back2uo_artillery_marker)
+	{
+		flare = spawn("script_origin", binopositarget);
+		level thread back2uo_artillery_flare(flare, binopositarget, self.origin);
+	}
+
 	// Salvo counter.
 	art_wait = 0;
 
@@ -272,7 +280,9 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 	// Shell flight time before the first impacts.
 	wait 4 + randomfloatrange(1, 4);
 
-	while(art_wait < randomintrange(2, 3))
+	// 2 or 3 salvos (randomintrange excludes its upper bound)
+	salvos = randomintrange(2, 4);
+	while(art_wait < salvos)
 	{
 		// Shift the aim point for salvo 2 (+0..99) and salvo 3 (-100..-199 from that).
 		if(art_wait == 1) binopositarget = binopositarget + (randomintrange(1, 100), randomintrange(1, 100), 0);
@@ -287,14 +297,16 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 		}
 		else
 		{
-			level.back2uo_artillery_count2 = randomintrange(3, level.back2uo_artillery_count);
+			// 3 up to the set count; a count below 3 fires exactly that many
+			if(level.back2uo_artillery_count <= 3) level.back2uo_artillery_count2 = level.back2uo_artillery_count;
+			else level.back2uo_artillery_count2 = randomintrange(3, level.back2uo_artillery_count + 1);
 		}
 
 		back2uo\_back2uo_cvars::back2uo_logevent("artillery", "salvo", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " salvo=" + (art_wait + 1) + " shells=" + level.back2uo_artillery_count2 + " target=" + back2uo\_back2uo_cvars::back2uo_logvec(binopositarget));
 
 		while(artillerycount < level.back2uo_artillery_count2)
 		{
-			thread back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam);
+			thread back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam, flare);
 
 			artillerycount++;
 			art_shells++;
@@ -312,6 +324,67 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 
 /*
 =============
+back2uo_artillery_flare
+
+Drops a smoke grenade from the sky onto the marked spot (with a smoke trail; it vanishes on impact),
+then keeps the marker smoke and a glowing ember on the spot up until the first shell of the
+strike hits (the shell deletes the flare entity). Visible to all players.
+Gives up after 30 seconds if no shell ever arrives (caller left during the strike).
+Called on: level
+Params: flare - script_origin of this strike, its existence keeps the smoke going
+		target - marked position
+		viewerorigin - caller position, moves a mark on a wall clear of the surface
+=============
+*/
+back2uo_artillery_flare(flare, target, viewerorigin)
+{
+	// A marked wall: step 16 units towards the caller, the grenade lands at its foot.
+	toviewer = vectornormalize((viewerorigin[0] - target[0], viewerorigin[1] - target[1], 0));
+	above = target + back2uo\_back2uo_cvars::back2uo_vecscale(toviewer, 16) + (0,0,16);
+
+	// Drop from up to 600 units, lower below a roof or ceiling.
+	top = bulletTrace(above, above + (0,0,600), false, undefined);
+	bottom = bulletTrace(above, above - (0,0,10000), false, undefined);
+
+	start = top["position"] - (0,0,8);
+	ground = bottom["position"] + (0,0,4);
+
+	// 250 units per second, position updated every server frame.
+	steps = int(distance(start, ground) / 12.5) + 1;
+	step = back2uo\_back2uo_cvars::back2uo_vecscale(ground - start, 1 / steps);
+
+	grenade = spawn("script_model", start);
+	grenade setModel("xmodel/projectile_us_smoke_grenade");
+
+	for(i = 0; i < steps && isdefined(flare); i++)
+	{
+		grenade.origin = start + back2uo\_back2uo_cvars::back2uo_vecscale(step, i);
+		grenade.angles = (i * 25, 0, i * 10);
+
+		playfx(level.back2uo_effect["artillery_marker_trail"], grenade.origin);
+
+		wait 0.05;
+	}
+
+	// Landed: the grenade itself disappears, the smoke and the ember stay.
+	grenade delete();
+
+	for(i = 0; i < 30 && isdefined(flare); i++)
+	{
+		playfx(level.back2uo_effect["artillery_marker"], ground);
+
+		// Glowing ember on the exact target point
+		playfx(level.back2uo_effect["artillery_marker_glow"], ground);
+
+		// Look for the impact every frame, so no new effect starts after it.
+		for(f = 0; f < 20 && isdefined(flare); f++) wait 0.05;
+	}
+
+	if(isdefined(flare)) flare delete();
+}
+
+/*
+=============
 back2uo_artillery_draw
 
 Drops a single artillery shell: a shell model falls from the map ceiling above the
@@ -321,9 +394,10 @@ Called on: self = player who called the strike (damage attacker)
 Params: binopositarget - target position
 		selftarget_x, selftarget_y - x/y of the shell start point
 		callerteam - team of the caller when the strike was fired
+		flare - smoke marker entity of the strike, deleted at the impact
 =============
 */
-back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam)
+back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam, flare)
 {
 	if(!game["back2uo_artilleryfx_enable"]) return;
 
@@ -400,6 +474,9 @@ back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam)
 	artillery moveto(trace["position"], fall_time);
 
 	wait fall_time;
+
+	// The first impact ends the smoke marker.
+	if(isdefined(flare)) flare delete();
 
 	// Impact effect for the surface type.
 	playfx(level.back2uo_effect["artillery_" + artilleryfx], trace["position"]);

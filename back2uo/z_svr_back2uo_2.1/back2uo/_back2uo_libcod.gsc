@@ -100,6 +100,12 @@ back2uo_libcod_getvelocity()
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getvelocity();
 }
 
+// Without zk_libcod the velocity of a player cannot be set: returns false, nothing happens
+back2uo_libcod_setvelocity(velocity)
+{
+	return false;
+}
+
 back2uo_libcod_getstance()
 {
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getstance();
@@ -120,11 +126,35 @@ back2uo_libcod_getinactivitytime()
 	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_getinactivitytime();
 }
 
+// --- Effects ---
+
+// Without zk_libcod everybody nearby sees the effect.
+back2uo_libcod_playfxforplayer(fx, pos)
+{
+	playfx(fx, pos);
+}
+
 // --- Bullets ---
 
 back2uo_libcod_setbulletdrop(on)
 {
 	self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_setbulletdrop(on);
+}
+
+// --- Grenades ---
+
+back2uo_libcod_getcooktime()
+{
+	return 0;
+}
+
+back2uo_libcod_spawngrenade(weapon, origin, direction, velocity, fuse)
+{
+	return self back2uo\_back2uo_libcod_fallback::back2uo_libcod_fallback_spawngrenade();
+}
+
+back2uo_libcod_playfireanim()
+{
 }
 
 // --- Bot input ---
@@ -174,6 +204,16 @@ back2uo_libcod_meleeweapon(on)
 back2uo_libcod_holdbreathbuttonpressed()
 {
 	return false;
+}
+
+back2uo_libcod_offhandbuttonpressed()
+{
+	return false;
+}
+
+back2uo_libcod_getspectatorclient()
+{
+	return undefined;
 }
 
 // --- Binoculars ---

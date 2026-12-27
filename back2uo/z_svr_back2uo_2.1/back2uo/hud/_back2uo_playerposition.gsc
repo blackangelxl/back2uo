@@ -11,7 +11,7 @@
 =============
 back2uo_playerposition_draw
 
-Creates the stance icons (stand, crouch, prone, sprint) at the bottom left, all hidden,
+Creates the stance icon (one element, shader switched per stance) at the bottom left, hidden,
 and the sprint stamina bar below them.
 Called on: self = player
 =============
@@ -22,53 +22,19 @@ back2uo_playerposition_draw()
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Player Position", "Run");
 
-	// Stance icons share one position; only the active one is made visible.
-	if(!isDefined(self.playerposition_crouch))
+	// One stance icon (stand, crouch, prone or sprint); the shader is switched in
+	// back2uo_playerposition_update(). Hidden until the first update.
+	if(!isDefined(self.playerposition_stance))
 	{
-		self.playerposition_crouch = newClientHudElem(self);
-		self.playerposition_crouch.x = 107; // was 105
-		self.playerposition_crouch.y = 415; // was 422
-		self.playerposition_crouch.horzAlign = "left";
-		self.playerposition_crouch.vertAlign = "top";
-		self.playerposition_crouch.alpha = 0;
-		self.playerposition_crouch.sort = 2;
-		self.playerposition_crouch setShader("gfx/custom/back2uo_hud_stance_crouch.tga", 45, 45); // was 40, 40
-	}
-
-	if(!isDefined(self.playerposition_prone))
-	{
-		self.playerposition_prone = newClientHudElem(self);
-		self.playerposition_prone.x = 107; // was 105
-		self.playerposition_prone.y = 415; // was 422
-		self.playerposition_prone.horzAlign = "left";
-		self.playerposition_prone.vertAlign = "top";
-		self.playerposition_prone.alpha = 0;
-		self.playerposition_prone.sort = 2;
-		self.playerposition_prone setShader("gfx/custom/back2uo_hud_stance_prone.tga", 45, 45); // was 40, 40
-	}
-
-	if(!isDefined(self.playerposition_stand))
-	{
-		self.playerposition_stand = newClientHudElem(self);
-		self.playerposition_stand.x = 107; // was 105
-		self.playerposition_stand.y = 415; // was 422
-		self.playerposition_stand.horzAlign = "left";
-		self.playerposition_stand.vertAlign = "top";
-		self.playerposition_stand.alpha = 0;
-		self.playerposition_stand.sort = 2;
-		self.playerposition_stand setShader("gfx/custom/back2uo_hud_stance_stand.tga", 45, 45); // was 40, 40
-	}
-
-	if(!isDefined(self.playerposition_sprint))
-	{
-		self.playerposition_sprint = newClientHudElem(self);
-		self.playerposition_sprint.x = 107; // was 105
-		self.playerposition_sprint.y = 415; // was 422
-		self.playerposition_sprint.horzAlign = "left";
-		self.playerposition_sprint.vertAlign = "top";
-		self.playerposition_sprint.alpha = 0;
-		self.playerposition_sprint.sort = 2;
-		self.playerposition_sprint setShader("gfx/custom/back2uo_hud_stance_sprint.tga", 45, 45); // was 40, 40
+		self.playerposition_stance = newClientHudElem(self);
+		self.playerposition_stance.x = 107; // was 105
+		self.playerposition_stance.y = 415; // was 422
+		self.playerposition_stance.horzAlign = "left";
+		self.playerposition_stance.vertAlign = "top";
+		self.playerposition_stance.alpha = 0;
+		self.playerposition_stance.sort = 2;
+		self.playerposition_stance setShader("gfx/custom/back2uo_hud_stance_stand.tga", 45, 45); // was 40, 40
+		self.playerposition_stanceshader = "stand";
 	}
 
 	// Sprint stamina bar: starts full and green, shrinks from right to left and fades
@@ -93,7 +59,7 @@ back2uo_playerposition_draw()
 back2uo_playerposition_update
 
 Starts the sprint bar and breathing threads, then every 0.1 seconds shows the icon
-of the current stance (from back2uo_player_stance()) and hides the others.
+of the current stance (from back2uo_player_stance()) by switching the shader of one element.
 Icons only become visible when level.back2uo_sprint_onhud is set.
 Called on: self = player
 =============
@@ -113,47 +79,29 @@ back2uo_playerposition_update()
 	{
 		posi_type = back2uo\_back2uo_cvars::back2uo_player_stance();
 
-		switch(posi_type)
+		if(isdefined(self.playerposition_stance))
 		{
-		default:
+			// Anything other than crouch, prone or sprint counts as standing.
+			switch(posi_type)
+			{
+			case "crouch":
+			case "prone":
+			case "sprint":
+				break;
+			default:
+				posi_type = "stand";
+				break;
+			}
 
-			if(isdefined(self.playerposition_crouch)) self.playerposition_crouch.alpha = 0;
-			if(isdefined(self.playerposition_prone)) self.playerposition_prone.alpha = 0;
-			if(isdefined(self.playerposition_sprint)) self.playerposition_sprint.alpha = 0;
+			// Only call setShader when the stance changed.
+			if(self.playerposition_stanceshader != posi_type)
+			{
+				self.playerposition_stance setShader("gfx/custom/back2uo_hud_stance_" + posi_type + ".tga", 45, 45);
+				self.playerposition_stanceshader = posi_type;
+			}
 
-			if(isdefined(self.playerposition_stand) && level.back2uo_sprint_onhud) self.playerposition_stand.alpha = 0.9;
-
-			break;
-
-		case "crouch":
-
-			if(isdefined(self.playerposition_stand)) self.playerposition_stand.alpha = 0;
-			if(isdefined(self.playerposition_prone)) self.playerposition_prone.alpha = 0;
-			if(isdefined(self.playerposition_sprint)) self.playerposition_sprint.alpha = 0;
-
-			if(isdefined(self.playerposition_crouch) && level.back2uo_sprint_onhud)self.playerposition_crouch.alpha = 0.9;
-
-			break;
-
-		case "prone":
-
-			if(isdefined(self.playerposition_stand)) self.playerposition_stand.alpha = 0;
-			if(isdefined(self.playerposition_crouch))self.playerposition_crouch.alpha = 0;
-			if(isdefined(self.playerposition_sprint)) self.playerposition_sprint.alpha = 0;
-
-			if(isdefined(self.playerposition_prone) && level.back2uo_sprint_onhud) self.playerposition_prone.alpha = 0.9;
-
-			break;
-
-		case "sprint":
-
-			if(isdefined(self.playerposition_stand)) self.playerposition_stand.alpha = 0;
-			if(isdefined(self.playerposition_crouch))self.playerposition_crouch.alpha = 0;
-			if(isdefined(self.playerposition_prone)) self.playerposition_prone.alpha = 0;
-
-			if(isdefined(self.playerposition_sprint) && level.back2uo_sprint_onhud) self.playerposition_sprint.alpha = 0.9;
-
-			break;
+			if(level.back2uo_sprint_onhud) self.playerposition_stance.alpha = 0.9;
+			else self.playerposition_stance.alpha = 0;
 		}
 
 		wait 0.1;
@@ -240,11 +188,14 @@ back2uo_playerposition_sprint()
 
 			if(self.hud_sprint_height < 36)
 			{
-				self.hud_sprint_height++;
+				// No "++": a rage recovery leaves a float, and "++" only works on ints.
+				self.hud_sprint_height = self.hud_sprint_height + 1;
 
 				// Stamina bar just ran full
-				if(self.hud_sprint_height == 36)
+				if(self.hud_sprint_height >= 36)
 				{
+					// A rage recovery can leave a fraction of a step
+					self.hud_sprint_height = 36;
 					self.sprint_exhausted = true;
 
 					back2uo\_back2uo_cvars::back2uo_logevent("playerposition", "exhausted", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
@@ -252,9 +203,12 @@ back2uo_playerposition_sprint()
 			}
 			else self.pers["breathing"] = true;
 
-			self back2uo_playerposition_sprintbar(bar_timeon);
+			// Rage mode (_back2uo_rage.gsc): each stamina step lasts longer.
+			rage_factor = self back2uo\_back2uo_rage::back2uo_rage_sprintfactor();
 
-			wait sprint_length;
+			self back2uo_playerposition_sprintbar(bar_timeon * rage_factor);
+
+			wait sprint_length * rage_factor;
 		}
 
 		// Not sprinting: after a short delay shrink the bar one step per sprint_rehatime seconds.
@@ -270,7 +224,9 @@ back2uo_playerposition_sprint()
 			// Only regenerate while the sprint key is released or the player stands still.
 			if(!self back2uo\_back2uo_sprint::back2uo_sprintsystem_keypressed() || self.pers["is_moving"] == false)
 			{
-				if(self.hud_sprint_height >= 2) self.hud_sprint_height = self.hud_sprint_height - 1;
+				// Rage mode: several (or a fraction of) stamina steps per regeneration step
+				if(self.hud_sprint_height >= 2) self.hud_sprint_height = self.hud_sprint_height - self back2uo\_back2uo_rage::back2uo_rage_recoveryfactor();
+				if(self.hud_sprint_height < 1) self.hud_sprint_height = 1;
 
 				// Regenerated to about 80% (height 7 = 82% stamina, bar light green):
 				// sprinting is possible again after an exhaustion.
@@ -359,7 +315,7 @@ back2uo_playerposition_sprintsound()
 =============
 back2uo_playerposition_clear
 
-Destroys the stance icons and the sprint stamina bar.
+Destroys the stance icon and the sprint stamina bar.
 Called on: self = player
 =============
 */
@@ -369,17 +325,8 @@ back2uo_playerposition_clear()
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Player Position", "Clear");
 
-	// Stand icon
-	if(isDefined(self.playerposition_stand)) self.playerposition_stand destroy();
-
-	// Crouch icon
-	if(isDefined(self.playerposition_crouch)) self.playerposition_crouch destroy();
-
-	// Prone icon
-	if(isDefined(self.playerposition_prone)) self.playerposition_prone destroy();
-
-	// Sprint icon
-	if(isDefined(self.playerposition_sprint)) self.playerposition_sprint destroy();
+	// Stance icon
+	if(isDefined(self.playerposition_stance)) self.playerposition_stance destroy();
 
 	// Sprint stamina bar
 	if(isDefined(self.playerposition_sprintcross)) self.playerposition_sprintcross destroy();

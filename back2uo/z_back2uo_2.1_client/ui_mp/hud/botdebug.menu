@@ -1,0 +1,160 @@
+	// BOT DEBUG PANEL (admin, top left)
+	// The lines are the client cvars back2uo_ui_dbg0 .. 9 set by _back2uo_botdebug.gsc while an
+	// admin who switched b2u_botdebug on follows a test bot as spectator; empty otherwise.
+	menuDef
+	{
+		name			"botdebug"
+		fullScreen		MENU_FALSE
+		visible			MENU_TRUE
+		rect			0 0 0 0 HORIZONTAL_ALIGN_LEFT VERTICAL_ALIGN_TOP
+
+		itemDef
+		{
+			name			"back2uo_dbg0"
+			type			ITEM_TYPE_TEXT
+			rect			6 110 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg0"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg1"
+			type			ITEM_TYPE_TEXT
+			rect			6 122 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg1"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg2"
+			type			ITEM_TYPE_TEXT
+			rect			6 134 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg2"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg3"
+			type			ITEM_TYPE_TEXT
+			rect			6 146 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg3"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg4"
+			type			ITEM_TYPE_TEXT
+			rect			6 158 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg4"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg5"
+			type			ITEM_TYPE_TEXT
+			rect			6 170 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg5"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg6"
+			type			ITEM_TYPE_TEXT
+			rect			6 182 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg6"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg7"
+			type			ITEM_TYPE_TEXT
+			rect			6 194 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg7"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg8"
+			type			ITEM_TYPE_TEXT
+			rect			6 206 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg8"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dbg9"
+			type			ITEM_TYPE_TEXT
+			rect			6 218 0 0
+			forecolor		1 1 0.6 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_LEFT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dbg9"
+		}
+	}

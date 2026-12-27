@@ -102,6 +102,9 @@ back2uo_player_connect()
 	thread back2uo\hud\_back2uo_binocular::back2uo_binocular_control();
 
 	thread back2uo\antiplay\_back2uo_autodownload::back2uo_client_autodownload_init();
+
+	// Rage mode: clear reload times a former client in this slot may have left.
+	back2uo\_back2uo_rage::back2uo_rage_connect();
 }
 
 /*
@@ -145,7 +148,7 @@ back2uo_player_damage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 	thread back2uo\_back2uo_sounds::back2uo_painsound_play(sHitLoc, eAttacker);
 
 	// Blood sprites on the player's screen.
-	thread back2uo\hud\_back2uo_bloodfx::back2uo_view_bloodfx();
+	thread back2uo\hud\_back2uo_bloodfx::back2uo_view_bloodfx(iDamage);
 
 	thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_blood(sHitLoc, iDamage, eAttacker);
 
@@ -190,6 +193,9 @@ back2uo_player_killed(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 
 	thread back2uo\_back2uo_sounds::back2uo_hit_taunts(attacker, sHitLoc);
 
+	// Rage mode: count the death.
+	back2uo\_back2uo_rage::back2uo_rage_killed(attacker, sMeansOfDeath);
+
 	// Test bots let go of all buttons and respawn without the use button.
 	if(game["back2uo_testbots_enable"] && self back2uo\_back2uo_libcod::back2uo_libcod_isbot()) self thread back2uo\bots\_back2uo_botai::back2uo_bot_killed();
 }
@@ -200,7 +206,7 @@ back2uo_player_spawn
 
 Per-spawn setup: picks a grenade-shout voice, clears leftovers from the last life, then starts
 all HUD elements (health bar, position, ranking, scores, weapon pickup), unlimited pistol
-ammo, grenade/smoke checks, the sprint system, startup weather, welcome message, spawn
+ammo, grenade/smoke checks, the sprint system, welcome message, spawn
 protection, cold breath, grenade throw sounds and the development test hook.
 Called on: self = player
 =============
@@ -233,9 +239,8 @@ back2uo_player_spawn()
 
 	thread back2uo\hud\_back2uo_playerscore::back2uo_playerscore_draw();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_draw();
-
-	thread back2uo\hud\_back2uo_weaponpickup::back2uo_weaponpickup_hud_draw();
+	// Shared team score panel (created once per map)
+	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
 
 	thread back2uo\hud\_back2uo_binocular::back2uo_binocular_distance_clear2();
 
@@ -250,9 +255,6 @@ back2uo_player_spawn()
 
 	// Bullet gravity on or off (back2uo_bulletdrop), set on every spawn.
 	self back2uo\_back2uo_libcod::back2uo_libcod_setbulletdrop(level.back2uo_bulletdrop);
-
-	// SD only: weather above the player until the main weather loop takes over.
-	thread back2uo\weatherfx\_back2uo_weather::back2uo_weather_startup();
 
 	thread back2uo\messages\_back2uo_welcome::back2uo_wellc_messages_draw();
 
@@ -273,11 +275,12 @@ back2uo_player_spawn()
 
 	thread back2uo\hud\_back2uo_playerscore::back2uo_playerscore_update();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_update();
-
 	back2uo\_back2uo_cvars::back2uo_clear_triggerhud_elements();
 
 	back2uo\_back2uo_cvars::back2uo_hud_elements_draw();
+
+	// Rage mode after many deaths in a short time (starts when the spawn protection ends).
+	back2uo\_back2uo_rage::back2uo_rage_spawn();
 
 	// Test bots move and fight on their own, see back2uo\bots\_back2uo_botai.gsc.
 	if(game["back2uo_testbots_enable"] && self back2uo\_back2uo_libcod::back2uo_libcod_isbot()) self thread back2uo\bots\_back2uo_botai::back2uo_bot_spawned();
@@ -296,12 +299,14 @@ back2uo_player_spectator()
 {
 	if(!game["back2uo_enable"]) return;
 
-	// End the loops of the last life; the spectator team score loop below starts a new one.
+	// End the loops of the last life.
 	back2uo\_back2uo_events::back2uo_event_life_end();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_draw();
+	// Admin bot debug view (b2u_botdebug): the loop ends with the round.
+	self back2uo\bots\_back2uo_botdebug::back2uo_botdebug_restart();
 
-	thread back2uo\hud\_back2uo_teamscore::back2uo_teamscore_update();
+	// Shared team score panel (created once per map, visible for spectators too)
+	back2uo\hud\_back2uo_teamscore::back2uo_teamscore_start();
 
 	// Remove player-only HUD elements.
 	back2uo\hud\_back2uo_bloodfx::back2uo_clear_bloodfx();

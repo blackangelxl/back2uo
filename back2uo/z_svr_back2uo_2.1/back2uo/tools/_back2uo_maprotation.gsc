@@ -205,7 +205,7 @@ back2uo_getmaprotation(random, current, number)
 	lastexec = undefined;
 	lastjeep = undefined;
 	lasttank = undefined;
-	lastgt = level.back2uo_gametype;
+	lastgt = getcvar("g_gametype");	// maps before the first "gametype" token keep the current one
 
 	// Walk the tokens; keywords consume their value (i += 2).
 	for(i=0;i<temparr.size;)

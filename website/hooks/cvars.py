@@ -46,7 +46,8 @@ log = logging.getLogger("mkdocs.hooks.cvars")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CFG_PATH = os.path.join(ROOT, "back2uo", "back2uomod.cfg")
 I18N_DIR = os.path.join(ROOT, "website", "i18n")
-CFG_URL = "https://github.com/blackangelxl/back2uo/blob/feature/test-driven/back2uo/back2uomod.cfg"
+# Branch of the cfg link: set by .github/workflows/docs.yml to the branch being built
+CFG_URL = "https://github.com/blackangelxl/back2uo/blob/" + (os.environ.get("DOCS_BRANCH") or "main") + "/back2uo/back2uomod.cfg"
 
 # Language of the comments in back2uomod.cfg
 SOURCE_LANG = "en"

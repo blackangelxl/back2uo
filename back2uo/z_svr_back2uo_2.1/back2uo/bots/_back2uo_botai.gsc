@@ -19,8 +19,8 @@
 
 	Skill (cvar back2uo_testbots_skill -> level.back2uo_testbots_skill), see bot_skill():
 		1 easy, 2 normal, 3 hard: reaction time, aim error and turn speed.
-	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots ignore
-	enemies and only walk the map. Both can be changed live with the admin commands
+	Attacks (cvar back2uo_testbots_attack -> level.back2uo_testbots_attack): 0 = bots do not
+	shoot and only walk the map, but still melee an enemy that comes within reach. Both can be changed live with the admin commands
 	b2u_botskill / b2u_botattack (_back2uo_admin.gsc); b2u_botjoin adds bots.
 
 	State per bot: self.b2ubot (struct), reset on every spawn.
@@ -52,6 +52,7 @@ back2uo_bot_spawned()
 
 	for(;;)
 	{
+		bot_check_weapon();
 		bot_find_enemy();
 
 		if(isdefined(self.b2ubot.enemy))
@@ -113,7 +114,7 @@ back2uo_bot_setskill(skilllevel)
 back2uo_bot_setattack
 
 Turns the attacks of all bots on or off. Off: bots drop their enemy in the next frame and
-only walk the map (see bot_find_enemy).
+only walk the map, but melee an enemy within reach (see bot_find_enemy).
 Params: on - 1 attack, 0 only walk
 =============
 */
@@ -168,6 +169,74 @@ bot_init()
 	self.b2ubot.unstuckuntil = 0;
 	self.b2ubot.waituntil = 0;
 	self.b2ubot.avoid = [];		// node id -> gettime() until which the bot does not start a path there
+
+	// Weapon in the hand, see bot_hold_weapon / bot_check_weapon
+	self.b2ubot.spawntime = gettime();
+	self.b2ubot.noweaponsince = 0;
+	self.b2ubot.noweaponlogged = false;
+
+	bot_hold_weapon();
+}
+
+/*
+=============
+bot_hold_weapon
+
+Tells zk_libcod which weapon the bot holds: the primary weapon, else the second one.
+A player's client names its chosen weapon in every input, so the engine raises it again
+whenever the weapon in the hand is lost for a moment. zk_libcod sends the weapon set with
+switchToWeapon for a bot, else the weapon in the hand (ps->weapon): once that has become
+"none", the bot would never draw a weapon again (the slots stay full, getCurrentWeapon
+returns "none"). switchToWeapon on a bot only stores that weapon, it is not reset on spawn,
+so this runs on every spawn.
+Returns: the weapon, undefined if both slots are empty
+=============
+*/
+bot_hold_weapon()
+{
+	weapon = self getWeaponSlotWeapon("primary");
+	if(weapon == "none") weapon = self getWeaponSlotWeapon("primaryb");
+	if(weapon == "none") return undefined;
+
+	self switchToWeapon(weapon);
+
+	return weapon;
+}
+
+/*
+=============
+bot_check_weapon
+
+Safety net for bot_hold_weapon: no weapon in the hand for a second (not on a ladder or while
+mantling) sets the weapon again, once a second. The first time in a life is logged
+(bot/noweapon) with the state of the bot, to find what took the weapon away.
+=============
+*/
+bot_check_weapon()
+{
+	if(self getCurrentWeapon() != "none" || self back2uo\_back2uo_libcod::back2uo_libcod_isonladder() || self back2uo\_back2uo_libcod::back2uo_libcod_ismantling())
+	{
+		self.b2ubot.noweaponsince = 0;
+		return;
+	}
+
+	if(!self.b2ubot.noweaponsince)
+	{
+		self.b2ubot.noweaponsince = gettime();
+		return;
+	}
+
+	if(gettime() - self.b2ubot.noweaponsince < 1000) return;
+	self.b2ubot.noweaponsince = gettime();
+
+	weapon = bot_hold_weapon();
+
+	if(self.b2ubot.noweaponlogged) return;
+	self.b2ubot.noweaponlogged = true;
+
+	if(!isdefined(weapon)) weapon = "none";
+
+	back2uo\_back2uo_cvars::back2uo_logevent("bot", "noweapon", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " switchto=" + weapon + " primary=" + self getWeaponSlotWeapon("primary") + " primaryb=" + self getWeaponSlotWeapon("primaryb") + " alive=" + ((gettime() - self.b2ubot.spawntime) / 1000) + " stance=" + self.b2ubot.stance + " melee=" + self.b2ubot.meleeing + " enemy=" + isdefined(self.b2ubot.enemy) + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
 }
 
 /*
@@ -236,10 +305,25 @@ of view and sight are checked here, the sight trace only for a new nearest candi
 */
 bot_find_enemy()
 {
-	// Attacks off (back2uo_testbots_attack / admin b2u_botattack): drop the enemy at once, only walk
-	if(isdefined(level.back2uo_testbots_attack) && !level.back2uo_testbots_attack)
+	// Attacks off (back2uo_testbots_attack / admin b2u_botattack): no shooting, only walk; an
+	// enemy within reach is still taken as enemy, bot_combat then only melees it
+	if(!bot_attacks())
 	{
-		if(isdefined(self.b2ubot.enemy))
+		self.b2ubot.lastseenpos = undefined;
+
+		close = bot_close_enemy();
+
+		if(isdefined(close))
+		{
+			if(!isdefined(self.b2ubot.enemy) || close != self.b2ubot.enemy)
+			{
+				self.b2ubot.enemy = close;
+				self.b2ubot.enemysince = gettime();
+				self.b2ubot.nextaimerror = 0;
+				self.b2ubot.path = undefined;
+			}
+		}
+		else if(isdefined(self.b2ubot.enemy))
 		{
 			self.b2ubot.enemy = undefined;
 			self.b2ubot.path = undefined;
@@ -250,7 +334,6 @@ bot_find_enemy()
 			self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(0, 0);
 		}
 
-		self.b2ubot.lastseenpos = undefined;
 		return;
 	}
 
@@ -313,6 +396,54 @@ bot_find_enemy()
 		bot_zoom(false);
 		self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(0, 0);
 	}
+}
+
+/*
+=============
+bot_attacks
+
+Returns false while the attacks of the bots are off (back2uo_testbots_attack / b2u_botattack).
+=============
+*/
+bot_attacks()
+{
+	return !isdefined(level.back2uo_testbots_attack) || level.back2uo_testbots_attack;
+}
+
+/*
+=============
+bot_close_enemy
+
+Returns the nearest living enemy within 100 units that the bot can see, or undefined. Used while
+the attacks are off: such an enemy still gets the melee.
+=============
+*/
+bot_close_enemy()
+{
+	eye = self back2uo\_back2uo_libcod::back2uo_libcod_getvieworigin();
+
+	best = undefined;
+	bestdist = 100 * 100;
+
+	players = back2uo\_back2uo_libcod::back2uo_libcod_getplayersbyvieworigininrange(eye, bestdist, bot_enemy_teamid());
+
+	for(i = 0; i < players.size; i++)
+	{
+		player = players[i];
+
+		if(player == self) continue;
+
+		target = bot_aimpoint(player);
+		dist = distancesquared(eye, target);
+
+		if(dist > bestdist) continue;
+		if(!sighttracepassed(eye, target, false, self)) continue;
+
+		best = player;
+		bestdist = dist;
+	}
+
+	return best;
 }
 
 /*
@@ -388,6 +519,20 @@ bot_combat()
 	}
 
 	offaim = bot_turn(vectortoangles(target + self.b2ubot.aimerror - eye), skill.turnspeed);
+
+	// Attacks off: no shooting, only step up to the enemy and melee it
+	if(!bot_attacks())
+	{
+		bot_fire(false);
+		bot_zoom(false);
+		bot_melee(bot_inmeleerange(dist, offaim));
+
+		forwardmove = 0;
+		if(dist > 50) forwardmove = 127;
+
+		self back2uo\_back2uo_libcod::back2uo_libcod_setwalkvalues(forwardmove, 0);
+		return;
+	}
 
 	weapon = self getCurrentWeapon();
 	kind = bot_weaponkind(weapon);
@@ -747,8 +892,10 @@ bot_navigate()
 bot_plan
 
 Plans a path from the nearest visible waypoint to a goal: the last seen enemy position
-(within 10 seconds), else a random waypoint. Tries 5 goals, as some maps have waypoints
-that cannot reach each other.
+(within 10 seconds), else a random waypoint. Only goals in the same part of the waypoint
+graph count (some maps have islands of waypoints); up to 5 are tried. Without a path the
+bot waits a moment and does not start at that node again for a while, so it does not plan
+again every frame.
 Called on: self = bot (threaded)
 =============
 */
@@ -762,18 +909,39 @@ bot_plan()
 	self.b2ubot.planning = true;
 
 	start = bot_start_node();
-	path = undefined;
+	goals = [];
 
-	for(attempt = 0; attempt < 5 && !isdefined(path); attempt++)
+	if(isdefined(self.b2ubot.lastseenpos) && gettime() - self.b2ubot.lastseentime < 10000)
 	{
-		if(attempt == 0 &&isdefined(self.b2ubot.lastseenpos) && gettime() - self.b2ubot.lastseentime < 10000)
-			goal = back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(self.b2ubot.lastseenpos);
-		else
-			goal = randomint(level.back2uo_wp_count);
+		goal = back2uo\bots\_back2uo_waypoints::back2uo_wp_closest(self.b2ubot.lastseenpos);
+		if(goal != start && back2uo\bots\_back2uo_waypoints::back2uo_wp_connected(start, goal)) goals[goals.size] = goal;
+	}
 
-		if(goal == start) continue;
+	// Random goals: a few draws each, as small parts rarely hit
+	for(tries = 0; tries < 20 && goals.size < 5; tries++)
+	{
+		goal = randomint(level.back2uo_wp_count);
+		if(goal != start && back2uo\bots\_back2uo_waypoints::back2uo_wp_connected(start, goal)) goals[goals.size] = goal;
+	}
 
-		path = back2uo\bots\_back2uo_waypoints::back2uo_wp_path(start, goal);
+	path = undefined;
+	if(goals.size)
+	{
+		request = spawnstruct();
+		request thread back2uo\bots\_back2uo_waypoints::back2uo_wp_path_request(start, goals);
+
+		// Polled, not waittill: with the zk_libcod graph the request is done before this line
+		for(waited = 0; !isdefined(request.finished) && waited < 200; waited++)
+			wait .05;
+
+		path = request.path;
+	}
+
+	if(!isdefined(path))
+	{
+		// Island or dead end: start elsewhere next time, and not right away
+		self.b2ubot.avoid[start] = gettime() + 15000;
+		self.b2ubot.waituntil = gettime() + 1000 + randomint(1000);
 	}
 
 	self.b2ubot.path = path;

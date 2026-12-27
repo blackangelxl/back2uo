@@ -1,0 +1,22 @@
+# Local development, merged over docker-compose.raw.yml: LAN server with cheats on and
+# PunkBuster off.
+#
+# docker compose does not load this file on its own; name both files:
+#     docker compose --env-file ../.env -f docker-compose.raw.yml -f docker-compose.raw.override.yml up -d
+# tools/test.py --server raw does that. Do not copy this file to the public host.
+services:
+  cod2_server:
+    # command is replaced as a whole, not merged: same list as docker-compose.raw.yml,
+    # with dedicated 1 (LAN, not reported to the master server), sv_cheats 1 and sv_punkbuster 0.
+    command:
+      [
+        "+set", "fs_game", "back2uo",
+        "+set", "dedicated", "1",
+        "+set", "com_hunkMegs", "512",
+        "+set", "loc_language", "2",
+        "+set", "net_port", "28970",
+        "+set", "net_ip", "0.0.0.0",
+        "+set", "sv_cheats", "1",
+        "+set", "sv_punkbuster", "0",
+        "+exec", "cod2server.cfg"
+      ]

@@ -1,25 +1,31 @@
 /*
 	Back2Uo v2.1 - Team score panel: team icons, team scores and alive/dead counts per team.
 
-	Part of the per-player HUD (split from the former _back2uo_hudfx.gsc). Called from
-	_back2uo_player.gsc on spawn, damage and death.
-	Update threads end on level "back2uo_killthreads" and player "disconnect" or
-	"back2uo_life_end" (see _back2uo_events.gsc).
+	One shared panel for all players: 12 level HUD elements (newHudElem) are created once per
+	map and updated by one level loop. Everything on the panel is identical for every player
+	(upper row always allies, lower row always axis), so no per-player elements and no
+	per-player update loops are needed. The number of elements does not grow with the
+	number of players.
+	Started once from _back2uo_player.gsc (on spawn and on switch to spectator, repeated calls
+	do nothing). The update loop ends on level "back2uo_killthreads" (see _back2uo_events.gsc).
 */
 
 /*
 =============
-back2uo_teamscore_draw
+back2uo_teamscore_start
 
-Creates the team score panel for team gametypes: one row per team with flag icon,
-team score and the number of alive/dead players ("alive | dead").
-The upper row is always allies and the lower row always axis, independent of the player's team.
-Called on: self = player
+Creates the team score panel for team gametypes (one row per team with flag icon, team score
+and the number of alive/dead players "alive | dead") and starts the update loop. Only the
+first call per map does anything.
+Called on: self = player (not used), level state only
 =============
 */
-back2uo_teamscore_draw()
+back2uo_teamscore_start()
 {
 	if(!game["back2uo_teamscore_enable"] || getcvar("g_gametype") == "dm") return;
+
+	if(isdefined(level.back2uo_teamscore_started)) return;
+	level.back2uo_teamscore_started = true;
 
 	back2uo\_back2uo_cvars::back2uo_logprint("Team Score", "Run");
 
@@ -42,254 +48,126 @@ back2uo_teamscore_draw()
 	assert(game["axis"] == "german");
 	game["hudicon_axis"] = "gfx/custom/back2uo_flag_german.tga";
 
-	// Allied flag icon (upper row)
-	if(!isdefined(self.hud_teamicon))
-	{
-		self.hud_teamicon = newClientHudElem(self);
-		self.hud_teamicon.horzAlign = "left";
-		self.hud_teamicon.vertAlign = "top";
-		self.hud_teamicon.x = 12;
-		self.hud_teamicon.y = 42;
-		self.hud_teamicon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_teamicon.archived = true;
-		self.hud_teamicon setShader(game["hudicon_allies"], 48, 24);
-	}
-
-	// Allied team score
-	if(!isdefined(self.hud_teamscore))
-	{
-		self.hud_teamscore = newClientHudElem(self);
-		self.hud_teamscore.horzAlign = "left";
-		self.hud_teamscore.vertAlign = "top";
-		self.hud_teamscore.x = 65;
-		self.hud_teamscore.y = 40;
-		self.hud_teamscore.font = "default";
-		self.hud_teamscore.fontscale = 2;
-		self.hud_teamscore.alpha = level.back2uo_hudscore_alpha;
-		self.hud_teamscore.archived = true;
-	}
-
-	// Axis flag icon (lower row)
-	if(!isdefined(self.hud_enemyicon))
-	{
-		self.hud_enemyicon = newClientHudElem(self);
-		self.hud_enemyicon.horzAlign = "left";
-		self.hud_enemyicon.vertAlign = "top";
-		self.hud_enemyicon.x = 12;
-		self.hud_enemyicon.y = 75;
-		self.hud_enemyicon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_enemyicon.archived = true;
-		self.hud_enemyicon setShader(game["hudicon_axis"], 48, 24);
-	}
-
-	// Axis team score
-	if(!isdefined(self.hud_enemyscore))
-	{
-		self.hud_enemyscore = newClientHudElem(self);
-		self.hud_enemyscore.horzAlign = "left";
-		self.hud_enemyscore.vertAlign = "top";
-		self.hud_enemyscore.x = 65;
-		self.hud_enemyscore.y = 73;
-		self.hud_enemyscore.font = "default";
-		self.hud_enemyscore.fontscale = 2;
-		self.hud_enemyscore.alpha = level.back2uo_hudscore_alpha;
-		self.hud_enemyscore.archived = true;
-	}
-
 	// Column header icons: alive and dead
-	if(!isDefined(self.hud_lifeicon))
-	{
-		self.hud_lifeicon = newClientHudElem(self);
-		self.hud_lifeicon.horzAlign = "left";
-		self.hud_lifeicon.vertAlign = "top";
-		self.hud_lifeicon.x = 10;
-		self.hud_lifeicon.y = 21;
-		self.hud_lifeicon.archived = true;
-		self.hud_lifeicon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_lifeicon setShader("gfx/custom/back2uo_liveicon.tga", 26, 24);
-	}
+	level.back2uo_ts_lifeicon = back2uo_teamscore_icon(10, 21, "gfx/custom/back2uo_liveicon.tga", 26, 24);
+	level.back2uo_ts_deathicon = back2uo_teamscore_icon(35, 21, "gfx/custom/back2uo_deadicon.tga", 26, 24);
 
-	if(!isDefined(self.hud_deathicon))
-	{
-		self.hud_deathicon = newClientHudElem(self);
-		self.hud_deathicon.horzAlign = "left";
-		self.hud_deathicon.vertAlign = "top";
-		self.hud_deathicon.x = 35;
-		self.hud_deathicon.y = 21;
-		self.hud_deathicon.archived = true;
-		self.hud_deathicon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_deathicon setShader("gfx/custom/back2uo_deadicon.tga", 26, 24);
-	}
+	// Allied row (upper): flag icon, team score, alive | dead
+	level.back2uo_ts_alliesicon = back2uo_teamscore_icon(12, 42, game["hudicon_allies"], 48, 24);
+	level.back2uo_ts_alliesscore = back2uo_teamscore_text(65, 40, 2);
+	level.back2uo_ts_alliesalive = back2uo_teamscore_text(19, 62, 1);
+	level.back2uo_ts_alliescut = back2uo_teamscore_text(34, 62, 1);
+	level.back2uo_ts_alliescut setText(level.cuticon);
+	level.back2uo_ts_alliesdead = back2uo_teamscore_text(45, 62, 1);
 
-	// Separator characters between the alive and dead counts
-	if(!isDefined(self.hud_teamcuticon))
-	{
-		self.hud_teamcuticon = newClientHudElem(self);
-		self.hud_teamcuticon.horzAlign = "left";
-		self.hud_teamcuticon.vertAlign = "top";
-		self.hud_teamcuticon.x = 34;
-		self.hud_teamcuticon.y = 62;
-		self.hud_teamcuticon.font = "default";
-		self.hud_teamcuticon.fontscale = 1;
-		self.hud_teamcuticon.archived = true;
-		self.hud_teamcuticon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_teamcuticon setText(level.cuticon);
-	}
+	// Axis row (lower)
+	level.back2uo_ts_axisicon = back2uo_teamscore_icon(12, 75, game["hudicon_axis"], 48, 24);
+	level.back2uo_ts_axisscore = back2uo_teamscore_text(65, 73, 2);
+	level.back2uo_ts_axisalive = back2uo_teamscore_text(19, 95, 1);
+	level.back2uo_ts_axiscut = back2uo_teamscore_text(34, 95, 1);
+	level.back2uo_ts_axiscut setText(level.cuticon);
+	level.back2uo_ts_axisdead = back2uo_teamscore_text(45, 95, 1);
 
-	if(!isDefined(self.hud_enemycuticon))
-	{
-		self.hud_enemycuticon = newClientHudElem(self);
-		self.hud_enemycuticon.horzAlign = "left";
-		self.hud_enemycuticon.vertAlign = "top";
-		self.hud_enemycuticon.x = 34;
-		self.hud_enemycuticon.y = 95;
-		self.hud_enemycuticon.font = "default";
-		self.hud_enemycuticon.fontscale = 1;
-		self.hud_enemycuticon.archived = true;
-		self.hud_enemycuticon.alpha = level.back2uo_hudscore_alpha;
-		self.hud_enemycuticon setText(level.cuticon);
-	}
+	thread back2uo_teamscore_update();
+}
 
-	// Allies alive count
-	if(!isDefined(self.hud_teamlife))
-	{
-		self.hud_teamlife = newClientHudElem(self);
-		self.hud_teamlife.horzAlign = "left";
-		self.hud_teamlife.vertAlign = "top";
-		self.hud_teamlife.x = 19;
-		self.hud_teamlife.y = 62;
-		self.hud_teamlife.font = "default";
-		self.hud_teamlife.fontscale = 1;
-		self.hud_teamlife.archived = true;
-		self.hud_teamlife.alpha = level.back2uo_hudscore_alpha;
-		self.hud_teamlife setValue(0);
-	}
+/*
+=============
+back2uo_teamscore_icon
 
-	// Allies dead count
-	if(!isDefined(self.hud_teamdeath))
-	{
-		self.hud_teamdeath = newClientHudElem(self);
-		self.hud_teamdeath.horzAlign = "left";
-		self.hud_teamdeath.vertAlign = "top";
-		self.hud_teamdeath.x = 45;
-		self.hud_teamdeath.y = 62;
-		self.hud_teamdeath.font = "default";
-		self.hud_teamdeath.fontscale = 1;
-		self.hud_teamdeath.archived = true;
-		self.hud_teamdeath.alpha = level.back2uo_hudscore_alpha;
-		self.hud_teamdeath setValue(0);
-	}
+Creates one shared (all players) icon element of the panel.
+Called on: level
+=============
+*/
+back2uo_teamscore_icon(x, y, shader, width, height)
+{
+	hud = newHudElem();
+	hud.horzAlign = "left";
+	hud.vertAlign = "top";
+	hud.x = x;
+	hud.y = y;
+	hud.alpha = level.back2uo_hudscore_alpha;
+	hud.archived = true;
+	hud setShader(shader, width, height);
 
-	// Axis alive count
-	if(!isDefined(self.hud_enemylife))
-	{
-		self.hud_enemylife = newClientHudElem(self);
-		self.hud_enemylife.horzAlign = "left";
-		self.hud_enemylife.vertAlign = "top";
-		self.hud_enemylife.x = 19;
-		self.hud_enemylife.y = 95;
-		self.hud_enemylife.font = "default";
-		self.hud_enemylife.fontscale = 1;
-		self.hud_enemylife.archived = true;
-		self.hud_enemylife.alpha = level.back2uo_hudscore_alpha;
-		self.hud_enemylife setValue(0);
-	}
+	return hud;
+}
 
-	// Axis dead count
-	if(!isDefined(self.hud_enemydeath))
-	{
-		self.hud_enemydeath = newClientHudElem(self);
-		self.hud_enemydeath.horzAlign = "left";
-		self.hud_enemydeath.vertAlign = "top";
-		self.hud_enemydeath.x = 45;
-		self.hud_enemydeath.y = 95;
-		self.hud_enemydeath.font = "default";
-		self.hud_enemydeath.fontscale = 1;
-		self.hud_enemydeath.archived = true;
-		self.hud_enemydeath.alpha = level.back2uo_hudscore_alpha;
-		self.hud_enemydeath setValue(0);
-	}
+/*
+=============
+back2uo_teamscore_text
+
+Creates one shared (all players) number/text element of the panel.
+Called on: level
+=============
+*/
+back2uo_teamscore_text(x, y, fontscale)
+{
+	hud = newHudElem();
+	hud.horzAlign = "left";
+	hud.vertAlign = "top";
+	hud.x = x;
+	hud.y = y;
+	hud.font = "default";
+	hud.fontscale = fontscale;
+	hud.alpha = level.back2uo_hudscore_alpha;
+	hud.archived = true;
+	hud setValue(0);
+
+	return hud;
 }
 
 /*
 =============
 back2uo_teamscore_update
 
-Every 0.1 seconds recounts alive and dead players per team and refreshes the
-team score panel. Team scores are written to every player's panel, the alive/dead
-counts only to this player's panel.
-Called on: self = player
+Every 0.1 seconds recounts alive and dead players per team and refreshes the panel.
+Called on: level
 =============
 */
 back2uo_teamscore_update()
 {
-	if(!game["back2uo_teamscore_enable"] || getcvar("g_gametype") == "dm") return;
-
-	back2uo\_back2uo_cvars::back2uo_logprint("Team Score", "Update");
-
-	// Only one update loop per player, even if a "back2uo_life_end" was missed (the loop is
-	// started on spawn and on every switch to spectator).
-	self notify("back2uo_teamscore_update");
-	self endon("back2uo_teamscore_update");
-
-	self endon("disconnect");
-	self endon("back2uo_life_end");
+	level endon("back2uo_killthreads");
 
 	for(;;)
 	{
-		if(game["back2uo_teamscore_enable"] && getcvar("g_gametype") != "dm")
+		back2uo_teamscore_count();
+
+		alliedscore = level.back2uo_teamscore_allies;
+		axisscore = level.back2uo_teamscore_axis;
+
+		back2uo_teamscore_setvalue(level.back2uo_ts_alliesscore, alliedscore);
+		back2uo_teamscore_setvalue(level.back2uo_ts_axisscore, axisscore);
+
+		back2uo_teamscore_setvalue(level.back2uo_ts_alliesalive, level.back2uo_teamscore_allies_alive);
+		back2uo_teamscore_setvalue(level.back2uo_ts_alliesdead, level.back2uo_teamscore_allies_dead);
+
+		back2uo_teamscore_setvalue(level.back2uo_ts_axisalive, level.back2uo_teamscore_axis_alive);
+		back2uo_teamscore_setvalue(level.back2uo_ts_axisdead, level.back2uo_teamscore_axis_dead);
+
+		// Log team score changes.
+		if(back2uo\_back2uo_cvars::back2uo_logactive())
 		{
-			// Count once per server frame for all player loops; walking every player from
-			// every player's loop is O(n^2) and trips the "potential infinite loop" limit.
-			if(!isdefined(level.back2uo_teamscore_time) || level.back2uo_teamscore_time != gettime())
+			if(!isdefined(level.back2uo_log_teamscore_allies) || level.back2uo_log_teamscore_allies != alliedscore || level.back2uo_log_teamscore_axis != axisscore)
 			{
-				back2uo_teamscore_count();
-			}
+				level.back2uo_log_teamscore_allies = alliedscore;
+				level.back2uo_log_teamscore_axis = axisscore;
 
-			alliedscore = level.back2uo_teamscore_allies;
-			axisscore = level.back2uo_teamscore_axis;
+				leader = "tie";
+				if(alliedscore > axisscore) leader = "allies";
+				else if(axisscore > alliedscore) leader = "axis";
 
-			if(isdefined(self.hud_teamscore) && isdefined(self.hud_enemyscore))
-			{
-				self back2uo_teamscore_setvalue(self.hud_teamscore, alliedscore);
-				self back2uo_teamscore_setvalue(self.hud_enemyscore, axisscore);
-			}
+				back2uo\_back2uo_cvars::back2uo_logevent("teamscore", "score", "allies=" + alliedscore + " axis=" + axisscore + " leader=" + leader + " allies_alive=" + level.back2uo_teamscore_allies_alive + " allies_dead=" + level.back2uo_teamscore_allies_dead + " axis_alive=" + level.back2uo_teamscore_axis_alive + " axis_dead=" + level.back2uo_teamscore_axis_dead);
 
-			if(isdefined(self.hud_teamlife) && isdefined(self.hud_enemylife))
-			{
-				// Allies
-				self back2uo_teamscore_setvalue(self.hud_teamlife, level.back2uo_teamscore_allies_alive);
-				self back2uo_teamscore_setvalue(self.hud_teamdeath, level.back2uo_teamscore_allies_dead);
-
-				// Axis
-				self back2uo_teamscore_setvalue(self.hud_enemylife, level.back2uo_teamscore_axis_alive);
-				self back2uo_teamscore_setvalue(self.hud_enemydeath, level.back2uo_teamscore_axis_dead);
-			}
-
-			// Log team score changes once per level (all player loops see the same values).
-			if(back2uo\_back2uo_cvars::back2uo_logactive())
-			{
-				if(!isdefined(level.back2uo_log_teamscore_allies) || level.back2uo_log_teamscore_allies != alliedscore || level.back2uo_log_teamscore_axis != axisscore)
+				// Leading team switched (a tie in between does not count as a switch).
+				if(leader != "tie")
 				{
-					level.back2uo_log_teamscore_allies = alliedscore;
-					level.back2uo_log_teamscore_axis = axisscore;
-
-					leader = "tie";
-					if(alliedscore > axisscore) leader = "allies";
-					else if(axisscore > alliedscore) leader = "axis";
-
-					back2uo\_back2uo_cvars::back2uo_logevent("teamscore", "score", "allies=" + alliedscore + " axis=" + axisscore + " leader=" + leader + " allies_alive=" + level.back2uo_teamscore_allies_alive + " allies_dead=" + level.back2uo_teamscore_allies_dead + " axis_alive=" + level.back2uo_teamscore_axis_alive + " axis_dead=" + level.back2uo_teamscore_axis_dead);
-
-					// Leading team switched (a tie in between does not count as a switch).
-					if(leader != "tie")
+					if(isdefined(level.back2uo_log_teamscore_leader) && level.back2uo_log_teamscore_leader != leader)
 					{
-						if(isdefined(level.back2uo_log_teamscore_leader) && level.back2uo_log_teamscore_leader != leader)
-						{
-							back2uo\_back2uo_cvars::back2uo_logevent("teamscore", "leadchange", "leader=" + leader + " allies=" + alliedscore + " axis=" + axisscore);
-						}
-
-						level.back2uo_log_teamscore_leader = leader;
+						back2uo\_back2uo_cvars::back2uo_logevent("teamscore", "leadchange", "leader=" + leader + " allies=" + alliedscore + " axis=" + axisscore);
 					}
+
+					level.back2uo_log_teamscore_leader = leader;
 				}
 			}
 		}
@@ -303,13 +181,12 @@ back2uo_teamscore_update()
 back2uo_teamscore_count
 
 Counts alive and dead players per team and caches them together with the team
-scores on level for the current server frame.
+scores on level.
 Called on: level
 =============
 */
 back2uo_teamscore_count()
 {
-	level.back2uo_teamscore_time = gettime();
 	level.back2uo_teamscore_allies = getTeamScore("allies");
 	level.back2uo_teamscore_axis = getTeamScore("axis");
 
@@ -349,7 +226,7 @@ back2uo_teamscore_setvalue
 
 Sets a hud element value only when it changed, to avoid resending unchanged
 values every tick.
-Called on: self = player
+Called on: level
 =============
 */
 back2uo_teamscore_setvalue(hud, value)
@@ -358,50 +235,4 @@ back2uo_teamscore_setvalue(hud, value)
 
 	hud.back2uo_value = value;
 	hud setValue(value);
-}
-
-/*
-=============
-back2uo_teamscore_clear
-
-Destroys all team score panel elements.
-Called on: self = player
-=============
-*/
-back2uo_teamscore_clear()
-{
-	if(!game["back2uo_teamscore_enable"] || getcvar("g_gametype") == "dm") return;
-
-	back2uo\_back2uo_cvars::back2uo_logprint("Team Score", "Clear");
-
-	if(isDefined(self.hud_lifeicon))
-		self.hud_lifeicon destroy();
-	if(isDefined(self.hud_deathicon))
-		self.hud_deathicon destroy();
-	if(isDefined(self.hud_teamcuticon))
-		self.hud_teamcuticon destroy();
-	if(isDefined(self.hud_enemycuticon))
-		self.hud_enemycuticon destroy();
-
-	// Allies
-	if(isDefined(self.hud_teamicon))
-		self.hud_teamicon destroy();
-	if(isDefined(self.hud_teamscore))
-		self.hud_teamscore destroy();
-
-	if(isDefined(self.hud_teamlife))
-		self.hud_teamlife destroy();
-	if(isDefined(self.hud_teamdeath))
-		self.hud_teamdeath destroy();
-
-	// Axis
-	if(isDefined(self.hud_enemyicon))
-		self.hud_enemyicon destroy();
-	if(isDefined(self.hud_enemyscore))
-		self.hud_enemyscore destroy();
-
-	if(isDefined(self.hud_enemylife))
-		self.hud_enemylife destroy();
-	if(isDefined(self.hud_enemydeath))
-		self.hud_enemydeath destroy();
 }

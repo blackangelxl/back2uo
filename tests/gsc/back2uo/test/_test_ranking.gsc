@@ -19,6 +19,7 @@ run()
 	test_getrank_extra();
 	test_loadout_cvars();
 	test_binocular_rankblocked();
+	test_binocular_icon_value();
 }
 
 /*
@@ -90,6 +91,7 @@ test_loadout_cvars()
 		back2uo\test\_assert::assert_eq("rank" + i + " pistolmags", level.back2uo_rank_pistolmags[i], getcvarint("back2uo_rank" + i + "_pistolmags"));
 		back2uo\test\_assert::assert_eq("rank" + i + " frags", level.back2uo_rank_frags[i], getcvarint("back2uo_rank" + i + "_frags"));
 		back2uo\test\_assert::assert_eq("rank" + i + " smokes", level.back2uo_rank_smokes[i], getcvarint("back2uo_rank" + i + "_smokes"));
+		back2uo\test\_assert::assert_eq("rank" + i + " satchels", level.back2uo_rank_satchels[i], getcvarint("back2uo_rank" + i + "_satchels"));
 	}
 }
 
@@ -147,6 +149,42 @@ test_binocular_rankblocked()
 	back2uo\test\_assert::assert_eq("bino not allowed free", s back2uo\hud\_back2uo_binocular::back2uo_binocular_rankblocked(1, false), false);
 
 	level.back2uo_binocular_onrank = saved_onrank;
+	level.back2uo_binocular_allow = saved_allow;
+	game["back2uo_artilleryfx_enable"] = saved_art;
+}
+
+/*
+=============
+test_binocular_icon_value
+
+back2uo_binocular_icon_value(): hidden while locked (only with zk_libcod) or not allowed,
+otherwise "1" with an unused artillery strike, else "0".
+=============
+*/
+test_binocular_icon_value()
+{
+	saved_allow = level.back2uo_binocular_allow;
+	saved_art = game["back2uo_artilleryfx_enable"];
+
+	level.back2uo_binocular_allow = 1;
+	game["back2uo_artilleryfx_enable"] = 1;
+
+	s = spawnstruct();
+	s.pers = [];
+	locked = "0";
+	if(back2uo\_back2uo_libcod::back2uo_libcod_active()) locked = "";
+	back2uo\test\_assert::assert_eq("bino icon locked", s back2uo\hud\_back2uo_binocular::back2uo_binocular_icon_value(true), locked);
+	back2uo\test\_assert::assert_eq("bino icon no artillery", s back2uo\hud\_back2uo_binocular::back2uo_binocular_icon_value(false), "0");
+
+	s.pers["artillery_save"] = true;
+	back2uo\test\_assert::assert_eq("bino icon artillery", s back2uo\hud\_back2uo_binocular::back2uo_binocular_icon_value(false), "1");
+
+	game["back2uo_artilleryfx_enable"] = 0;
+	back2uo\test\_assert::assert_eq("bino icon artillery off", s back2uo\hud\_back2uo_binocular::back2uo_binocular_icon_value(false), "0");
+
+	level.back2uo_binocular_allow = 0;
+	back2uo\test\_assert::assert_eq("bino icon not allowed", s back2uo\hud\_back2uo_binocular::back2uo_binocular_icon_value(false), "");
+
 	level.back2uo_binocular_allow = saved_allow;
 	game["back2uo_artilleryfx_enable"] = saved_art;
 }

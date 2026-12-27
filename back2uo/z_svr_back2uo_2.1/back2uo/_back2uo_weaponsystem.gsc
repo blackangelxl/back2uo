@@ -485,7 +485,7 @@ back2uo_snipershotgun_limiter()
 =============
 back2uo_weaponpickup
 
-Handles one dropped weapon. All players inside a 100 unit trigger_radius are checked every
+Handles one dropped weapon. All players within reach (back2uo_pickup_inreach) are checked every
 0.1 seconds; within 60 units a player who does not carry this weapon sees the pickup icon (client cvar
 back2uo_ui_weaponpickup_object) and can swap it in with the use key. A player who already
 holds the same weapon gets its ammo added instead. Ends when the weapon model is deleted
@@ -519,19 +519,16 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		back2uo\_back2uo_cvars::back2uo_logevent("weapon", "drop", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " weapon=" + weapon + " clip=" + clipammo + " ammo=" + slotammo + " maxammo=" + maxammo + " slot=" + slot + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(origin));
 	}
 
-	// trigger_radius: spawnflags 0, radius 100, height 100.
-	trigger = spawn("trigger_radius", origin, 0, 100, 100);
-
 	// Players that target this weapon (other.weapon_origin == origin) after the last pass.
 	targets = [];
 
-	// Every player in the trigger is handled each pass (a trigger waittill only returns one player).
+	// Every player within reach is handled each pass.
 	while(isdefined(object))
 	{
 		wait 0.1;
 
 		// Only players near the weapon: zk_libcod filters in C++, without it a script loop.
-		// 200 units around the eye cover the whole trigger cylinder (radius 100, height 100).
+		// 200 units around the eye cover the whole reach cylinder (radius 100, height 100).
 		players = back2uo\_back2uo_libcod::back2uo_libcod_getplayersbyvieworigininrange(origin, 200 * 200, undefined);
 		touching = [];
 
@@ -539,7 +536,7 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		{
 			other = players[i];
 
-			if(!(other istouching(trigger)) || other.sessionstate != "playing") continue;
+			if(other.sessionstate != "playing" || !back2uo_pickup_inreach(other.origin, origin)) continue;
 
 			touching[touching.size] = other;
 
@@ -551,7 +548,7 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 			}
 		}
 
-		// Left the trigger, died, spectating or disconnected: release this weapon as pickup target.
+		// Out of reach, died, spectating or disconnected: release this weapon as pickup target.
 		for(i = 0; i < targets.size; i++)
 		{
 			if(isdefined(targets[i]) && back2uo_pickup_istarget(targets[i].weapon_origin, origin) && !back2uo_pickup_inlist(touching, targets[i]))
@@ -572,8 +569,28 @@ back2uo_weaponpickup(weapon, clipammo, slotammo, object, origin, slotmaxammo, cu
 		if(isdefined(targets[i]) && back2uo_pickup_istarget(targets[i].weapon_origin, origin))
 			targets[i] back2uo_weaponpickup_release();
 	}
+}
 
-	if(isdefined(trigger)) trigger delete();
+/*
+=============
+back2uo_pickup_inreach
+
+Returns true if a player at pos can reach the pickup at origin: the area of the former
+trigger_radius (radius 100, height 100 above origin), widened by the player's box (15 units to
+the side, 72 units high). Replaces the trigger, so a pickup is one entity, not two.
+Params: pos - player origin
+		origin - origin of the pickup
+=============
+*/
+back2uo_pickup_inreach(pos, origin)
+{
+	dz = pos[2] - origin[2];
+	if(dz > 100 || dz < -72) return false;
+
+	dx = pos[0] - origin[0];
+	dy = pos[1] - origin[1];
+
+	return (dx * dx + dy * dy <= 115 * 115);
 }
 
 /*
@@ -615,9 +632,9 @@ back2uo_pickup_inlist(list, player)
 =============
 back2uo_weaponpickup_player
 
-One pass of back2uo_weaponpickup for one player inside the trigger: shows or hides the pickup
+One pass of back2uo_weaponpickup for one player within reach: shows or hides the pickup
 icon, swaps the weapon in on a fresh use key press, or adds its ammo if the player holds the same weapon.
-Params: other - player inside the trigger
+Params: other - player within reach
 		weapon .. currentslot - see back2uo_weaponpickup
 		weaponinfo - result of back2uo_weaponpickup_icon(weapon)
 Returns: true if the player took the weapon or its ammo, otherwise false
@@ -694,8 +711,10 @@ back2uo_weaponpickup_player(other, weapon, clipammo, slotammo, object, origin, s
 		// Not while sprinting or busy (planting, defusing, on a turret).
 		if(isdefined(other.pers["sprinting"]) && other.pers["sprinting"] == false && other.back2uo_playerdo == "none")
 		{
+			// The hint text is created on first use (see back2uo_weaponpickup_hud_draw).
+			other back2uo\hud\_back2uo_weaponpickup::back2uo_weaponpickup_hud_draw();
 			if(isdefined(other.back2uo_weaponpickup)) other.back2uo_weaponpickup.alpha = 0.8;
-			other setClientCvar("back2uo_ui_weaponpickup_object", weaponinfo[1]);
+			other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", weaponinfo[1]);
 
 			// Lock this weapon as the player's pickup target.
 			other.weapon_origin = origin;
@@ -703,7 +722,7 @@ back2uo_weaponpickup_player(other, weapon, clipammo, slotammo, object, origin, s
 		else
 		{
 			if(isdefined(other.back2uo_weaponpickup)) other.back2uo_weaponpickup.alpha = 0;
-			other setClientCvar("back2uo_ui_weaponpickup_object", 0);
+			other back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 		}
 	}
 	else
@@ -825,7 +844,7 @@ back2uo_weaponpickup_release()
 {
 	self.weapon_origin = undefined;
 	if(isdefined(self.back2uo_weaponpickup)) self.back2uo_weaponpickup.alpha = 0;
-	self setClientCvar("back2uo_ui_weaponpickup_object", 0);
+	self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_weaponpickup_object", 0);
 }
 
 /*
@@ -1143,7 +1162,9 @@ back2uo_turret_trigger()
 back2uo_turret_overheat_init
 
 MG overheat: an MG fires at most back2uo_turret_firetime seconds in a row, then it stops
-and smoke rises from it until it has cooled down for back2uo_turret_cooldown seconds. No HUD.
+and smoke rises from it until it has cooled down for back2uo_turret_cooldown seconds. From
+back2uo_turret_stutter percent heat the MG stutters before it stops: the fire key is blocked for
+a part of every second, the hotter the more (back2uo_turret_stutter). No HUD.
 The heat belongs to the MG position, not to the player: all turret entities at the same
 origin (stand/duck/prone variants) share one heat value, a new gunner gets a hot MG.
 Needs zk_libcod (getTurretOwner and the fire block of server/extra/back2uo_turret.cpp);
@@ -1284,6 +1305,9 @@ back2uo_turret_overheat()
 	overheated = false;
 	blocked = undefined;	// player whose fire key this MG blocks
 	smoketime = 0;
+	stutterblocked = undefined;	// player whose fire key is blocked for the stutter
+	stutterstep = 0;	// 0.1 s step within the stutter cycle
+	lastfiring = false;
 	hiss = undefined;	// script_origin with the hissing loop while overheated
 	aim = self.angles;	// barrel direction, from the gunner's view while manned
 
@@ -1306,6 +1330,11 @@ back2uo_turret_overheat()
 		}
 
 		firing = (isdefined(gunner) && gunner attackButtonPressed());
+
+		// A key blocked for the stutter reads as released: it still counts as held.
+		if(isdefined(stutterblocked) && isdefined(gunner) && stutterblocked == gunner) firing = lastfiring;
+		lastfiring = firing;
+
 		was_overheated = overheated;
 
 		step = back2uo_turret_heatstep(heat, overheated, firing, dt, level.back2uo_turret_firetime, level.back2uo_turret_cooldown);
@@ -1321,6 +1350,25 @@ back2uo_turret_overheat()
 		else if(!overheated && was_overheated)
 		{
 			back2uo\_back2uo_cvars::back2uo_logevent("turret", "cooled", "pos=" + back2uo\_back2uo_cvars::back2uo_logvec(self.origin));
+		}
+
+		// Stutter: a part of the 1 s cycle the fire key is blocked, more of it the hotter the barrel is.
+		stutterwant = undefined;
+		if(!overheated && isdefined(gunner) && back2uo_turret_stutter(heat / level.back2uo_turret_firetime, stutterstep, level.back2uo_turret_stutter)) stutterwant = gunner;
+
+		stutterstep++;
+		if(stutterstep >= 10) stutterstep = 0;
+
+		if(isdefined(stutterblocked) && (!isdefined(stutterwant) || stutterblocked != stutterwant))
+		{
+			stutterblocked back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(false);
+			stutterblocked = undefined;
+		}
+
+		if(isdefined(stutterwant) && !isdefined(stutterblocked))
+		{
+			stutterwant back2uo\_back2uo_libcod::back2uo_libcod_setturretfireblocked(true);
+			stutterblocked = stutterwant;
 		}
 
 		// Fire block: only the current gunner, only while overheated.
@@ -1392,6 +1440,34 @@ back2uo_turret_overheat()
 		hiss stopLoopSound();
 		hiss delete();
 	}
+}
+
+/*
+=============
+back2uo_turret_stutter
+
+Whether the MG skips shots in this 0.1 s step of a 1 s cycle. Below start percent heat never. From
+there on 2 of the 10 steps are blocked, up to 7 at full heat; the blocked steps are spread over the
+cycle, so the MG stutters instead of pausing.
+Params: ratio - heat / firetime, 0 .. 1
+		step - 0 .. 9, step within the cycle
+		start - heat in percent from which it stutters, 0 = never
+=============
+*/
+back2uo_turret_stutter(ratio, step, start)
+{
+	if(start <= 0 || ratio * 100 < start) return false;
+
+	// Order in which the 10 steps get blocked
+	order = [];
+	order[0] = 0; order[1] = 7; order[2] = 3; order[3] = 9; order[4] = 5;
+	order[5] = 1; order[6] = 8; order[7] = 4; order[8] = 2; order[9] = 6;
+
+	blocked = 2;
+	if(start < 100) blocked = 2 + int((ratio * 100 - start) / (100 - start) * 5);
+	if(blocked > 7) blocked = 7;
+
+	return (order[step] < blocked);
 }
 
 /*

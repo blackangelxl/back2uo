@@ -79,6 +79,10 @@ run()
 		back2uo\test\_test_ranking::run();
 		back2uo\test\_test_events::run();
 		back2uo\test\_test_pickup::run();
+		back2uo\test\_test_satchel::run();
+		back2uo\test\_test_killcamfilter::run();
+		back2uo\test\_test_rage::run();
+		back2uo\test\_test_deathicons::run();
 	}
 
 	game["back2uo_test_done"] = true;

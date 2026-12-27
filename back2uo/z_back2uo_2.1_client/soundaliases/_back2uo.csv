@@ -29,6 +29,24 @@ name,sequence,file,vol_min,vol_max,vol_mod,pitch_min,pitch_max,dist_min,dist_max
 amb_rain,,amb_emitters/amb_rain_foliage.wav,0.2,0.3,,,,,,local,loaded,looping
 amb_wind,,amb_emitters/emt_corner_wind_1.wav,0.2,0.4,,,,,,local,loaded,looping
 
+#Rain / Wind pieces (6 s, fade in and out over 1 s, see _back2uo_weather.gsc)
+back2uo_rain_light,1,back2uo/weather/rain_soft_1.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_rain_light,2,back2uo/weather/rain_soft_2.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_rain_medium,1,back2uo/weather/rain_dense_1.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_medium,2,back2uo/weather/rain_dense_2.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_heavy,1,back2uo/weather/rain_dense_1.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_heavy,2,back2uo/weather/rain_dense_2.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_light_roof,1,back2uo/weather/rain_roof_1.wav,0.2,0.2,,,,,,auto,loaded
+back2uo_rain_light_roof,2,back2uo/weather/rain_roof_2.wav,0.2,0.2,,,,,,auto,loaded
+back2uo_rain_medium_roof,1,back2uo/weather/rain_roof_1.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_medium_roof,2,back2uo/weather/rain_roof_2.wav,0.4,0.4,,,,,,auto,loaded
+back2uo_rain_heavy_roof,1,back2uo/weather/rain_roof_1.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_rain_heavy_roof,2,back2uo/weather/rain_roof_2.wav,0.8,0.8,,,,,,auto,loaded
+back2uo_wind_light,1,back2uo/weather/wind_1.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_wind_light,2,back2uo/weather/wind_2.wav,0.35,0.35,,,,,,auto,loaded
+back2uo_wind_heavy,1,back2uo/weather/wind_1.wav,0.75,0.75,,,,,,auto,loaded
+back2uo_wind_heavy,2,back2uo/weather/wind_2.wav,0.75,0.75,,,,,,auto,loaded
+
 #Thunder
 elm_thunder,1,amb_elements/elm_thunder1b.wav,1,1,,,,5000,10000,auto,streamed
 elm_thunder,2,amb_elements/elm_thunder2b.wav,1,1,,,,5000,10000,auto,streamed
@@ -83,6 +101,13 @@ moerser_explod,1,back2uo/warfx/explosions/mortar_dirt01.wav,0.7,0.8,explosion,,,
 moerser_explod,2,back2uo/warfx/explosions/mortar_dirt02.wav,0.7,0.8,explosion,,,1000,6000,auto,loaded
 moerser_explod,3,back2uo/warfx/explosions/mortar_dirt03.wav,0.7,0.8,explosion,,,1000,6000,auto,loaded
 
+#Satchel Charge (sounds from the eXtreme+ 3.0 mod)
+b2uo_satchel_throw,,back2uo/satchel/satchel_throw.wav,0.48,0.53,wpnai,0.95,1.05,35,350,weapon,loaded
+b2uo_satchel_cord,,back2uo/satchel/satchel_cord.wav,0.76,0.83,wpnplyr,,,7,500,weapon,loaded
+b2uo_satchel_bounce,1,back2uo/satchel/satchel_bounce01.wav,0.6,0.7,na,0.9,1,10,1000,auto,loaded
+b2uo_satchel_bounce,2,back2uo/satchel/satchel_bounce02.wav,0.6,0.7,na,0.9,1,10,1000,auto,loaded
+b2uo_satchel_bounce,3,back2uo/satchel/satchel_bounce03.wav,0.6,0.7,na,0.9,1,10,1000,auto,loaded
+
 ####################
 ## Ranking Sounds ##
 ####################
@@ -133,6 +158,12 @@ mg_overheat_hiss,,back2uo/warfx/weapons/mg_overheat_hiss.wav,0.45,0.45,,1.15,1.1
 
 #Breathing
 sprint_breathing,,back2uo/sprint_breathing.wav,0.60,0.60,,,,120,700,body,loaded
+
+#Rage Scream (rage mode, the script plays them in turn; heard far, a warning for the enemies)
+back2uo_rage_scream_1,,back2uo/rage/rage_scream_1.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_2,,back2uo/rage/rage_scream_2.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_3,,back2uo/rage/rage_scream_3.wav,1,1,,0.95,1.05,600,4000,voice,loaded
+back2uo_rage_scream_4,,back2uo/rage/rage_scream_4.wav,1,1,,0.95,1.05,600,4000,voice,loaded
 
 ####################
 ## Warning Sounds ##

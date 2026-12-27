@@ -22,3 +22,12 @@ dist-tcgen/
 
 # Release zips (python tools/release.py)
 dist-release/
+
+.claude/settings.local.json
+
+# MkDocs build output
+site/
+
+# Local server log copies and third-party checkouts (not part of the mod)
+tools/games_mp.log
+tools/tomasz/

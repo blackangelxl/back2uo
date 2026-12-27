@@ -12,6 +12,9 @@ Back2Uo replaces the CoD2 HUD with a HUD in the style of *United Offensive*.
 - **Binocular distance**: When looking through binoculars, the distance to the target is shown
   in meters. Important for the [artillery](artillerie.md): firing only works while a value is shown.
 - **Hit display**: After a kill, the distance to the victim and the body part hit are shown.
+- **Killcam filter**: A semi-transparent grey or sepia filter lies over the killcam, so it clearly
+  stands apart from the game. CoD2 scripts cannot really desaturate the image, the filter only
+  tones the colors down. The higher `back2uo_killcam_filter_alpha`, the less color, but also the less contrast.
 
 The rank display belongs to the [ranking system](ranking.md), the health bar to
 [health & medipacks](energie.md), the standard HUD elements of CoD2 (compass, ammo …) to the
@@ -26,6 +29,8 @@ The rank display belongs to the [ranking system](ranking.md), the health bar to
 ```cfg
 set back2uo_hudfx_active "1"
 set back2uo_playerposition "1"
+set back2uo_killcam_filter "1"
+set back2uo_killcam_filter_alpha "0.5"
 set back2uo_playerscore "1"
 set back2uo_teamscore "1"
 set back2uo_hudscore_alpha "0.7"

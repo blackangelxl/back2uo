@@ -490,20 +490,16 @@ Callback_PlayerDamage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 			}
 		}
 
-		// Helmet save (cvars back2uo_helmpopping and back2uo_helmluck): the first head/neck hit per life
-		// is reduced to 2/3 damage. self.pers["back2uo_helmsave"] is cleared on spawn in objects\_back2uo_helmpopping.gsc.
+		// Helmet save (cvars back2uo_helmpopping and back2uo_helmluck): the first head hit per life can
+		// absorb a lethal hit (see objects\_back2uo_helmpopping.gsc::back2uo_helmpopping_save).
 		if(back2uo_victimhit && game["back2uo_helmpoppping_enable"] && level.back2uo_helmpopping_luck == 1)
-		{
-			if(isdefined(sHitLoc) && (sHitLoc == "head" || sHitLoc == "neck"))
-			{
-				if(!isdefined(self.pers["back2uo_helmsave"]))
-				{
-					iDamage = int(iDamage / 1.5);
+			iDamage = self back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping_save(iDamage, sHitLoc);
 
-					self.pers["back2uo_helmsave"] = true;
-				}
-			}
-		}
+		// Rage mode (back2uo\_back2uo_rage.gsc): less damage while the victim is in a rage.
+		if(back2uo_victimhit) iDamage = self back2uo\_back2uo_rage::back2uo_rage_damage(iDamage);
+
+		// Rage mode: a melee hit of a raging attacker hits harder and throws the victim back.
+		if(back2uo_victimhit) iDamage = self back2uo\_back2uo_rage::back2uo_rage_melee(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sWeapon, vDir, sHitLoc);
 	}
 
 	friendly = undefined;
@@ -753,7 +749,9 @@ Callback_PlayerKilled(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 	{
 		doKillcam = false;
 
-		self.score--;
+		// Back2Uo: no penalty for a death by the ambient mortar fire
+		if(!back2uo\warfx\_back2uo_mortar::back2uo_mortar_killed())
+			self.score--;
 
 		lpattacknum = -1;
 		lpattackname = "";
@@ -1236,8 +1234,7 @@ endMap()
 	{
 		winningteam = "tie";
 		losingteam = "tie";
-		// Note: plain string, not a localized &"..." reference like the win texts.
-		text = "MP_THE_GAME_IS_A_TIE";
+		text = &"MP_THE_GAME_IS_A_TIE";
 	}
 	else if(alliedscore > axisscore)
 	{

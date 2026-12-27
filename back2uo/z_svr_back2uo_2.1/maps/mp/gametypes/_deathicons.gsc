@@ -6,6 +6,8 @@
 	Callback_PlayerKilled with the player's body. Icons are team hud elements stored per team in
 	level.deathicons[team].array and removed on respawn, disconnect or after a timeout.
 	Back2Uo: everything is gated by game["back2uo_deathicon_enable"] (cvar back2uo_deathicon, default 0).
+	Back2Uo: each list holds at most level.back2uo_deathicon_limit icons. The engine sends a player
+	only 31 archived HUD elements, and the rest of the HUD already needs up to 25 of them (hq).
 */
 
 /*
@@ -22,6 +24,9 @@ init()
 	if(!(game["back2uo_deathicon_enable"])) return;
 
 	precacheShader("headicon_dead");
+
+	// Back2Uo: most icons per list (allies, axis, spectator); a new icon replaces the oldest one.
+	level.back2uo_deathicon_limit = 4;
 
 	level.deathicons["allies"] = spawnstruct();
 	level.deathicons["allies"].array = [];
@@ -93,6 +98,7 @@ addDeathIcon
 
 Places a skull waypoint above the given entity, visible to the dead player's team and to
 spectators. With a timeout the icons are removed again after that many seconds.
+Back2Uo: a full list loses its oldest icon first.
 Params: entity - usually the player's body (clone); its origin is used
 		id - owner id (player clientid), used by removeDeathIcon
 		team - "allies" or "axis"
@@ -108,6 +114,7 @@ addDeathIcon(entity, id, team, timeout)
 		assert(team == "allies" || team == "axis");
 
 		// Icon for the dead player's team; z + 54 places it roughly above the head.
+		back2uo_deathicon_makeroom(team);
 		newdeathicon = newTeamHudElem(team);
 		newdeathicon.id = id;
 		newdeathicon.x = entity.origin[0];
@@ -120,6 +127,7 @@ addDeathIcon(entity, id, team, timeout)
 		level.deathicons[team].array[level.deathicons[team].array.size] = newdeathicon;
 
 		// Same icon again for spectators.
+		back2uo_deathicon_makeroom("spectator");
 		newdeathicon = newTeamHudElem("spectator");
 		newdeathicon.id = id;
 		newdeathicon.x = entity.origin[0];
@@ -146,10 +154,47 @@ addDeathIcon(entity, id, team, timeout)
 
 /*
 =============
+back2uo_deathicon_makeroom
+
+Back2Uo: removes the oldest icons of a list until one more fits below level.back2uo_deathicon_limit.
+Params: team - "allies", "axis" or "spectator"
+=============
+*/
+back2uo_deathicon_makeroom(team)
+{
+	while(level.deathicons[team].array.size >= level.back2uo_deathicon_limit)
+		back2uo_deathicon_removeindex(team, 0);
+}
+
+/*
+=============
+back2uo_deathicon_removeindex
+
+Back2Uo: destroys one icon of a list and moves the later ones down, so the list stays packed and
+sorted by age (index 0 = oldest).
+Params: team - "allies", "axis" or "spectator"
+		index - position in level.deathicons[team].array
+=============
+*/
+back2uo_deathicon_removeindex(team, index)
+{
+	removeElement = level.deathicons[team].array[index];
+	lastElement = level.deathicons[team].array.size - 1;
+
+	for(i = index; i < lastElement; i++)
+		level.deathicons[team].array[i] = level.deathicons[team].array[i + 1];
+
+	level.deathicons[team].array[lastElement] = undefined;
+
+	removeElement destroy();
+}
+
+/*
+=============
 removeDeathIcon
 
 Destroys the icon with the given id in each of the three team lists (allies, axis, spectator).
-The removed slot is filled with the last element so the arrays stay packed.
+Back2Uo: does nothing if the icon was already replaced by a newer one.
 Params: id - owner id passed to addDeathIcon
 =============
 */
@@ -164,36 +209,16 @@ removeDeathIcon(id)
 		else
 			team = "spectator";
 
-		removeElement = undefined;
-
 		for(j = 0; j < level.deathicons[team].array.size; j++)
 		{
 			if(level.deathicons[team].array[j].id != id)
 				continue;
 
-			removeElement = level.deathicons[team].array[j];
-			break;
-		}
-
-		if(isdefined(removeElement))
-		{
-			lastElement = level.deathicons[team].array.size - 1;
-
-			// Swap-remove: move the last element into the freed slot, then drop the last slot.
-			for(j = 0; j < level.deathicons[team].array.size; j++)
-			{
-				if(level.deathicons[team].array[j] != removeElement)
-					continue;
-
-				level.deathicons[team].array[j] = level.deathicons[team].array[lastElement];
-				level.deathicons[team].array[lastElement] = undefined;
-				break;
-			}
-
-			removeElement destroy();
+			back2uo_deathicon_removeindex(team, j);
 
 			// Disabled: debug output.
 			//			println("REMOVED ID: ", id, " from ", team, " array");
+			break;
 		}
 	}
 }

@@ -15,7 +15,7 @@ Wie in *United Offensive* steigen Spieler mit ihren Punkten in **5 Rängen** auf
 - Der Rang bestimmt die **Ausrüstung im nächsten Leben**: Bei jedem Spawn bekommt der Spieler die
   Magazine und Granaten seines aktuellen Rangs (`back2uo_rank<n>_*`).
 - Ein Rangwechsel während eines Lebens ändert nur Icon, Sound und Meldung. Die neue Ausrüstung
-  kommt mit dem nächsten Spawn. Auch ein **Abstieg** (z. B. durch Teamkill-Minuspunkte) wird berücksichtigt.
+  kommt mit dem nächsten Spawn; nur Artillerie und Sprengpakete gibt es beim Aufstieg sofort. Auch ein **Abstieg** (z. B. durch Teamkill-Minuspunkte) wird berücksichtigt.
 - Rang-Icons erscheinen im HUD, auf dem Scoreboard und über Teamkameraden.
 - Ab einem bestimmten Rang gibt es **Fernglas und Artillerie**, siehe [Fernglas & Artillerie](artillerie.md).
 
@@ -23,6 +23,22 @@ Wie in *United Offensive* steigen Spieler mit ihren Punkten in **5 Rängen** auf
 
 Mit `back2uo_rang_overlv_active` geht es nach Rang 5 weiter: Alle `back2uo_rang_lv_points` Punkte
 gibt es einen Extra-Rang mit der Ausrüstung von Rang 5 und **einem weiteren Artillerieschlag**.
+
+### Sprengpakete
+
+Ab Rang 4 gibt es ein Sprengpaket wie in *United Offensive*, die Anzahl je Rang steht in
+`back2uo_rank<n>_satchels`. Es teilt sich den zweiten Waffenplatz mit der Pistole.
+
+- **In die Hand nehmen:** Taste **3**. Der Server legt sie beim ersten Spawn auf einer Map selbst fest
+  (`bind 3 "openscriptmenu ingame satchel"`). Dieselbe Taste noch einmal
+  oder die normalen Waffentasten (1, 2, Mausrad) gehen zurück zur zuletzt benutzten Waffe.
+- **Werfen und Zuschlagen:** mit der Feuertaste und der Nahkampftaste. Kochen geht, wenn das auch für die
+  Splittergranaten gilt (`back2uo_spezial_grenade_active`) und libcod läuft.
+- Das HUD zeigt Icon und Anzahl, sobald der Rang Pakete gibt (Spawn oder Aufstieg), in einer eigenen Zeile über Fernglas und Granaten.
+- Nach dem letzten Wurf liegt die Pistole wieder im Platz.
+
+Das funktioniert auf jedem Server gleich, auch ohne libcod. Ohne libcod wird das Paket nur nicht gekocht, sondern
+einfach geworfen.
 
 !!! note "Granatenzahl begrenzt"
     Die Granaten je Rang können nie höher sein als `back2uo_frag_allow` bzw. `back2uo_smoke_allow`

@@ -29,6 +29,7 @@ The commands are entered in the player console (`^`):
 | `/openscriptmenu -1 b2u_snowfx:<password>` | Snow on/off for the current round (replaces rain) |
 | `/openscriptmenu -1 b2u_botattack:<0\|1>:<password>` | Test bots attack (`1`) or only walk around (`0`) |
 | `/openscriptmenu -1 b2u_botskill:<1-3>:<password>` | Bot skill 1 = easy to 3 = hard, also for living bots |
+| `/openscriptmenu -1 b2u_botjoin:<count>:<password>` | Add `<count>` test bots (1–64), each to the team with fewer players |
 
 ## Example
 

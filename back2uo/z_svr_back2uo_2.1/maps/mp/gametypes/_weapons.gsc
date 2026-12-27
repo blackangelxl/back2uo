@@ -32,6 +32,9 @@ init()
 	// back2uo_sprint_mode 0. _back2uo_sprint.gsc reads this flag before a weapon swap.
 	level.back2uo_sprint_weapons = (!back2uo\_back2uo_libcod::back2uo_libcod_active() || (isdefined(level.back2uo_sprint_mode) && level.back2uo_sprint_mode == 0));
 
+	// Back2Uo: satchel charge in the second weapon slot (back2uo_rank<n>_satchels).
+	back2uo\objects\_back2uo_satchel::back2uo_satchel_init();
+
 	// Back2Uo: weapon class limit active ( back2uo_weapons_allow 1 -> 4 ); precache only that class.
 	if(game["back2uo_weaponsystem_enable"] && level.back2uo_weapon_limit != 0)
 	{
@@ -934,6 +937,9 @@ dropWeapon(current)
 
 	if(!isdefined(current)) current = self getcurrentweapon();
 
+	// Back2Uo: the satchel charge is never dropped; it only works with its script (_back2uo_satchel.gsc).
+	if(back2uo\objects\_back2uo_satchel::back2uo_satchel_is(current)) return;
+
 	// Back2Uo: drop as a script_model pickup instead of the engine dropItem.
 	if(game["back2uo_enable"] && game["back2uo_sprint_enable"])
 	{
@@ -1090,8 +1096,9 @@ dropWeapon(current)
 				trace_endposi = trace_posi + (0, 0, -1000);
 				trace = bulletTrace(trace_posi, trace_endposi, false, undefined);
 
-				// Spawn hidden, move to the ground point, then show.
-				weapon_model = spawn("script_model", (0,0,0));
+				// Spawn hidden, move to the ground point, then show. Back2Uo: spawned through the
+				// drop limit (objects\_back2uo_drops.gsc), which deletes the oldest drop when it is full.
+				weapon_model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel((0,0,0));
 				weapon_model setModel(weapon_xmodel);
 				weapon_model.targetname = "weapon_pickup";
 				weapon_model hide();
@@ -1229,8 +1236,9 @@ dropOffhand()
 				trace_endposi = trace_posi + (0, 0, -1000);
 				trace = bulletTrace(trace_posi, trace_endposi, false, undefined);
 
-				// Spawn hidden, move to the ground point, then show.
-				grenade_model = spawn("script_model", (0,0,0));
+				// Spawn hidden, move to the ground point, then show. Back2Uo: spawned through the
+				// drop limit (objects\_back2uo_drops.gsc), which deletes the oldest drop when it is full.
+				grenade_model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel((0,0,0));
 				grenade_model setModel(grenade_xmodel);
 				grenade_model.targetname = "grenade_pickup";
 				grenade_model hide();
@@ -1302,7 +1310,7 @@ getWeaponBasedGrenadeCount(weapon)
 
 	case "colt_mp":
 	case "webley_mp":
-	// Note: lowercase, never matches "TT30_mp" (it still gets 1 via default).
+	case "TT30_mp":
 	case "tt30_mp":
 	case "luger_mp":
 
@@ -1517,7 +1525,7 @@ isMainWeapon(weapon)
 
 	case "colt_mp":
 	case "webley_mp":
-	// Note: lowercase, never matches "TT30_mp", so the TT30 returns false here.
+	case "TT30_mp":
 	case "tt30_mp":
 	case "luger_mp":
 
@@ -1772,13 +1780,16 @@ restrictWeaponByServerCvars(response)
 		}
 		break;
 
-	// Note: lowercase; a "TT30_mp" response does not match and falls to default (restricted).
+	// The pistol menu sends "tt30_mp"; the rest of the scripts use "TT30_mp"
+	case "TT30_mp":
 	case "tt30_mp":
 		if(!getcvarint("scr_allow_TT30"))
 		{
 			//self iprintln("TT30's are restricted");
 			response = "restricted";
 		}
+		else
+			response = "TT30_mp";
 		break;
 
 	// Note: response is never set to "restricted" here, so scr_allow_luger has no effect.
@@ -1978,7 +1989,7 @@ getWeaponName(weapon)
 		weaponname = "Webley";
 		break;
 
-	// Note: lowercase, never matches "TT30_mp".
+	case "TT30_mp":
 	case "tt30_mp":
 		weaponname = "TT30";
 		break;
