@@ -178,6 +178,10 @@ values:
   "Value = 0 -> 1800 Seconds": "Wert = 0 bis 1800 Sekunden"
   "Value = 0.2 -> 1": "Wert = 0,2 bis 1"
   "Value = 10 -> 100 Percent": "Wert = 10 bis 100 Prozent"
+  "100 -> 1800": "100 bis 1800"
+  "Value = 0 -> 100 Percent": "Wert = 0 bis 100 Prozent"
+  "Value = 50 -> 99": "Wert = 50 bis 99"
+  "lower it if Players get low FPS": "senken, wenn Spieler wenig FPS haben"
   "Value = 0 -> 10": "Wert = 0 bis 10"
   "0 = every Spawn": "0 = nach jedem Spawn"
   "Value = 100 -> 500 Percent": "Wert = 100 bis 500 Prozent"
@@ -293,9 +297,11 @@ cvars:
   back2uo_weatherfx_active: "Wettereffekte aktiv"
   back2uo_weatherfx_random: "Wetter-Chance beim Mapstart und nach jeder klaren Phase"
   back2uo_weatherfx_str: "Stärke der Wettereffekte"
+  back2uo_weatherfx_max: "Wetter-Limit: maximale Regentropfen pro Sekunde und Spieler"
   back2uo_weather_clear: "Wetterzyklus: durchschnittliche Sekunden ohne Wetter"
   back2uo_weather_duration: "Wetterzyklus: durchschnittliche Sekunden mit vollem Wetter"
   back2uo_weather_change: "Wetterzyklus: durchschnittliche Sekunden für Aufzug / Abklingen"
+  back2uo_weathersound_active: "Regen- und Windgeräusche aktiv"
   back2uo_rainfx_active: "Regen aktiv"
   back2uo_rainfog_active: "Nebel bei Regen aktiv"
   back2uo_thunderfx_active: "Blitz & Donner aktiv"
@@ -376,8 +382,10 @@ cvars:
   back2uo_medipacks_health3: "Heilung großes Medipack"
   back2uo_medipacks_hide: "Medipacks verschwinden nach"
   back2uo_medipacks_pickup: "Medipacks aufheben"
+  back2uo_medipacks_chance: "Wahrscheinlichkeit, dass bei einem Tod ein Medipack fällt"
   back2uo_helmpopping: "Helm fliegt bei Körpertreffern weg"
   back2uo_helmluck: "Helm schützt bei Körpertreffern"
+  back2uo_helmluck_chance: "Wahrscheinlichkeit, dass der Helm schützt"
 
   # Sprint System
   back2uo_sprint_active: "Sprinten aktiv"
@@ -522,6 +530,7 @@ cvars:
   # Turret Overheat
   back2uo_turret_overheat: "MGs überhitzen bei langen Feuerstößen: Rauch ab 60 % Hitze, überhitzt feuert das MG nicht mehr, keine HUD-Anzeige"
   back2uo_turret_firetime: "Sekunden Dauerfeuer bis zur Überhitzung, MG42 ≈ 240 Schuss"
+  back2uo_turret_stutter: "MG stottert vor dem Ausfall: ab dieser Hitze in % setzt es Schüsse aus, je heißer, desto mehr"
   back2uo_turret_cooldown: "Sekunden zum Abkühlen eines voll überhitzten MGs"
 
 # Kommentarzeilen der cfg ohne Cvar (exakter Text der Zeile ohne Leerzeichen am Rand).
