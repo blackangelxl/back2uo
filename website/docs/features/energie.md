@@ -25,8 +25,10 @@ Medipacks verschwinden nach `back2uo_medipacks_hide` Sekunden und werden automat
 
 ### Helm-Popping
 
-Bei Treffern am Körper kann der **Helm wegfliegen**. Mit `back2uo_helmluck` kann der Helm einen
-Kopftreffer abfangen, sodass der Spieler indirekte Kopftreffer überlebt.
+Bei einem Kopftreffer **fliegt der Helm weg** (`back2uo_helmpopping`). Mit `back2uo_helmluck` kann
+der Helm dabei das Leben retten: Ist der erste Kopftreffer eines Lebens tödlich, überlebt der Spieler
+mit der Wahrscheinlichkeit `back2uo_helmluck_chance` mit 1 Lebenspunkt. Danach ist der Helm
+verbraucht.
 
 ## Einstellungen
 
@@ -53,4 +55,5 @@ set back2uo_medipacks_pickup "1"
 
 set back2uo_helmpopping "1"
 set back2uo_helmluck "1"
+set back2uo_helmluck_chance "85"
 ```

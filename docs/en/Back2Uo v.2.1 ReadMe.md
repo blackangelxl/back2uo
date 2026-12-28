@@ -38,6 +38,7 @@ This ReadMe describes the **v.2.1 Rebuild**. The source code is available on Git
 | `localized_german_iw15.iwd` | German texts and sounds |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
 | `back2uomod.cfg` | All mod settings |
+| `back2uomod.off.cfg` | Most mod features off, to compare with the normal game |
 | `cod2server.cfg` | Example server config |
 | `maprotation.cfg` | Example map rotation |
 | `zk_libcod.cfg` | Settings for zk_libcod (only for servers with zk_libcod) |
@@ -141,6 +142,7 @@ has an inline comment with the allowed values and the default value.
 /openscriptmenu -1 b2u_botattack:<0|1>:<password>     Test bots attack (1) or only walk the map (0)
 /openscriptmenu -1 b2u_botskill:<1-3>:<password>      Test bot skill 1 = Easy to 3 = Hard, also for living bots
 /openscriptmenu -1 b2u_botjoin:<count>:<password>     Add <count> test bots (1-64), each to the team with fewer players
+/openscriptmenu -1 b2u_botdebug:<0|1>:<password>      Bot debug panel while spectating a test bot on / off
 ```
 
 - After 3 wrong passwords the player is locked out of the commands for the current map.
@@ -149,6 +151,8 @@ has an inline comment with the allowed values and the default value.
 
 - Test bots for testing the mod, e.g. on a LAN or a test server (`back2uo_testbots_active`,
   `back2uo_testbots`).
+- They are enabled in the shipped `back2uomod.cfg` (8 bots). Set
+  `back2uo_testbots_active "0"` on a server without bots.
 - The bots walk the stock maps and Dawnville Classic along waypoints, climb, jump
   and fight like players, including melee attacks.
 - The bot skill (reaction, aim and turn speed) can be set from 1 = Easy to 3 = Hard
@@ -277,6 +281,12 @@ set back2uo_clanm_1                "Message 2"
 - Setting these effects to high could lead to performance and stability issues
   for the server or players.
 
+**Weather Cycle & Sounds:**
+
+- The weather comes and goes during a map: clear, build-up, full, fade-out.
+- Rain and wind can be heard (`back2uo_weathersound_active`).
+- `back2uo_weatherfx_max` limits the amount of rain per player.
+
 **Thunder Effect & Winter Effect:**
 
 - Controls the ambience effects dependent on the map – i.e. Snow -> Winter Maps.
@@ -395,7 +405,8 @@ set back2uo_clanm_1                "Message 2"
 **Helmet Popping:**
 
 - Adjusts if player helmets fly off when a head shot is received.
-- Also it is possible to control if players can survive indirect headshot(s).
+- The helmet can also save the player from the first, lethal head hit of a life
+  (`back2uo_helmluck`, chance `back2uo_helmluck_chance`).
 
 ### Sprinting System
 
@@ -423,6 +434,13 @@ set back2uo_clanm_1                "Message 2"
   cannot sprint again until the sprint meter has replenished. After a full sprint the
   player pants and is out of breath. This noise can be heard by other players.
 
+### Rage Mode
+
+- A player who dies often in a short time (default: 3 deaths in 120 seconds) gets a short
+  boost after the next spawn: longer sprint, less damage and harder melee
+  (`back2uo_rage_*`).
+- Throwing the enemy back with a melee hit requires zk_libcod.
+
 ### Ranking System
 
 **Ranking Status:**
@@ -448,13 +466,21 @@ set back2uo_clanm_1                "Message 2"
 **Ranking 1 -> 4 Bounties:**
 
 - Indicates which reward a player receives upon reaching a certain rank.
-- This bounty is allocated after each round.
+- This bounty is allocated on every spawn; artillery and satchel charges are given at once
+  on a promotion.
 - A reduction in rank is also rewarded accordingly.
 
 **Ranking Level Allocation:**
 
 - Indicates from which ranking level a player receives the binoculars and the ability
   to call in artillery support.
+- With zk_libcod the binoculars are locked until rank `back2uo_binocular_onrang`.
+
+**Satchel Charges:**
+
+- From rank 4 on (`back2uo_rank<n>_satchels`) there is a satchel charge as in COD UO.
+- Key '3' takes it in hand, the fire key throws it. It shares the second weapon slot with
+  the pistol.
 
 **Artillery Order:**
 
@@ -469,8 +495,8 @@ Info:
   - The artillery always comes from the opposite direction to the player aiming,
     i.e. the player aims northwards, and the artillery comes from the south.
   - Players under spawn protection cannot be wounded by artillery.
-  - The artillery is not classed as friendly fire, thus with "0" it has effect and
-    with "1 -> 3" other team players are protected.
+  - Team mates are damaged according to `scr_friendlyfire`, as with normal weapons
+    ("0" = no damage).
   - A player who switches to spectator loses an unused artillery strike.
 
 ### Weapon System
@@ -517,6 +543,11 @@ Info:
 - Can change the strength of weapons or an action e.g. bash with a weapon.
   - 100% corresponds to the normal damage value the weapon or action causes.
     The smaller the percentage, the smaller the damage.
+
+**MG Overheating:**
+
+- Mounted machine guns overheat on long bursts: first smoke, then stutter, then they stop
+  until cooled down (`back2uo_turret_*`). Requires zk_libcod.
 
 **Bullet Drop:**
 

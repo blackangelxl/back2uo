@@ -5,7 +5,8 @@
 Fest montierte MGs (MG42, .30 cal) **überhitzen bei langen Feuerstößen**:
 
 - Ein MG feuert höchstens `back2uo_turret_firetime` Sekunden am Stück (MG42 bei 12 s ≈ 240 Schuss).
-- Ab 60 % Hitze **raucht** das MG, bei 100 % hört es auf zu feuern.
+- Ab 60 % Hitze **raucht** das MG, ab `back2uo_turret_stutter` % **stottert** es, bei 100 % hört
+  es auf zu feuern.
 - Es kühlt ab, sobald nicht geschossen wird. Ein voll überhitztes MG braucht genau
   `back2uo_turret_cooldown` Sekunden, bis es wieder voll einsatzbereit ist.
 - Die Hitze gehört zur **MG-Stellung, nicht zum Spieler**: Wer ein heißes MG übernimmt, hat ein heißes MG.

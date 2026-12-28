@@ -38,6 +38,7 @@ Dieses ReadMe beschreibt den **v.2.1 Rebuild**. Der Quellcode ist auf GitHub ver
 | `localized_german_iw15.iwd` | Deutsche Texte und Sounds |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
 | `back2uomod.cfg` | Alle Mod-Einstellungen |
+| `back2uomod.off.cfg` | Die meisten Mod-Funktionen aus, zum Vergleich mit dem normalen Spiel |
 | `cod2server.cfg` | Beispiel-Serverconfig |
 | `maprotation.cfg` | Beispiel-Maprotation |
 | `zk_libcod.cfg` | Einstellungen für zk_libcod (nur für Server mit zk_libcod) |
@@ -141,6 +142,7 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 /openscriptmenu -1 b2u_botattack:<0|1>:<passwort>     Test-Bots greifen an (1) oder laufen nur herum (0)
 /openscriptmenu -1 b2u_botskill:<1-3>:<passwort>      Test-Bot-Skill 1 = Leicht bis 3 = Schwer, auch für lebende Bots
 /openscriptmenu -1 b2u_botjoin:<anzahl>:<passwort>     <anzahl> Test-Bots hinzufügen (1-64), jeder ins Team mit weniger Spielern
+/openscriptmenu -1 b2u_botdebug:<0|1>:<passwort>      Bot-Debug-Anzeige beim Zuschauen eines Test-Bots an / aus
 ```
 
 - Nach 3 falschen Passwörtern ist der Spieler für die aktuelle Map von den Befehlen gesperrt.
@@ -149,6 +151,8 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 
 - Test-Bots zum Testen der Mod, z. B. im LAN oder auf einem Testserver (`back2uo_testbots_active`,
   `back2uo_testbots`).
+- In der mitgelieferten `back2uomod.cfg` sind sie eingeschaltet (8 Bots). Auf einem Server
+  ohne Bots `back2uo_testbots_active "0"` setzen.
 - Die Bots laufen auf den Standard-Maps und Dawnville Classic entlang von Waypoints, klettern,
   springen und kämpfen wie Spieler, inklusive Nahkampf.
 - Der Bot-Skill (Reaktion, Zielen und Drehgeschwindigkeit) lässt sich von 1 = Leicht bis
@@ -276,6 +280,12 @@ set back2uo_clanm_1                "Nachricht 2"
 - Hohe Werte können zu Performance- und Stabilitätsproblemen für den Server oder die
   Spieler führen.
 
+**Wetterzyklus & Geräusche:**
+
+- Das Wetter kommt und geht während einer Map: klar, Aufzug, voll, Abklingen.
+- Regen und Wind sind zu hören (`back2uo_weathersound_active`).
+- `back2uo_weatherfx_max` begrenzt die Regenmenge pro Spieler.
+
 **Gewitter- & Wintereffekt:**
 
 - Steuert die Ambience-Effekte abhängig von der Map – z. B. Schnee -> Winter-Maps.
@@ -393,7 +403,8 @@ set back2uo_clanm_1                "Nachricht 2"
 **Helm-Popping:**
 
 - Legt fest, ob Spielerhelme bei einem Kopftreffer davonfliegen.
-- Außerdem lässt sich einstellen, ob Spieler indirekte Kopftreffer überleben können.
+- Außerdem kann der Helm beim ersten, tödlichen Kopftreffer eines Lebens retten
+  (`back2uo_helmluck`, Wahrscheinlichkeit `back2uo_helmluck_chance`).
 
 ### Sprintsystem
 
@@ -423,6 +434,13 @@ set back2uo_clanm_1                "Nachricht 2"
   sprinten, wenn sich die Sprintanzeige aufgefüllt hat. Nach einem vollen Sprint keucht der
   Spieler und ist außer Atem. Dieses Geräusch können andere Spieler hören.
 
+### Rage-Modus
+
+- Wer in kurzer Zeit oft stirbt (Standard: 3 Tode in 120 Sekunden), bekommt nach dem
+  nächsten Spawn kurz mehr Kraft: längeren Sprint, weniger Schaden und härteren Nahkampf
+  (`back2uo_rage_*`).
+- Das Zurückschleudern bei Nahkampftreffern benötigt zk_libcod.
+
 ### Ranking-System
 
 **Ranking-Status:**
@@ -448,13 +466,21 @@ set back2uo_clanm_1                "Nachricht 2"
 **Belohnungen Rang 1 -> 4:**
 
 - Legt fest, welche Belohnung ein Spieler beim Erreichen eines bestimmten Rangs erhält.
-- Die Belohnung wird nach jeder Runde vergeben.
+- Die Belohnung wird bei jedem Spawn vergeben; Artillerie und Sprengpakete gibt es beim
+  Aufstieg sofort.
 - Ein Rangabstieg wird entsprechend berücksichtigt.
 
 **Rangzuweisung:**
 
 - Legt fest, ab welchem Rang ein Spieler das Fernglas und die Möglichkeit erhält,
   Artillerieunterstützung anzufordern.
+- Mit zk_libcod ist das Fernglas bis zum Rang `back2uo_binocular_onrang` gesperrt.
+
+**Sprengpakete:**
+
+- Ab Rang 4 (`back2uo_rank<n>_satchels`) gibt es ein Sprengpaket wie in COD UO.
+- Taste '3' nimmt es in die Hand, geworfen wird mit der Feuertaste. Es teilt sich den
+  zweiten Waffenplatz mit der Pistole.
 
 **Artillerie-Befehl:**
 
@@ -469,8 +495,8 @@ Info:
   - Die Artillerie kommt immer aus der Gegenrichtung des zielenden Spielers,
     d. h. zielt der Spieler nach Norden, kommt die Artillerie aus dem Süden.
   - Spieler unter Spawn-Schutz können von der Artillerie nicht verletzt werden.
-  - Die Artillerie gilt nicht als Friendly Fire: Bei "0" wirkt sie, bei "1 -> 3" sind
-    eigene Teammitglieder geschützt.
+  - Eigene Teammitglieder werden je nach `scr_friendlyfire` verletzt, wie bei normalen
+    Waffen ("0" = kein Schaden).
   - Wechselt ein Spieler zu den Zuschauern, verfällt ein nicht genutzter Artillerieschlag.
 
 ### Waffensystem
@@ -517,6 +543,11 @@ Info:
 - Ändert die Stärke von Waffen oder einer Aktion, z. B. einem Schlag mit der Waffe.
   - 100 % entsprechen dem normalen Schaden der Waffe oder Aktion.
     Je kleiner der Prozentwert, desto kleiner der Schaden.
+
+**MG-Überhitzung:**
+
+- Fest montierte MGs überhitzen bei langen Feuerstößen: erst Rauch, dann Stottern, dann
+  Stopp bis zum Abkühlen (`back2uo_turret_*`). Benötigt zk_libcod.
 
 **Bullet Drop:**
 

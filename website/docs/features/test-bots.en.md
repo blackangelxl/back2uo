@@ -4,6 +4,10 @@
 
 Test bots fill the server for testing the mod, e.g. on a LAN or a test server.
 
+!!! warning "Enabled in the shipped config"
+    `back2uomod.cfg` starts with `back2uo_testbots_active "1"` and 8 bots. Set it to `"0"` on a
+    server without bots.
+
 - On all stock maps and on Dawnville Classic the bots follow **waypoints**, climb, jump, use
   ladders and fight like players, including melee.
 - They look for visible enemies 4 times per second (field of view 120°, all around up to 300

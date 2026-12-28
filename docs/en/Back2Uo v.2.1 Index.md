@@ -8,7 +8,7 @@
 - Admin Console Commands implemented (artillery, airplanes, mortar, anti-aircraft, thunder, rain, snow).
 - Debug & Logging System implemented (event log and function trace).
 - Map Dawnville Classic (`mp_dawnville_cl`) added and included in the map rotation.
-- Example Server Config, Map Rotation, Default & Dev Mod Configs added.
+- Example Server Config, Map Rotation & comparison config (`back2uomod.off.cfg`) added.
 
 ### Bugfixes
 
@@ -37,6 +37,8 @@
 - Airplanes hit by Flak can crash.
 - Airplanes fly on medium sized maps.
 - Bullet Drop with zk_libcod implemented.
+- Weather Cycle with rain & wind sounds implemented.
+- MG Overheating with zk_libcod implemented.
 
 ### Bugfixes
 
@@ -52,6 +54,10 @@
 - Test Bots AI implemented (waypoints, path finding, climbing, jumping, melee, skill 1 -> 3, team names).
 - Native Sprint (player speed) with zk_libcod implemented, weapon swap as fallback.
 - Artillery Strike is used up after a switch to spectator.
+- Rage Mode implemented.
+- Satchel Charges implemented.
+- Binocular lock until rank X implemented.
+- Helmet Protection with configurable chance.
 
 ### Bugfixes
 

@@ -16,9 +16,7 @@ Erstelle im Call-of-Duty-2-Hauptverzeichnis den Ordner `back2uo` und kopiere den
 | `localized_german_iw15.iwd` | Deutsche Texte und Sprachausgabe |
 | `mp_dawnville_cl.iwd` | Map Dawnville Classic |
 | `back2uomod.cfg` | Alle Mod-Einstellungen |
-| `back2uomod.default.cfg` | Alle Einstellungen auf den empfohlenen Werten, als Vorlage zum Zurücksetzen (nicht im Release-ZIP) |
 | `back2uomod.off.cfg` | Die meisten Mod-Funktionen aus, zum Vergleich mit dem normalen Spiel |
-| `back2uomod.debug.cfg` | Wie `back2uomod.cfg`, aber mit ausführlichem Log (`back2uo_logprint "2"`) zur Fehlersuche |
 | `cod2server.cfg` | Beispiel-Serverconfig |
 | `maprotation.cfg` | Beispiel-Maprotation |
 | `zk_libcod.cfg` | Einstellungen für zk_libcod |

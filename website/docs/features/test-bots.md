@@ -4,6 +4,10 @@
 
 Test-Bots füllen den Server zum Testen der Mod, z. B. im LAN oder auf einem Testserver.
 
+!!! warning "In der mitgelieferten Config eingeschaltet"
+    Die `back2uomod.cfg` startet mit `back2uo_testbots_active "1"` und 8 Bots. Auf einem Server
+    ohne Bots auf `"0"` setzen.
+
 - Die Bots laufen auf allen Standard-Maps und auf Dawnville Classic entlang von **Waypoints**,
   klettern, springen, nutzen Leitern und kämpfen wie Spieler, inklusive Nahkampf.
 - Sie suchen 4-mal pro Sekunde nach sichtbaren Gegnern (Sichtfeld 120°, rundum bis 300 Einheiten),

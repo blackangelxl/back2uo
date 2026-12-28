@@ -1,23 +1,41 @@
-/* Back2Uo Doku: Farben angelehnt an Feldgrau / Oliv und das Rot aus dem Back2Uo-Banner */
+/* Back2Uo Doku: Farben aus dem Back2Uo-Logo (Blau #051f8d, Rot #8d0512) */
 :root,
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #4b5320;
-  --md-primary-fg-color--light: #6b7535;
-  --md-primary-fg-color--dark: #343a14;
-  --md-accent-fg-color: #b3261e;
-  --md-accent-fg-color--transparent: rgba(179, 38, 30, 0.1);
-  --b2u-cvar-bg: rgba(75, 83, 32, 0.10);
+  --md-primary-fg-color: #051f8d;
+  --md-primary-fg-color--light: #1c3bb5;
+  --md-primary-fg-color--dark: #03135a;
+  --md-accent-fg-color: #b3101f;
+  --md-accent-fg-color--transparent: rgba(141, 5, 18, 0.1);
+  --md-typeset-a-color: #051f8d;
+  --b2u-red: #8d0512;
+  --b2u-cvar-bg: rgba(5, 31, 141, 0.08);
 }
 
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #3d4420;
-  --md-primary-fg-color--light: #5a6430;
-  --md-primary-fg-color--dark: #262a12;
-  --md-accent-fg-color: #e0574d;
-  --md-accent-fg-color--transparent: rgba(224, 87, 77, 0.12);
-  --md-default-bg-color: #1b1d17;
-  --b2u-cvar-bg: rgba(170, 185, 110, 0.14);
-  --md-typeset-a-color: #b9c77a;
+  --md-primary-fg-color: #051a75;
+  --md-primary-fg-color--light: #1c3bb5;
+  --md-primary-fg-color--dark: #030f45;
+  --md-accent-fg-color: #ff5a66;
+  --md-accent-fg-color--transparent: rgba(255, 90, 102, 0.12);
+  --md-default-bg-color: #14161f;
+  --b2u-red: #b3101f;
+  --b2u-cvar-bg: rgba(120, 145, 255, 0.16);
+  --md-typeset-a-color: #94a8ff;
+}
+
+/* Roter Streifen unter der Kopfzeile bzw. den Tabs, wie das Blau/Rot im Logo */
+.md-header {
+  border-bottom: 3px solid var(--b2u-red);
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-header {
+    border-bottom: 0;
+  }
+
+  .md-tabs {
+    border-bottom: 3px solid var(--b2u-red);
+  }
 }
 
 /* Cvar-Namen in den Tabellen */

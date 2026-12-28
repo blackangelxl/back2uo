@@ -8,7 +8,7 @@
 - Admin-Konsolenbefehle eingebaut (Artillerie, Flugzeuge, Mörser, Flak, Donner, Regen, Schnee).
 - Debug- & Logging-System eingebaut (Ereignislog und Funktions-Trace).
 - Map Dawnville Classic (`mp_dawnville_cl`) hinzugefügt und in die Maprotation aufgenommen.
-- Beispiel-Serverconfig, Maprotation, Default- & Dev-Modconfigs hinzugefügt.
+- Beispiel-Serverconfig, Maprotation & Vergleichsconfig (`back2uomod.off.cfg`) hinzugefügt.
 
 ### Bugfixes
 
@@ -37,6 +37,8 @@
 - Von der Flak getroffene Flugzeuge können abstürzen.
 - Flugzeuge fliegen auf mittelgroßen Maps.
 - Bullet Drop mit zk_libcod eingebaut.
+- Wetterzyklus mit Regen- & Windgeräuschen eingebaut.
+- MG-Überhitzung mit zk_libcod eingebaut.
 
 ### Bugfixes
 
@@ -52,6 +54,10 @@
 - Test-Bot-KI eingebaut (Waypoints, Wegfindung, Klettern, Springen, Nahkampf, Skill 1 -> 3, Teamnamen).
 - Nativer Sprint (Spielergeschwindigkeit) mit zk_libcod eingebaut, Waffenwechsel als Ersatz.
 - Artillerieschlag verfällt nach einem Wechsel zu den Zuschauern.
+- Rage-Modus eingebaut.
+- Sprengpakete (Satchel Charges) eingebaut.
+- Fernglas-Sperre bis Rang X eingebaut.
+- Helmschutz mit einstellbarer Wahrscheinlichkeit.
 
 ### Bugfixes
 

@@ -383,8 +383,8 @@ cvars:
   back2uo_medipacks_hide: "Medipacks verschwinden nach"
   back2uo_medipacks_pickup: "Medipacks aufheben"
   back2uo_medipacks_chance: "Wahrscheinlichkeit, dass bei einem Tod ein Medipack fällt"
-  back2uo_helmpopping: "Helm fliegt bei Körpertreffern weg"
-  back2uo_helmluck: "Helm schützt bei Körpertreffern"
+  back2uo_helmpopping: "Helm fliegt bei Kopftreffern weg"
+  back2uo_helmluck: "Helm schützt vor einem tödlichen Kopftreffer"
   back2uo_helmluck_chance: "Wahrscheinlichkeit, dass der Helm schützt"
 
   # Sprint System

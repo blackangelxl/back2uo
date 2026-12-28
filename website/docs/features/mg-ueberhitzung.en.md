@@ -5,7 +5,7 @@
 Mounted MGs (MG42, .30 cal) **overheat on long bursts**:
 
 - An MG fires at most `back2uo_turret_firetime` seconds in a row (MG42 at 12 s ≈ 240 rounds).
-- From 60 % heat the MG **smokes**, at 100 % it stops firing.
+- From 60 % heat the MG **smokes**, from `back2uo_turret_stutter` % it **stutters**, at 100 % it stops firing.
 - It cools down as soon as nobody shoots. A fully overheated MG needs exactly
   `back2uo_turret_cooldown` seconds until it is fully ready again.
 - The heat belongs to the **MG position, not to the player**: whoever takes over a hot MG has
