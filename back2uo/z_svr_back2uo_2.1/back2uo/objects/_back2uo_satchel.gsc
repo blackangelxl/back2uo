@@ -923,6 +923,7 @@ back2uo_satchel_fly(charge, owner, end)
 		rest.angles = charge.angles;
 		model unlink();
 		charge delete();
+		level thread back2uo_satchel_quake(rest, end);
 
 		// Same place and same look: the model stays until its impact sound has played.
 		while(gettime() < end - 50 && gettime() < nextsound + 800) wait 0.05;
@@ -935,6 +936,37 @@ back2uo_satchel_fly(charge, owner, end)
 	// now catches up on the bounces, but the explosion drowns them out.
 	if(isdefined(charge)) charge show();
 	model delete();
+
+	level thread back2uo_satchel_quake(charge, end);
+}
+
+/*
+=============
+back2uo_satchel_quake
+
+Light screen shake when the charge explodes, much weaker than an artillery shell. The engine does
+the explosion itself, so this follows the projectile until the fuse is over.
+Called on: level (threaded)
+Params: charge - projectile; end - time of the explosion in ms
+Returns: true if it has shaken, false if the charge was removed before it could explode
+=============
+*/
+back2uo_satchel_quake(charge, end)
+{
+	if(!isdefined(charge)) return false;
+
+	position = charge.origin;
+	while(gettime() < end)
+	{
+		wait 0.05;
+
+		if(isdefined(charge)) position = charge.origin;
+		else if(gettime() < end - 100) return false;
+	}
+
+	// Felt up to 900 units (~23 m), fading towards the edge
+	earthquake(0.35, 0.8, position, 900);
+	return true;
 }
 
 /*
