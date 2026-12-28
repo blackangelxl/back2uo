@@ -15,7 +15,7 @@ Autor Instructions
 ------------------
 
 Mapping & Ideas: 	[LE|Style]Lejack
-Coding & Ideas:         [LE|Style]Wulf
+Coding & Ideas:         -]GCF[-Wulf
 
 
 Map Installation

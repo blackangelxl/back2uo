@@ -12,7 +12,7 @@ INeedGames/INeedBot(s) is credited. Keep this note when adding or replacing file
 
 `mp_dawnville_cl_tdm.wp` is not from MeatBot: `python tools/wpgen.py mp_dawnville_cl --grid 96`
 generated it on the test server (walk nodes only, no jump/mantle/ladder/camp spots).
-Its `_wp_` script still carries the MeatBot credit line of `wp2gsc.py`.
+Its `_wp_` script has no MeatBot credit line (`OWN_WAYPOINTS` in `wp2gsc.py`).
 
 Known problems:
 

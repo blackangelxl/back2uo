@@ -3267,8 +3267,8 @@ LANG_ENGLISH		    "Show Skull Icons:"
 LANG_GERMAN 		    "Totenkopf Icon Anzeige:"
 
 REFERENCE			      BACK2UO_CREDITS
-LANG_ENGLISH		    "This Server is running with ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Created by: -]GCF[-Wulf\nGraphics by: Le-Style\n\n^7Issues on ^3https://back2uo.gcf-team.de ^7!!!"
-LANG_GERMAN 		    "Dieser Server läuft mit dem ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Erstellt von: -]GCF[-Wulf\nGrafiken von: Le-Style\n\n^7Fragen an ^3https://back2uo.gcf-team.de ^7!!!"
+LANG_ENGLISH		    "This Server is running with ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Developed by: -]GCF[-Wulf, [LE|Style]Lejack\nGraphics by: Le-Style\n\n^7Issues on ^3https://back2uo.gcf-team.de ^7!!!"
+LANG_GERMAN 		    "Dieser Server läuft mit dem ^4Back^12^4Uo ^1Mod ^7v.2.1 Rebuild.\n\n^7Entwickelt von: -]GCF[-Wulf, [LE|Style]Lejack\nGrafiken von: Le-Style\n\n^7Fragen an ^3https://back2uo.gcf-team.de ^7!!!"
 
 REFERENCE			      BACK2UO_ACTIONINFO_TITLE
 LANG_ENGLISH		    "^3Game Instructions"

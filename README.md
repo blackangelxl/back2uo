@@ -187,8 +187,9 @@ All options are in [`back2uo/back2uomod.cfg`](back2uo/back2uomod.cfg). Each cvar
 
 ## Credits
 
-- **Creator:** [GCF]Wulf
-- **Assistants:** [LE|Style]Lejack, -]GCF[-Tool
+- **Development:** -]GCF[-Wulf, [LE|Style]Lejack
+- **Assistant:** -]GCF[-Tool
+- **First release:** 2007
 - **Translation:** Tabbycat (Paul Gallagher)
 - Thanks to the -]GCF[- team, the GFM Mod team, the CODW clan for the test server, and all Back2Uo players.
 - In memory of RaZor.

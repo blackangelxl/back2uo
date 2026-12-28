@@ -6,11 +6,11 @@
 site_name: Back2Uo Mod – Dokumentation
 site_description: Alle Funktionen und Einstellungen der Back2Uo Mod für Call of Duty 2
 site_url: https://blackangelxl.github.io/back2uo/
-repo_url: https://github.com/blackangelxl/back2uo
+repo_url: https://back2uo.gcf-team.de
 repo_name: blackangelxl/back2uo
 # Branch of the edit links: set by .github/workflows/docs.yml to the branch being built
 edit_uri: !ENV [DOCS_EDIT_URI, "edit/main/website/docs/"]
-copyright: Back2Uo v2.1 · [GCF]Wulf, [LE|Style]Lejack, -]GCF[-Tool · MIT-Lizenz (ohne Infinity-Ward-Inhalte)
+copyright: Back2Uo v2.1 · © 2007–2026 -]GCF[-Wulf, [LE|Style]Lejack · MIT-Lizenz (ohne Infinity-Ward-Inhalte)
 
 docs_dir: website/docs
 site_dir: site
@@ -82,7 +82,7 @@ plugins:
           build: true
           site_name: Back2Uo Mod – Documentation
           site_description: All features and settings of the Back2Uo mod for Call of Duty 2
-          copyright: Back2Uo v2.1 · [GCF]Wulf, [LE|Style]Lejack, -]GCF[-Tool · MIT license (without Infinity Ward content)
+          copyright: Back2Uo v2.1 · © 2007–2026 -]GCF[-Wulf, [LE|Style]Lejack · MIT license (without Infinity Ward content)
           theme:
             palette:
               - media: "(prefers-color-scheme: light)"

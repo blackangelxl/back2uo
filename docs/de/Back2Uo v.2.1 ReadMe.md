@@ -9,14 +9,14 @@ Gameplays aus CoD United Offensive übernimmt und in CoD 2 einbaut.
 Zum Beispiel das Heads-up-Display, Funktionen, Atmosphäre und viele Effekte.
 
 Dieses ReadMe beschreibt den **v.2.1 Rebuild**. Der Quellcode ist auf GitHub verfügbar:
-<https://github.com/blackangelxl/back2uo>
+<https://back2uo.gcf-team.de>
 
 ## Inhalt
 
 1. Installation
 2. Einstellungen
 3. Bekannte Mod-Bugs
-4. Nutzungsbedingungen
+4. Lizenz
 5. Herstellerangaben
 6. Kontakt
 
@@ -581,37 +581,31 @@ Info:
 - Wegen eines Problems in der CoD 2 Engine wirkt die Waffenstärke manchmal nicht auf
   Geschütze.
 
-## 4.) Nutzungsbedingungen
+## 4.) Lizenz
 
-Die Back2Uo Mod darf auf jedem COD Server genutzt und eingesetzt werden.
-Das Entfernen, Verändern oder Verunstalten der MOD sowie Urheberrechtsverletzungen sind
-verboten. Der Copyright-Hinweis muss sichtbar, vollständig und in der Originalform ohne
-jegliche Änderungen erhalten bleiben.
-Änderungen an Skripten und Funktionen sowie die Anpassung und Erweiterung gewünschter
-Funktionen liegen im Ermessen des Nutzers und erfolgen auf eigenes Risiko. Auch diese
-Änderungen unterliegen weiterhin dem Urheberrecht.
+Copyright (c) 2007-2026 Back2Uo Team (-]GCF[-Wulf, [LE|Style]Lejack)
 
-Änderungen, Add-ons, Bugfixes usw. dürfen ohne ausdrückliche Erlaubnis der unten
-genannten Entwickler nicht weiterverbreitet, weitergegeben oder verteilt werden.
+Back2Uo steht unter der **MIT-Lizenz**: Die Mod darf frei genutzt, verändert und
+weitergegeben werden, solange der Copyright- und Lizenzhinweis erhalten bleibt. Sie wird
+ohne jede Gewährleistung bereitgestellt, die Nutzung erfolgt auf eigenes Risiko. Der
+vollständige Text steht in der Datei `LICENSE`.
 
-Es gibt keine Gewähr oder Garantie für die Kompatibilität mit anderen Mods.
-Die Nutzung der Back2Uo Mod zusammen mit anderen Mods kann zu Datenverlust,
-Fehlern, Performance-Problemen oder Systemabstürzen führen.
-
-Das Back2Uo Team übernimmt keine Haftung oder Verantwortung für Schäden, die durch die
-Installation der Back2Uo Mod entstehen. Die Nutzung der Back2Uo Mod erfolgt auf EIGENES
-Risiko des Betreibers / Nutzers.
+Von Infinity Ward / Activision abgeleitete Skripte und Dateien bleiben Eigentum der
+jeweiligen Inhaber und fallen nicht unter die MIT-Lizenz. Für die Nutzung wird ein legal
+erworbenes Call of Duty 2 benötigt.
 
 ## 5.) Entwickler- und Herstellerangaben
 
-**Der Ersteller:**
+**Entwicklung:**
 
-- [GCF]Wulf
-
-**Die Assistenten:**
-
+- -]GCF[-Wulf
 - [LE|Style]Lejack
+
+**Assistent:**
+
 - -]GCF[-Tool
+
+**Erstes Release:** 2007
 
 **Danke:**
 
@@ -636,7 +630,7 @@ Risiko des Betreibers / Nutzers.
 Bei Problemen mit der Installation, der Einrichtung oder beim Spielen der Back2Uo Mod
 bitte ein Issue auf GitHub eröffnen:
 
-**GitHub:** <https://github.com/blackangelxl/back2uo>
+**GitHub:** <https://back2uo.gcf-team.de>
 
 Wer sich für die Back2Uo Mod interessiert, die Entwickler kennenlernen oder einfach eine
 Runde mit uns spielen möchte… besucht uns einfach auf unserer Gamers Club Formation
