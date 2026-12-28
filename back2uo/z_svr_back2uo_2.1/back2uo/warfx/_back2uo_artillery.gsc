@@ -334,6 +334,8 @@ Called on: level
 Params: flare - script_origin of this strike, its existence keeps the smoke going
 		target - marked position
 		viewerorigin - caller position, moves a mark on a wall clear of the surface
+
+The grenade lands on the highest surface above the mark (roof), never inside a building.
 =============
 */
 back2uo_artillery_flare(flare, target, viewerorigin)
@@ -342,12 +344,12 @@ back2uo_artillery_flare(flare, target, viewerorigin)
 	toviewer = vectornormalize((viewerorigin[0] - target[0], viewerorigin[1] - target[1], 0));
 	above = target + back2uo\_back2uo_cvars::back2uo_vecscale(toviewer, 16) + (0,0,16);
 
-	// Drop from up to 600 units, lower below a roof or ceiling.
-	top = bulletTrace(above, above + (0,0,600), false, undefined);
-	bottom = bulletTrace(above, above - (0,0,10000), false, undefined);
+	// Land like the shells: on the first surface seen from the sky, so never inside a building.
+	ground = back2uo_artillery_landing(above) + (0,0,4);
 
+	// Drop from up to 600 units, lower below the sky.
+	top = bulletTrace(ground + (0,0,4), ground + (0,0,604), false, undefined);
 	start = top["position"] - (0,0,8);
-	ground = bottom["position"] + (0,0,4);
 
 	// 250 units per second, position updated every server frame.
 	steps = int(distance(start, ground) / 12.5) + 1;
@@ -381,6 +383,36 @@ back2uo_artillery_flare(flare, target, viewerorigin)
 	}
 
 	if(isdefined(flare)) flare delete();
+}
+
+/*
+=============
+back2uo_artillery_landing
+
+Traces down from the map ceiling to find the highest surface above (or at) a position,
+e.g. the roof of a building the position is in. Surface "default" is the sky (see
+back2uo_getpositarget): on maps with a lower sky the start can be above it, then the
+trace continues below the hit.
+Params: position - marked position
+Returns: position on the surface
+=============
+*/
+back2uo_artillery_landing(position)
+{
+	// Map bounds are unset during the first seconds of a round.
+	z = position[2] + 2000;
+	if(isdefined(level.back2uo_mapdimo_zMax) && level.back2uo_mapdimo_zMax - 8 > position[2]) z = level.back2uo_mapdimo_zMax - 8;
+
+	bottom = (position[0], position[1], position[2] - 10000);
+	trace = bulletTrace((position[0], position[1], z), bottom, false, undefined);
+
+	// Bounded: skip the sky brushes only.
+	for(i = 0; i < 8 && trace["surfacetype"] == "default" && trace["position"][2] - 16 > position[2]; i++)
+	{
+		trace = bulletTrace(trace["position"] - (0,0,16), bottom, false, undefined);
+	}
+
+	return trace["position"];
 }
 
 /*
