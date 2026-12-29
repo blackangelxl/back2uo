@@ -493,7 +493,7 @@ Callback_PlayerDamage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 		// Helmet save (cvars back2uo_helmpopping and back2uo_helmluck): the first head hit per life can
 		// absorb a lethal hit (see objects\_back2uo_helmpopping.gsc::back2uo_helmpopping_save).
 		if(back2uo_victimhit && game["back2uo_helmpoppping_enable"] && level.back2uo_helmpopping_luck == 1)
-			iDamage = self back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping_save(iDamage, sHitLoc);
+			iDamage = self back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping_save(iDamage, sHitLoc, sMeansOfDeath);
 
 		// Rage mode (back2uo\_back2uo_rage.gsc): less damage while the victim is in a rage.
 		if(back2uo_victimhit) iDamage = self back2uo\_back2uo_rage::back2uo_rage_damage(iDamage);

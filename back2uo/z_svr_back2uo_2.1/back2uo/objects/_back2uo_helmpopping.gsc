@@ -30,18 +30,21 @@ back2uo_helmpopping_off()
 =============
 back2uo_helmpopping
 
-On a head or neck hit, detaches the helmet model and spawns it as a flying script_model
+On a head hit that is not a melee hit, detaches the helmet model and spawns it as a flying script_model
 at head height for the current stance.
 Called on: self = hit player
 Params: damageDir - damage direction vector (flight direction)
 		idamage - damage (unused)
 		hitloc - hit location
 		attacker - attacker (unused)
+		sMeansOfDeath - means of death, a melee hit leaves the helmet on
 =============
 */
-back2uo_helmpopping(damageDir, idamage, hitloc, attacker)
+back2uo_helmpopping(damageDir, idamage, hitloc, attacker, sMeansOfDeath)
 {
 	if(!game["back2uo_helmpoppping_enable"]) return;
+
+	if(isdefined(sMeansOfDeath) && sMeansOfDeath == "MOD_MELEE") return;
 
 	// Helmet already gone
 	if(isdefined(self.back2uo_helmpopped)) return;
@@ -119,16 +122,18 @@ back2uo_helmpopping_save
 Helmet protection: the first head hit per life (while the player still wears a helmet) can absorb
 a lethal hit. With the chance back2uo_helmluck_chance (percent) the damage is capped so the player
 survives with 1 health. Any head hit uses up the helmet (it pops in back2uo_helmpopping), so only the
-first one can save. self.pers["back2uo_helmsave"] is cleared on spawn in back2uo_helmpopping_off.
+first one can save. Melee hits are neither softened nor use up the helmet. self.pers["back2uo_helmsave"] is cleared on spawn in back2uo_helmpopping_off.
 Called on: self = hit player (from the gametype damage callbacks)
 Params: iDamage - damage of the hit
 		sHitLoc - hit location
+		sMeansOfDeath - means of death of the hit
 Returns: the (possibly reduced) damage
 =============
 */
-back2uo_helmpopping_save(iDamage, sHitLoc)
+back2uo_helmpopping_save(iDamage, sHitLoc, sMeansOfDeath)
 {
 	if(!isdefined(sHitLoc) || sHitLoc != "head") return iDamage;
+	if(isdefined(sMeansOfDeath) && sMeansOfDeath == "MOD_MELEE") return iDamage;
 
 	// Helmet already used up in this life, or no helmet at all
 	if(isdefined(self.pers["back2uo_helmsave"])) return iDamage;
