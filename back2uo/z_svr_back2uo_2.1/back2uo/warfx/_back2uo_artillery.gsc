@@ -419,12 +419,12 @@ back2uo_artillery_landing(position)
 =============
 back2uo_artillery_draw
 
-Drops a single artillery shell: a shell model falls from the map ceiling above the
-caller toward a random point around the target, then plays a surface dependent impact
+Drops a single artillery shell: a shell model comes in on a falling arc from the direction
+of the caller (see back2uo_artillery_arcpoint) toward a random point around the target, then plays a surface dependent impact
 effect, explosion sound, screen shake and radius damage credited to the caller.
 Called on: self = player who called the strike (damage attacker)
 Params: binopositarget - target position
-		selftarget_x, selftarget_y - x/y of the shell start point
+		selftarget_x, selftarget_y - caller position when firing, the side the shells come from
 		callerteam - team of the caller when the strike was fired
 		flare - smoke marker entity of the strike, deleted at the impact
 =============
@@ -438,23 +438,30 @@ back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam, f
 	// No player endon here: a running shell must always reach its delete() below,
 	// even if the caller disconnects.
 
-	artillery_zmax = level.back2uo_mapdimo_zMax;
-
-	// Start high above the caller's position.
-	startposition = (selftarget_x, selftarget_y, artillery_zmax);
-
 	// Ground point scattered randomly around the target.
 	endposition = back2uo\tools\_back2uo_vectors::back2uo_calcshellpos(binopositarget);
+
+	// Horizontal direction of flight: from the caller's side to the target, the same for all shells.
+	direction = (binopositarget[0] - selftarget_x, binopositarget[1] - selftarget_y, 0);
+	if(distance(direction, (0,0,0)) < 1) direction = (1, 0, 0);
+	direction = vectornormalize(direction);
+
+	// Start as high as the map ceiling.
+	height = 600;
+	if(isdefined(level.back2uo_mapdimo_zMax) && level.back2uo_mapdimo_zMax - endposition[2] > height) height = level.back2uo_mapdimo_zMax - endposition[2];
+
+	// The arc up to the first surface on it; this is also where the shell hits.
+	path = back2uo_artillery_path(endposition, direction, height);
+	points = path["points"];
+	trace = path["trace"];
+	startposition = points[0];
 
 	// Shell model, nose pointing along the flight path, hidden until the whistle has started.
 	artillery = spawn("script_model", startposition);
 	artillery setModel("xmodel/vehicle_halftrack_rockets_shell_d");
 	artillery.origin = startposition;
-	artillery.angles = vectortoangles(vectornormalize((endposition) - startposition));;
+	artillery.angles = vectortoangles(vectornormalize(points[1] - startposition));
 	artillery hide();
-
-	// Trace along the flight path to get the impact point and surface type.
-	trace = bulletTrace( startposition, endposition, false, undefined );
 
 	// Map the hit surface to one of the level.back2uo_effect["artillery_*"] impact effects.
 	artilleryfx = "dirt";
@@ -497,15 +504,24 @@ back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam, f
 	artillery show();
 
 	// Fall time scales with the flight distance.
-	fall_distance = distance(startposition, trace["position"]);
+	fall_distance = 0;
+	for(i = 1; i < points.size; i++) fall_distance += distance(points[i - 1], points[i]);
 	fall_time = (fall_distance / 1000) / 4;
 
-	// moveto() needs a time above 0 (start point close to or on the ground)
+	// At least 2 server frames
 	if(fall_time < 0.1) fall_time = 0.1;
 
-	artillery moveto(trace["position"], fall_time);
+	// One straight move per piece of the arc, the nose follows it. moveto() needs at least one frame.
+	for(i = 1; i < points.size; i++)
+	{
+		step_time = fall_time * distance(points[i - 1], points[i]) / fall_distance;
+		if(step_time < 0.05) step_time = 0.05;
 
-	wait fall_time;
+		artillery.angles = vectortoangles(vectornormalize(points[i] - points[i - 1]));
+		artillery moveto(points[i], step_time);
+
+		wait step_time;
+	}
 
 	// The first impact ends the smoke marker.
 	if(isdefined(flare)) flare delete();
@@ -525,6 +541,72 @@ back2uo_artillery_draw(binopositarget, selftarget_x, selftarget_y, callerteam, f
 	thread back2uo_artillery_earthquake(trace["position"]);
 
 	artillery delete();
+}
+
+/*
+=============
+back2uo_artillery_arcpoint
+
+A point of the falling half of a shell's flight. The shell covers the ground evenly and falls
+faster and faster: it enters 30 degrees below the horizontal and hits at 60 degrees.
+Params: ground - impact point on flat ground
+		direction - horizontal direction of flight (length 1)
+		height - height of the start above the impact point
+		s - 0 = start, 1 = impact point
+=============
+*/
+back2uo_artillery_arcpoint(ground, direction, height, s)
+{
+	// Ground distance of the arc: 0.87 * height gives the 60 degrees at the impact.
+	back = height * 0.87 * (1 - s);
+	up = height * (1 - s) * (1 + 0.5 * s);
+
+	return ground + (0 - direction[0] * back, 0 - direction[1] * back, up);
+}
+
+/*
+=============
+back2uo_artillery_path
+
+Follows the arc and stops at the first surface, so a shell can hit a roof or a wall on the side of
+the caller but never flies through it. Surface "default" high above the ground is the sky (see
+back2uo_artillery_landing), which the shell passes.
+Params: ground, direction, height - see back2uo_artillery_arcpoint
+Returns: path["points"] - the arc from the start to the impact, path["trace"] - trace of the impact
+=============
+*/
+back2uo_artillery_path(ground, direction, height)
+{
+	pieces = 10;
+	points = [];
+	points[0] = back2uo_artillery_arcpoint(ground, direction, height, 0);
+
+	for(i = 1; i <= pieces; i++)
+	{
+		next = back2uo_artillery_arcpoint(ground, direction, height, i / (pieces * 1.0));
+
+		// The last piece reaches a little into the ground.
+		if(i == pieces) next = next - (0, 0, 16);
+
+		trace = bulletTrace(points[i - 1], next, false, undefined);
+
+		if(trace["fraction"] < 1 && !(trace["surfacetype"] == "default" && trace["position"][2] > ground[2] + 200))
+		{
+			points[i] = trace["position"];
+			break;
+		}
+
+		points[i] = next;
+	}
+
+	// Nothing hit (no ground at the end of the arc): the shell explodes where it is.
+	trace["position"] = points[points.size - 1];
+
+	path = [];
+	path["points"] = points;
+	path["trace"] = trace;
+
+	return path;
 }
 
 /*
