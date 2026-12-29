@@ -23,4 +23,5 @@
 	#include "ui_mp/hud/talkers.menu"
 	#include "ui_mp/hud/infomsg.menu"
 	#include "ui_mp/hud/botdebug.menu"
+	#include "ui_mp/hud/damagedebug.menu"
 }

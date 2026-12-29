@@ -751,7 +751,6 @@ bot_weaponkind(weapon)
 	case "tt30_mp":
 		return "pistol";
 	case "panzerschreck_mp":
-	case "panzerfaust_mp":
 		return "rocket";
 	}
 

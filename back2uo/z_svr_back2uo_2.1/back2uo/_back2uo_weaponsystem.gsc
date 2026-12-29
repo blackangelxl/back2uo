@@ -71,18 +71,12 @@ back2uo_weapon_limitiert()
 		setCvar("scr_allow_panzerschreck", "1");
 		makeCvarServerInfo("scr_allow_panzerschreck", "1");
 
-		// Disabled: Panzerfaust is not used by the mod.
-		//setCvar("scr_allow_panzerfaust", "1");
-		//makeCvarServerInfo("scr_allow_panzerfaust", "1");
 	}
 	else
 	{
 		setCvar("scr_allow_panzerschreck", "0");
 		makeCvarServerInfo("scr_allow_panzerschreck", "0");
 
-		// Disabled: Panzerfaust is not used by the mod.
-		//setCvar("scr_allow_panzerfaust", "0");
-		//makeCvarServerInfo("scr_allow_panzerfaust", "0");
 	}
 
 	// Scoped G43
