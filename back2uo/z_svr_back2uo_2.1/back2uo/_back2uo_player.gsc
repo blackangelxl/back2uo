@@ -152,8 +152,8 @@ back2uo_player_damage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 
 	thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_blood(sHitLoc, iDamage, eAttacker);
 
-	// Development mode: hit details for the attacker.
-	self thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_devinfo(eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc);
+	// Damage debug panel of the development mode.
+	self thread back2uo\tools\_back2uo_damagedebug::back2uo_damagedebug_hit(eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc);
 
 	thread back2uo\hud\_back2uo_healthbar::back2uo_healthbar_glow();
 
@@ -231,6 +231,9 @@ back2uo_player_spawn()
 	back2uo\_back2uo_cvars::back2uo_clear_triggerhud_elements();
 
 	back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping_off();
+
+	// Damage debug panel: lines of this map again, or empty.
+	self back2uo\tools\_back2uo_damagedebug::back2uo_damagedebug_send();
 
 	back2uo\hud\_back2uo_bloodfx::back2uo_clear_bloodfx();
 

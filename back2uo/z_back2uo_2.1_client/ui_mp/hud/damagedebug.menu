@@ -1,0 +1,160 @@
+	// DAMAGE DEBUG PANEL (development mode, right side)
+	// The lines are the client cvars back2uo_ui_dmg0 .. 9 set by _back2uo_damagedebug.gsc while an
+	// server runs with back2uo_development 1: two lines per hit, newest on top; empty otherwise.
+	menuDef
+	{
+		name			"damagedebug"
+		fullScreen		MENU_FALSE
+		visible			MENU_TRUE
+		rect			0 0 0 0 HORIZONTAL_ALIGN_RIGHT VERTICAL_ALIGN_TOP
+
+		itemDef
+		{
+			name			"back2uo_dmg0"
+			type			ITEM_TYPE_TEXT
+			rect			-6 130 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg0"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg1"
+			type			ITEM_TYPE_TEXT
+			rect			-6 142 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg1"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg2"
+			type			ITEM_TYPE_TEXT
+			rect			-6 158 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg2"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg3"
+			type			ITEM_TYPE_TEXT
+			rect			-6 170 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg3"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg4"
+			type			ITEM_TYPE_TEXT
+			rect			-6 186 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg4"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg5"
+			type			ITEM_TYPE_TEXT
+			rect			-6 198 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg5"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg6"
+			type			ITEM_TYPE_TEXT
+			rect			-6 214 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg6"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg7"
+			type			ITEM_TYPE_TEXT
+			rect			-6 226 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg7"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg8"
+			type			ITEM_TYPE_TEXT
+			rect			-6 242 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg8"
+		}
+
+		itemDef
+		{
+			name			"back2uo_dmg9"
+			type			ITEM_TYPE_TEXT
+			rect			-6 254 0 0
+			forecolor		1 1 1 0.95
+			visible			MENU_TRUE
+			textfont		UI_FONT_NORMAL
+			textscale		.2
+			textalign		ITEM_ALIGN_RIGHT
+			textstyle		ITEM_TEXTSTYLE_SHADOWED
+			decoration
+			dvar			"back2uo_ui_dmg9"
+		}
+	}

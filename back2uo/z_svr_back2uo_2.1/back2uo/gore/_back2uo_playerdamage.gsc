@@ -14,7 +14,7 @@ Plays blood splatter once on the bone that matches the hit location.
 Called on: self = damaged player
 Params: sHitLoc - engine hit location string (e.g. "head", "left_arm_lower")
 		iDamage - damage dealt, only used for the event log
-		attacker - attacking entity, only used for the development debug print
+		attacker - attacking entity, only used for the event log
 =============
 */
 back2uo_playerdamage_blood(sHitLoc, iDamage, attacker)
@@ -138,13 +138,6 @@ back2uo_playerdamage_blood(sHitLoc, iDamage, attacker)
 
 	// Only one effect per hit: every effect spawns ground decals, several in one frame cause hitches.
 	playfxontag(level.back2uo_effect["body_bloodsplatter"], self, hitposi);
-
-	// Development mode: print the bone that was hit to the attacker.
-	if (game["back2uo_development_enable"] && isPlayer(attacker))
-	{
-		attacker iprintln("playerdamage_blood:");
-		attacker iprintln(hitposi);
-	}
 }
 
 /*
