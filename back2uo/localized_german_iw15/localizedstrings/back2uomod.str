@@ -339,6 +339,10 @@ REFERENCE           HEALTHPACK_LARGE
 LANG_ENGLISH        "Large -"
 LANG_GERMAN         "Groﬂe -"
 
+REFERENCE           SATCHEL
+LANG_ENGLISH        "Satchel Charge"
+LANG_GERMAN         "Sprengpaket"
+
 ///////////////////
 //-Point System-//
 /////////////////

@@ -38,6 +38,10 @@
 	weapon file cannot change that. The projectile is therefore hidden while it flies (the server does
 	not send hidden entities, so no bounce arrives either) and a model with its own sound goes along.
 
+	Dropped charges: a player who dies with charges left drops one pack (as with the grenades,
+	_back2uo_player.gsc). Any player who walks over it gets one charge, up to the number of his rank,
+	at least one.
+
 	Player fields:
 		back2uo_satchels          charges left in this life
 		back2uo_satchel_got       charges the rank has given in this life, also the thrown ones
@@ -1004,6 +1008,141 @@ back2uo_satchel_deathdrop()
 
 	// Not lit yet (ripcord still in): nothing falls
 	if(isdefined(self.back2uo_satchel_fuse) && self.back2uo_satchel_fuse - gettime() < 5000) self back2uo_satchel_release(origin, (0, 0, 100));
+}
+
+/*
+=============
+back2uo_satchel_drop
+
+Drops one satchel charge for other players when a player dies with charges left. A charge that is
+already burning does not count: it falls as a live one (back2uo_satchel_deathdrop).
+Called on: self = player who has been killed, before "back2uo_life_end"
+Returns: the dropped model, undefined if nothing has been dropped
+=============
+*/
+back2uo_satchel_drop()
+{
+	if(self back2uo_satchel_dropcount() <= 0) return undefined;
+
+	// Find the ground: trace down from a random point up to 30 units beside the player, 50 units up.
+	trace_posi = self.origin + (randomint(30), randomint(30), 50);
+	trace = bulletTrace(trace_posi, trace_posi + (0, 0, -1000), false, undefined);
+
+	model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel(trace["position"]);
+	model setModel("xmodel/b2u_satchel_projectile");
+	model.targetname = "satchel_pickup";
+	model.angles = (0, randomint(360), 0);
+
+	back2uo\_back2uo_cvars::back2uo_logevent("satchel", "drop", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " left=" + self.back2uo_satchels + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(model.origin));
+
+	level thread back2uo_satchel_pickup(model, model.origin);
+	model thread back2uo_satchel_pickup_clear();
+
+	return model;
+}
+
+/*
+=============
+back2uo_satchel_dropcount
+
+Called on: self = player
+Returns: the number of charges the player still carries, without one that is burning
+=============
+*/
+back2uo_satchel_dropcount()
+{
+	if(!isdefined(level.back2uo_satchel_weapon) || !isdefined(self.back2uo_satchels)) return 0;
+
+	count = self.back2uo_satchels;
+
+	// The ripcord is out (see back2uo_satchel_cook)
+	if(isdefined(self.back2uo_satchel_fuse) && self.back2uo_satchel_fuse - gettime() < 5000) count--;
+
+	return count;
+}
+
+/*
+=============
+back2uo_satchel_pickup
+
+The first playing player within 60 units who has room for a charge gets it.
+Called on: level (threaded), ends with the model
+Params: object - the dropped model; origin - its position
+=============
+*/
+back2uo_satchel_pickup(object, origin)
+{
+	while(isdefined(object))
+	{
+		wait 0.1;
+
+		if(!isdefined(object)) break;
+
+		players = getentarray("player", "classname");
+
+		for(i = 0; i < players.size; i++)
+		{
+			other = players[i];
+
+			if(other.sessionstate != "playing" || !isAlive(other)) continue;
+			if(distanceSquared(other.origin, origin) >= 3600 || !other back2uo_satchel_hasroom()) continue;
+
+			other thread back2uo_satchel_add(1);
+
+			back2uo\_back2uo_cvars::back2uo_logevent("satchel", "pickup", back2uo\_back2uo_cvars::back2uo_logplayer(other) + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(origin));
+
+			other back2uo\_back2uo_sounds::back2uo_playsound("weap_ammo_pickup");
+			other iprintln(&"GAME_PICKUP_CLIPONLY_AMMO", &"BACK2UOMOD_SATCHEL");
+
+			object delete();
+
+			return;
+		}
+	}
+}
+
+/*
+=============
+back2uo_satchel_hasroom
+
+A player can carry as many charges as his rank gives, and always at least one.
+Called on: self = player
+Returns: true if one more charge can be picked up
+=============
+*/
+back2uo_satchel_hasroom()
+{
+	// No loadout yet
+	if(!isdefined(self.back2uo_satchels)) return false;
+
+	// The last charge is just being thrown: back2uo_satchel_add would wait, and the next pack would
+	// be taken on top of it.
+	if(self.back2uo_satchels <= 0 && self.back2uo_satchel_active) return false;
+
+	rank = 1;
+	if(isdefined(self.pers["back2uo_ranking"])) rank = self.pers["back2uo_ranking"];
+	if(rank < 1) rank = 1;
+	if(rank > 5) rank = 5;
+
+	limit = level.back2uo_rank_satchels[rank];
+	if(limit < 1) limit = 1;
+
+	return (self.back2uo_satchels < limit);
+}
+
+/*
+=============
+back2uo_satchel_pickup_clear
+
+Deletes a dropped charge after 40 seconds, like a dropped grenade.
+Called on: self = dropped model
+=============
+*/
+back2uo_satchel_pickup_clear()
+{
+	wait 40;
+
+	if(isdefined(self)) self delete();
 }
 
 /*

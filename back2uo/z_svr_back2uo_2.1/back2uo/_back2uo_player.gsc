@@ -152,9 +152,12 @@ back2uo_player_damage(eInflictor, eAttacker, iDamage, iDFlags, sMeansOfDeath, sW
 
 	thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_blood(sHitLoc, iDamage, eAttacker);
 
+	// Development mode: hit details for the attacker.
+	self thread back2uo\gore\_back2uo_playerdamage::back2uo_playerdamage_devinfo(eAttacker, iDamage, sMeansOfDeath, sWeapon, vPoint, vDir, sHitLoc);
+
 	thread back2uo\hud\_back2uo_healthbar::back2uo_healthbar_glow();
 
-	thread back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping(vDir, iDamage, sHitLoc, eAttacker);
+	thread back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping(vDir, iDamage, sHitLoc, eAttacker, sMeansOfDeath);
 }
 
 /*
@@ -173,6 +176,9 @@ back2uo_player_killed(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 {
 	if(!game["back2uo_enable"]) return;
 
+	// Satchel charge dropped by the dead player. Before the life ends: a burning charge is not dropped.
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_drop();
+
 	// End the loops of this life (HUD updates, sprint, ...) before the death handling.
 	back2uo\_back2uo_events::back2uo_event_life_end();
 
@@ -189,7 +195,7 @@ back2uo_player_killed(eInflictor, attacker, iDamage, sMeansOfDeath, sWeapon, vDi
 
 	thread back2uo\hud\_back2uo_healthbar::back2uo_healthbar_update();
 
-	thread back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping(vDir, iDamage, sHitLoc, attacker);
+	thread back2uo\objects\_back2uo_helmpopping::back2uo_helmpopping(vDir, iDamage, sHitLoc, attacker, sMeansOfDeath);
 
 	thread back2uo\_back2uo_sounds::back2uo_hit_taunts(attacker, sHitLoc);
 

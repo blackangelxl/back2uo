@@ -269,6 +269,9 @@ LANG_ENGLISH        "Medium -"
 REFERENCE           HEALTHPACK_LARGE
 LANG_ENGLISH        "Large -"
 
+REFERENCE           SATCHEL
+LANG_ENGLISH        "Satchel Charge"
+
 ///////////////////
 //-Point System-//
 /////////////////
