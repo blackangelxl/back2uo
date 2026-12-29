@@ -35,6 +35,8 @@ Ab Rang 4 gibt es ein Sprengpaket wie in *United Offensive*, die Anzahl je Rang 
 - **Werfen und Zuschlagen:** mit der Feuertaste und der Nahkampftaste. Kochen geht, wenn das auch für die
   Splittergranaten gilt (`back2uo_spezial_grenade_active`) und libcod läuft.
 - Das HUD zeigt Icon und Anzahl, sobald der Rang Pakete gibt (Spawn oder Aufstieg), in einer eigenen Zeile über Fernglas und Granaten.
+- Wer mit Sprengpaketen stirbt, lässt eines fallen. Jeder kann es aufheben, bis zur Anzahl seines Rangs,
+  mindestens aber eines. Es verschwindet nach 40 Sekunden.
 - Nach dem letzten Wurf liegt die Pistole wieder im Platz.
 
 Das funktioniert auf jedem Server gleich, auch ohne libcod. Ohne libcod wird das Paket nur nicht gekocht, sondern

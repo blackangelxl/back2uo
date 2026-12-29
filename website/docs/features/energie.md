@@ -25,7 +25,7 @@ Medipacks verschwinden nach `back2uo_medipacks_hide` Sekunden und werden automat
 
 ### Helm-Popping
 
-Bei einem Kopftreffer **fliegt der Helm weg** (`back2uo_helmpopping`). Mit `back2uo_helmluck` kann
+Bei einem Kopftreffer (außer im Nahkampf) **fliegt der Helm weg** (`back2uo_helmpopping`). Mit `back2uo_helmluck` kann
 der Helm dabei das Leben retten: Ist der erste Kopftreffer eines Lebens tödlich, überlebt der Spieler
 mit der Wahrscheinlichkeit `back2uo_helmluck_chance` mit 1 Lebenspunkt. Danach ist der Helm
 verbraucht.

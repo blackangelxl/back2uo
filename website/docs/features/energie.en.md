@@ -26,7 +26,7 @@ with the “use” key.
 
 ### Helmet popping
 
-On a head hit the **helmet flies off** (`back2uo_helmpopping`). With `back2uo_helmluck` the helmet
+On a head hit (except melee) the **helmet flies off** (`back2uo_helmpopping`). With `back2uo_helmluck` the helmet
 can save your life: if the first head hit of a life is lethal, the player survives with 1 health at
 the chance set in `back2uo_helmluck_chance`. After that the helmet is used up.
 

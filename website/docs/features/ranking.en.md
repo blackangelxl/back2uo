@@ -35,6 +35,8 @@ per rank. It shares the second weapon slot with the pistol.
 - **Throw and melee:** with the fire key and the melee key. It can be cooked if the frag grenades can be cooked
   too (`back2uo_spezial_grenade_active`) and libcod runs.
 - The HUD shows icon and count as soon as the rank gives charges (spawn or promotion), in a row of their own above binoculars and grenades.
+- A player who dies with satchel charges drops one. Anybody can pick it up, up to the number of their rank,
+  but at least one. It disappears after 40 seconds.
 - After the last throw the pistol is back in the slot.
 
 This works the same on every server, also without libcod. Without libcod the charge is only thrown, not cooked.
