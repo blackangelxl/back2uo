@@ -37,6 +37,9 @@
 	Every client plays the metallic bounce sounds of the frag grenade for any grenade projectile, the
 	weapon file cannot change that. The projectile is therefore hidden while it flies (the server does
 	not send hidden entities, so no bounce arrives either) and a model with its own sound goes along.
+	That model is also what one sees of a charge on the ground: the engine picks the angles of a
+	resting projectile itself, so satchel_charge_mp has the (practically) empty projectile model
+	b2u_satchel_none, and the script lays its model flat on the ground (back2uo_satchel_lay).
 
 	Dropped charges: a player who dies with charges left drops one pack (as with the grenades,
 	_back2uo_player.gsc). Any player who walks over it gets one charge, up to the number of his rank,
@@ -837,7 +840,8 @@ back2uo_satchel_fly
 
 Hides the projectile while it flies and shows a model in its place, which plays the dull impact
 sound of the satchel charge. Once the charge lies still, a new projectile takes over: it has no
-bounces to report, so it can be visible (grenade warning, explosion).
+bounces to report, so it can be visible (grenade warning, explosion). The model stays until the
+explosion and lies flat while the charge lies still.
 Called on: level (threaded, must go on after the death of the owner)
 Params: charge - projectile; owner - player who threw it; end - time of the explosion in ms
 =============
@@ -865,6 +869,7 @@ back2uo_satchel_fly(charge, owner, end)
 	pitch = 0;
 	roll = 0;
 	nextsound = 0;
+	resting = false;
 
 	while(gettime() < end - 50)
 	{
@@ -910,12 +915,11 @@ back2uo_satchel_fly(charge, owner, end)
 		still++;
 		if(still == 1)
 		{
-			// Same position as the projectile on the ground
 			model unlink();
-			model linkTo(charge, "", (0, 0, 0), (0, 0, 0));
+			model back2uo_satchel_lay(charge.origin, charge.angles[1]);
 		}
 
-		if(still < 3 || end - gettime() < 200 || !isdefined(owner)) continue;
+		if(resting || still < 3 || end - gettime() < 200 || !isdefined(owner)) continue;
 
 		// spawnGrenade would use up the fuse of a frag grenade the owner is cooking right now.
 		if(!back2uo\_back2uo_libcod::back2uo_libcod_active() || owner back2uo\_back2uo_libcod::back2uo_libcod_getcooktime() != 0) continue;
@@ -923,25 +927,71 @@ back2uo_satchel_fly(charge, owner, end)
 		rest = owner back2uo\_back2uo_libcod::back2uo_libcod_spawngrenade(level.back2uo_satchel_live, charge.origin, (0, 0, 0), (0, 0, 0), (end - gettime()) / 1000.0);
 		if(!isdefined(rest)) continue;
 
+		// From here on the new projectile is followed, in case something pushes it away
 		rest.back2uo_satchel = true;
-		rest.angles = charge.angles;
-		model unlink();
 		charge delete();
-		level thread back2uo_satchel_quake(rest, end);
-
-		// Same place and same look: the model stays until its impact sound has played.
-		while(gettime() < end - 50 && gettime() < nextsound + 800) wait 0.05;
-
-		model delete();
-		return;
+		charge = rest;
+		last = charge.origin;
+		resting = true;
 	}
 
-	// Still in the air, or no new projectile possible: show the old one for the explosion. The client
-	// now catches up on the bounces, but the explosion drowns them out.
+	// The explosion comes from the projectile, so it must be visible now. If it is still the old one,
+	// the client catches up on the bounces, but the explosion drowns them out.
 	if(isdefined(charge)) charge show();
 	model delete();
 
 	level thread back2uo_satchel_quake(charge, end);
+}
+
+/*
+=============
+back2uo_satchel_lay
+
+Lays a satchel model flat on the ground below a point, tilted like the ground. In the air (no ground
+close below) it is only turned flat.
+Called on: self = model b2u_satchel_projectile (not linked)
+Params: origin - where the charge lies; yaw - direction it points to
+=============
+*/
+back2uo_satchel_lay(origin, yaw)
+{
+	normal = (0, 0, 1);
+	position = origin;
+
+	trace = bulletTrace(origin + (0, 0, 8), origin + (0, 0, -16), false, self);
+	if(trace["fraction"] < 1)
+	{
+		normal = trace["normal"];
+		position = trace["position"];
+	}
+
+	// The model is 4.3 units thick, its origin is in the middle
+	self.origin = position + maps\mp\_utility::vectorScale(normal, 2);
+	self.angles = back2uo_satchel_flatangles(normal, yaw);
+}
+
+/*
+=============
+back2uo_satchel_flatangles
+
+The satchel model stands upright at (0, 0, 0): it is thin along its left-right axis. The angles
+returned lay it on its back, the side with the buckles up, i.e. anglesToRight() of them is the normal.
+Params: normal - ground normal, length 1; yaw - direction the pack points to
+Returns: the angles
+=============
+*/
+back2uo_satchel_flatangles(normal, yaw)
+{
+	// The normal in the frame turned by yaw
+	forward = vectorDot(normal, anglestoforward((0, yaw, 0)));
+	left = -1 * vectorDot(normal, anglestoright((0, yaw, 0)));
+	side = distance((forward, 0, normal[2]), (0, 0, 0));
+
+	// vectorToAngles of (x, y, 0) gives atan2(y, x) as yaw
+	pitch = vectortoangles((normal[2], forward, 0))[1];
+	roll = vectortoangles((-1 * left, -1 * side, 0))[1];
+
+	return (pitch, yaw, roll);
 }
 
 /*
@@ -1031,7 +1081,7 @@ back2uo_satchel_drop()
 	model = back2uo\objects\_back2uo_drops::back2uo_drops_spawnmodel(trace["position"]);
 	model setModel("xmodel/b2u_satchel_projectile");
 	model.targetname = "satchel_pickup";
-	model.angles = (0, randomint(360), 0);
+	model back2uo_satchel_lay(trace["position"], randomint(360));
 
 	back2uo\_back2uo_cvars::back2uo_logevent("satchel", "drop", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " left=" + self.back2uo_satchels + " pos=" + back2uo\_back2uo_cvars::back2uo_logvec(model.origin));
 
