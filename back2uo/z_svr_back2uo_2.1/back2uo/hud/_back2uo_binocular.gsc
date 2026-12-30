@@ -255,22 +255,6 @@ back2uo_binocular_distance_draw()
 		}
 	}
 
-	if(!isdefined(self.back2uo_artuseing))
-	{
-		self.back2uo_artuseing = newClientHudElem( self );
-		// Screen center on all aspect ratios (x = 0 equals x = 320 on the 640x480 virtual screen).
-		self.back2uo_artuseing.horzAlign = "center";
-		self.back2uo_artuseing.vertAlign = "top";
-		self.back2uo_artuseing.alignX = "center";
-		self.back2uo_artuseing.alignY = "top";
-		self.back2uo_artuseing.fontScale = 0.8;
-		self.back2uo_artuseing.x = 0;
-		self.back2uo_artuseing.y = 305;
-		self.back2uo_artuseing.sort = 5;
-		self.back2uo_artuseing.alpha = 0;
-		self.back2uo_artuseing.label = (&"BACK2UOMOD_ARTILLERY_USE");
-	}
-
 	// Only for the log: first measured target of this binocular use
 	log_measured = false;
 
@@ -320,16 +304,43 @@ back2uo_binocular_distance_draw()
 			}
 		}
 
-		// Artillery strike ready: show the 'use artillery' hint and icon.
+		// Artillery strike ready: show the 'use artillery' hint and icon. Created here, as firing
+		// removes the hint and a new strike can be granted while the binoculars are still up.
 		if(isdefined(self.back2uo_artillery_go) && self.back2uo_artillery_go == true)
 		{
-			if(isdefined(self.back2uo_artuseing)) self.back2uo_artuseing.alpha = 1;
+			self back2uo_binocular_arthint_create();
 
 			self back2uo\_back2uo_cvars::back2uo_setclientcvar_cached("back2uo_ui_artillery_icon", 1);
 		}
 
 		wait (0.1);
 	}
+}
+
+/*
+=============
+back2uo_binocular_arthint_create
+
+Creates the 'use artillery' hint unless it is there already.
+Called on: self = player
+=============
+*/
+back2uo_binocular_arthint_create()
+{
+	if(isdefined(self.back2uo_artuseing)) return;
+
+	self.back2uo_artuseing = newClientHudElem( self );
+	// Screen center on all aspect ratios (x = 0 equals x = 320 on the 640x480 virtual screen).
+	self.back2uo_artuseing.horzAlign = "center";
+	self.back2uo_artuseing.vertAlign = "top";
+	self.back2uo_artuseing.alignX = "center";
+	self.back2uo_artuseing.alignY = "top";
+	self.back2uo_artuseing.fontScale = 0.8;
+	self.back2uo_artuseing.x = 0;
+	self.back2uo_artuseing.y = 305;
+	self.back2uo_artuseing.sort = 5;
+	self.back2uo_artuseing.alpha = 1;
+	self.back2uo_artuseing.label = (&"BACK2UOMOD_ARTILLERY_USE");
 }
 
 /*
