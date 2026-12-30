@@ -6,13 +6,13 @@ Particle
 
 	spawnFlags			cheapOrgCalc evenDistribution
 
-	count				20
+	count				40
 
 	life				8000
 
 	delay				0 200
 
-	origin			-2000 -2000 0 2000 2000 0
+	origin			-1400 -1400 0 1400 1400 0
 
 	radius				20 200
 

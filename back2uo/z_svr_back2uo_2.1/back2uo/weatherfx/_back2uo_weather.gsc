@@ -347,7 +347,7 @@ Params: art - "rain" or "snow"
         weather_level - intensity 0 - 1
         max_rate - level.back2uo_weatherfx_max (drops per second; snow gets a fifth of it)
 Returns: drops or flakes per second. Rain: 50 (strength 1), 500 (30), 1800 (100).
-         Snow: 20 (strength 1), 60 (30), 200 (100).
+         Snow: 40 (strength 1), 120 (30), 250 (100).
 =============
 */
 back2uo_weather_rate(art, strength, weather_level, max_rate)
@@ -362,9 +362,9 @@ back2uo_weather_rate(art, strength, weather_level, max_rate)
 
 	if(art == "snow")
 	{
-		low = 20;
-		mid = 60;
-		high = 200;
+		low = 40;
+		mid = 120;
+		high = 250;
 		max_rate = max_rate / 5.0;
 	}
 
@@ -420,7 +420,7 @@ back2uo_weather_interval(stage, rate)
 		count = 250;
 		break;
 	default:
-		count = 20;
+		count = 40;
 		break;
 	}
 
