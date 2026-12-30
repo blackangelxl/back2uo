@@ -25,6 +25,9 @@
 		/openscriptmenu -1 b2u_botdebug:<0|1>:<password>
 			bot debug panel for the admin (1) or off (0): while following a test bot as spectator it shows
 			the bot's state, weapons, enemy, path and stuck detection (_back2uo_botdebug.gsc)
+		/openscriptmenu -1 b2u_demo:<0|1>:<password>
+			while recording a demo (1): no feedback messages of these commands for this admin, so they
+			are not in the recording; 0 shows them again. Wrong password messages always show.
 	Handled by back2uo_admin_menuresponse() from maps\mp\gametypes\_menus::onMenuResponse.
 	Results are written to the server log as "B2U;admin;..." (back2uo_logprint 1).
 */
@@ -77,6 +80,7 @@ back2uo_admin_menuresponse(response)
 	case "b2u_botskill": self back2uo_admin_botskill(command["value"]); break;
 	case "b2u_botjoin": self back2uo_admin_botjoin(command["value"]); break;
 	case "b2u_botdebug": self back2uo_admin_botdebug(command["value"]); break;
+	case "b2u_demo": self back2uo_admin_demo(command["value"]); break;
 	}
 
 	return true;
@@ -87,7 +91,7 @@ back2uo_admin_menuresponse(response)
 back2uo_admin_command
 
 Splits an admin command at ":": "<name>:<password>" or "<name>:<value>:<password>"
-(b2u_airplanes, b2u_botattack, b2u_botskill, b2u_botjoin, b2u_botdebug).
+(b2u_airplanes, b2u_botattack, b2u_botskill, b2u_botjoin, b2u_botdebug, b2u_demo).
 The password is the rest of the line, so it may contain ":" itself.
 Params: response - menu response
 Returns: array ["name"], ["value"] ("" for commands without a value), ["password"];
@@ -118,6 +122,7 @@ back2uo_admin_command(response)
 	case "b2u_botskill":
 	case "b2u_botjoin":
 	case "b2u_botdebug":
+	case "b2u_demo":
 		break;
 
 	default:
@@ -128,7 +133,7 @@ back2uo_admin_command(response)
 	i++;
 
 	value = "";
-	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill" || name == "b2u_botjoin" || name == "b2u_botdebug")
+	if(name == "b2u_airplanes" || name == "b2u_botattack" || name == "b2u_botskill" || name == "b2u_botjoin" || name == "b2u_botdebug" || name == "b2u_demo")
 	{
 		for(; i < response.size; i++)
 		{
@@ -181,19 +186,19 @@ back2uo_admin_artillery()
 	if(!game["back2uo_artilleryfx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "artillery", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: artillery is disabled");
+		self back2uo_admin_print("Back2Uo: artillery is disabled");
 		return;
 	}
 
 	if(self.sessionstate != "playing" || !isdefined(self.pers["team"]) || (self.pers["team"] != "allies" && self.pers["team"] != "axis"))
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "artillery", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=notplaying");
-		self iprintln("Back2Uo: artillery only while alive in a team");
+		self back2uo_admin_print("Back2Uo: artillery only while alive in a team");
 		return;
 	}
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "artillery", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=granted");
-	self iprintln("Back2Uo: artillery strike granted (binoculars + Use)");
+	self back2uo_admin_print("Back2Uo: artillery strike granted (binoculars + Use)");
 
 	self thread back2uo\warfx\_back2uo_artillery::back2uo_artilleryfx_control();
 }
@@ -215,35 +220,35 @@ back2uo_admin_airplanes(value)
 	if(!isdefined(count))
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "airplanes", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
-		self iprintln("Back2Uo: airplane count must be 0-6");
+		self back2uo_admin_print("Back2Uo: airplane count must be 0-6");
 		return;
 	}
 
 	if(!game["back2uo_airplanesfx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "airplanes", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: airplanes are disabled");
+		self back2uo_admin_print("Back2Uo: airplanes are disabled");
 		return;
 	}
 
 	if(level.back2uo_airplanedimo_allow == 0)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "airplanes", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=mapsize");
-		self iprintln("Back2Uo: map is too small for airplanes");
+		self back2uo_admin_print("Back2Uo: map is too small for airplanes");
 		return;
 	}
 
 	if(isdefined(level.back2uo_airplanefx_running) && level.back2uo_airplanefx_running)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "airplanes", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=running");
-		self iprintln("Back2Uo: an airplane fly-over is already running");
+		self back2uo_admin_print("Back2Uo: an airplane fly-over is already running");
 		return;
 	}
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "airplanes", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " count=" + count);
 
-	if(count == 0) self iprintln("Back2Uo: airplane fly-over started");
-	else self iprintln("Back2Uo: airplane fly-over started (" + count + " planes)");
+	if(count == 0) self back2uo_admin_print("Back2Uo: airplane fly-over started");
+	else self back2uo_admin_print("Back2Uo: airplane fly-over started (" + count + " planes)");
 
 	if(count == 0) level thread back2uo\warfx\_back2uo_airplane::back2uo_airplanefx_play();
 	else level thread back2uo\warfx\_back2uo_airplane::back2uo_airplanefx_play(count);
@@ -262,12 +267,12 @@ back2uo_admin_mortar()
 	if(!game["back2uo_mortarfx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "mortar", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: mortar is disabled");
+		self back2uo_admin_print("Back2Uo: mortar is disabled");
 		return;
 	}
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "mortar", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=started");
-	self iprintln("Back2Uo: mortar barrage started");
+	self back2uo_admin_print("Back2Uo: mortar barrage started");
 
 	level thread back2uo\warfx\_back2uo_mortar::back2uo_mortarfx_play();
 }
@@ -285,12 +290,12 @@ back2uo_admin_ambtracer()
 	if(!game["back2uo_ambtracerfx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "ambtracer", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: ambient tracers are disabled");
+		self back2uo_admin_print("Back2Uo: ambient tracers are disabled");
 		return;
 	}
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "ambtracer", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=started");
-	self iprintln("Back2Uo: ambient tracers started");
+	self back2uo_admin_print("Back2Uo: ambient tracers started");
 
 	level thread back2uo\warfx\_back2uo_ambtracer::back2uo_ambtracerfx_play();
 }
@@ -308,19 +313,19 @@ back2uo_admin_thunder()
 	if(!game["back2uo_weatherfx_enable"] || !game["back2uo_thunderfx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "thunder", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: thunder is disabled");
+		self back2uo_admin_print("Back2Uo: thunder is disabled");
 		return;
 	}
 
 	if(!isdefined(level.back2uo_playerdimo_xMin) || !isdefined(level.back2uo_playerdimo_yMin) || !isdefined(level.back2uo_mapdimo_zMax))
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "thunder", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=nodimension");
-		self iprintln("Back2Uo: thunder not possible, map dimension unknown");
+		self back2uo_admin_print("Back2Uo: thunder not possible, map dimension unknown");
 		return;
 	}
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "thunder", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=started");
-	self iprintln("Back2Uo: lightning flash started");
+	self back2uo_admin_print("Back2Uo: lightning flash started");
 
 	level thread back2uo\weatherfx\_back2uo_thunder::back2uo_lightningflash();
 }
@@ -342,7 +347,7 @@ back2uo_admin_weather(type)
 	if(!game["back2uo_weatherfx_enable"] || !game["back2uo_" + type + "fx_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=disabled");
-		self iprintln("Back2Uo: " + type + " is disabled");
+		self back2uo_admin_print("Back2Uo: " + type + " is disabled");
 		return;
 	}
 
@@ -354,14 +359,14 @@ back2uo_admin_weather(type)
 		back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(undefined);
 
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=off");
-		self iprintln("Back2Uo: " + type + " off");
+		self back2uo_admin_print("Back2Uo: " + type + " off");
 		return;
 	}
 
 	back2uo\weatherfx\_back2uo_weather::back2uo_weather_force(type);
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "weather", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " type=" + type + " result=on");
-	self iprintln("Back2Uo: " + type + " on");
+	self back2uo_admin_print("Back2Uo: " + type + " on");
 }
 
 /*
@@ -382,14 +387,14 @@ back2uo_admin_botattack(value)
 	if(!isdefined(on) || on > 1)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
-		self iprintln("Back2Uo: bot attack must be 0 or 1");
+		self back2uo_admin_print("Back2Uo: bot attack must be 0 or 1");
 		return;
 	}
 
 	if(!game["back2uo_testbots_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: test bots are disabled");
+		self back2uo_admin_print("Back2Uo: test bots are disabled");
 		return;
 	}
 
@@ -398,8 +403,8 @@ back2uo_admin_botattack(value)
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botattack", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " attack=" + on);
 
-	if(on) self iprintln("Back2Uo: bots attack");
-	else self iprintln("Back2Uo: bots do not attack");
+	if(on) self back2uo_admin_print("Back2Uo: bots attack");
+	else self back2uo_admin_print("Back2Uo: bots do not attack");
 }
 
 /*
@@ -420,14 +425,14 @@ back2uo_admin_botskill(value)
 	if(!isdefined(skill) || skill < 1 || skill > 3)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botskill", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
-		self iprintln("Back2Uo: bot skill must be 1-3");
+		self back2uo_admin_print("Back2Uo: bot skill must be 1-3");
 		return;
 	}
 
 	if(!game["back2uo_testbots_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botskill", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: test bots are disabled");
+		self back2uo_admin_print("Back2Uo: test bots are disabled");
 		return;
 	}
 
@@ -439,7 +444,7 @@ back2uo_admin_botskill(value)
 	names[1] = "easy";
 	names[2] = "normal";
 	names[3] = "hard";
-	self iprintln("Back2Uo: bot skill " + skill + " (" + names[skill] + ")");
+	self back2uo_admin_print("Back2Uo: bot skill " + skill + " (" + names[skill] + ")");
 }
 
 /*
@@ -460,14 +465,14 @@ back2uo_admin_botjoin(value)
 	if(!isdefined(count) || count < 1 || count > 64)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
-		self iprintln("Back2Uo: bot count must be 1-64");
+		self back2uo_admin_print("Back2Uo: bot count must be 1-64");
 		return;
 	}
 
 	if(!game["back2uo_testbots_enable"])
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " result=disabled");
-		self iprintln("Back2Uo: test bots are disabled");
+		self back2uo_admin_print("Back2Uo: test bots are disabled");
 		return;
 	}
 
@@ -475,9 +480,9 @@ back2uo_admin_botjoin(value)
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botjoin", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " count=" + count + " added=" + added);
 
-	if(added == 0) self iprintln("Back2Uo: no bot added, server is full");
-	else if(added < count) self iprintln("Back2Uo: " + added + " of " + count + " bots added, server is full");
-	else self iprintln("Back2Uo: " + added + " bots added");
+	if(added == 0) self back2uo_admin_print("Back2Uo: no bot added, server is full");
+	else if(added < count) self back2uo_admin_print("Back2Uo: " + added + " of " + count + " bots added, server is full");
+	else self back2uo_admin_print("Back2Uo: " + added + " bots added");
 }
 
 /*
@@ -497,7 +502,7 @@ back2uo_admin_botdebug(value)
 	if(!isdefined(on) || on > 1)
 	{
 		back2uo\_back2uo_cvars::back2uo_logevent("admin", "botdebug", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
-		self iprintln("Back2Uo: bot debug must be 0 or 1");
+		self back2uo_admin_print("Back2Uo: bot debug must be 0 or 1");
 		return;
 	}
 
@@ -505,8 +510,51 @@ back2uo_admin_botdebug(value)
 
 	back2uo\_back2uo_cvars::back2uo_logevent("admin", "botdebug", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " on=" + on);
 
-	if(on) self iprintln("Back2Uo: bot debug on, follow a bot as spectator");
-	else self iprintln("Back2Uo: bot debug off");
+	if(on) self back2uo_admin_print("Back2Uo: bot debug on, follow a bot as spectator");
+	else self back2uo_admin_print("Back2Uo: bot debug off");
+}
+
+/*
+=============
+back2uo_admin_demo
+
+Demo recording of the admin on (1) or off (0): while on, back2uo_admin_print shows nothing. The
+server cannot see "record" on a client, so the key that starts the recording sends this command.
+Silent when it works, the answer would be in the recording. Kept in self.pers until the map ends.
+Called on: self = player
+Params: value - "0" or "1"
+=============
+*/
+back2uo_admin_demo(value)
+{
+	on = back2uo_admin_toint(value);
+
+	if(!isdefined(on) || on > 1)
+	{
+		back2uo\_back2uo_cvars::back2uo_logevent("admin", "demo", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " value=" + value + " result=invalid");
+		self iprintln("Back2Uo: demo must be 0 or 1");
+		return;
+	}
+
+	self.pers["back2uo_admin_demo"] = on;
+
+	back2uo\_back2uo_cvars::back2uo_logevent("admin", "demo", back2uo\_back2uo_cvars::back2uo_logplayer(self) + " on=" + on);
+}
+
+/*
+=============
+back2uo_admin_print
+
+Feedback of an admin command, not shown while the admin records a demo (b2u_demo).
+Called on: self = player
+Params: message - text
+=============
+*/
+back2uo_admin_print(message)
+{
+	if(isdefined(self.pers["back2uo_admin_demo"]) && self.pers["back2uo_admin_demo"]) return;
+
+	self iprintln(message);
 }
 
 /*
