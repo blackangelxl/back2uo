@@ -150,6 +150,8 @@ bot_init()
 	self.b2ubot.meleeing = false;
 	self.b2ubot.meleestart = 0;
 	self.b2ubot.nextmelee = 0;
+	self.b2ubot.meleeat = 0;		// gettime() from which the bot may swing, see bot_melee
+	self.b2ubot.meleeseen = -1000;	// last gettime() with an enemy within reach
 	self.b2ubot.aiming = false;
 	self.b2ubot.strafe = 0;
 	self.b2ubot.nextstrafe = 0;
@@ -275,16 +277,19 @@ bot_skill(skilllevel)
 		skill.reaction = 900;		// ms between seeing an enemy and the first shot
 		skill.aimerror = 90;		// aim error in units at 1000 units distance, before it shrinks
 		skill.turnspeed = 12;		// degrees per server frame in combat
+		skill.meleereaction = 700;	// ms between an enemy coming within reach and the swing
 		break;
 	case 3:
 		skill.reaction = 250;
 		skill.aimerror = 30;
 		skill.turnspeed = 35;
+		skill.meleereaction = 250;
 		break;
 	default:
 		skill.reaction = 500;
 		skill.aimerror = 55;
 		skill.turnspeed = 20;
+		skill.meleereaction = 450;
 		break;
 	}
 
@@ -662,12 +667,20 @@ bot_inmeleerange(dist, offaim)
 bot_melee
 
 Presses melee for 100 ms, then releases it until the swing is over (one swing per second).
-Releasing takes effect at once.
+Releasing takes effect at once. Like a player the bot needs a moment before it swings: the
+skill's melee reaction time plus up to 150 ms, counted from the enemy coming within reach.
+It starts again after the enemy was out of reach for more than 300 ms.
 Params: on - true to melee
 =============
 */
 bot_melee(on)
 {
+	if(on)
+	{
+		if(gettime() - self.b2ubot.meleeseen > 300) self.b2ubot.meleeat = gettime() + self.b2ubot.skill.meleereaction + randomint(150);
+		self.b2ubot.meleeseen = gettime();
+	}
+
 	if(self.b2ubot.meleeing)
 	{
 		if(on && gettime() - self.b2ubot.meleestart < 100) return;
@@ -676,7 +689,7 @@ bot_melee(on)
 		self.b2ubot.meleeing = false;
 		self.b2ubot.nextmelee = self.b2ubot.meleestart + 1000;
 	}
-	else if(on && gettime() >= self.b2ubot.nextmelee)
+	else if(on && gettime() >= self.b2ubot.nextmelee && gettime() >= self.b2ubot.meleeat)
 	{
 		self back2uo\_back2uo_libcod::back2uo_libcod_meleeweapon(true);
 		self.b2ubot.meleeing = true;
