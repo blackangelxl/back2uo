@@ -143,6 +143,7 @@ has an inline comment with the allowed values and the default value.
 /openscriptmenu -1 b2u_botskill:<1-3>:<password>      Test bot skill 1 = Easy to 3 = Hard, also for living bots
 /openscriptmenu -1 b2u_botjoin:<count>:<password>     Add <count> test bots (1-64), each to the team with fewer players
 /openscriptmenu -1 b2u_botdebug:<0|1>:<password>      Bot debug panel while spectating a test bot on / off
+/openscriptmenu -1 b2u_demo:<0|1>:<password>          Messages of these commands off (1) / on (0) while recording a demo
 ```
 
 - After 3 wrong passwords the player is locked out of the commands for the current map.

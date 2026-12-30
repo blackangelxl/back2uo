@@ -143,6 +143,7 @@ hat einen Kommentar mit den erlaubten Werten und dem Standardwert.
 /openscriptmenu -1 b2u_botskill:<1-3>:<passwort>      Test-Bot-Skill 1 = Leicht bis 3 = Schwer, auch für lebende Bots
 /openscriptmenu -1 b2u_botjoin:<anzahl>:<passwort>     <anzahl> Test-Bots hinzufügen (1-64), jeder ins Team mit weniger Spielern
 /openscriptmenu -1 b2u_botdebug:<0|1>:<passwort>      Bot-Debug-Anzeige beim Zuschauen eines Test-Bots an / aus
+/openscriptmenu -1 b2u_demo:<0|1>:<passwort>          Meldungen dieser Befehle während einer Demo-Aufnahme aus (1) / an (0)
 ```
 
 - Nach 3 falschen Passwörtern ist der Spieler für die aktuelle Map von den Befehlen gesperrt.
