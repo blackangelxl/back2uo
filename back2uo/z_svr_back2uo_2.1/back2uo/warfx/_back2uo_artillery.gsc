@@ -46,6 +46,9 @@ back2uo_artilleryfx_control()
 	{
 		self thread back2uo_artilleryfx_binowaituse();
 
+		// Binoculars up already: no "binocular_enter" will come, the Use key must work right away.
+		if(isdefined(self.back2uo_bino_up) && self.back2uo_bino_up) self thread back2uo_artilleryfx_binousing();
+
 		self iprintlnbold(&"BACK2UOMOD_ARTILLERY_GO");
 
 		// Nation specific "artillery ready" voice, e.g. "artillery_german_ready".
@@ -326,8 +329,8 @@ back2uo_artilleryfx_play(binopositarget, selftarget_x, selftarget_y, callerteam)
 =============
 back2uo_artillery_flare
 
-Drops a smoke grenade from the sky onto the marked spot (with a smoke trail; it vanishes on impact),
-then keeps the marker smoke and a glowing ember on the spot up until the first shell of the
+After a short moment drops a smoke grenade from the sky onto the marked spot (with a smoke trail).
+It bounces twice and vanishes, then this keeps the marker smoke and a glowing ember on the spot up until the first shell of the
 strike hits (the shell deletes the flare entity). Visible to all players.
 Gives up after 30 seconds if no shell ever arrives (caller left during the strike).
 Called on: level
@@ -346,6 +349,10 @@ back2uo_artillery_flare(flare, target, viewerorigin)
 
 	// Land like the shells: on the first surface seen from the sky, so never inside a building.
 	ground = back2uo_artillery_landing(above) + (0,0,4);
+
+	// A short moment between the call and the marker.
+	wait 1.2;
+	if(!isdefined(flare)) return;
 
 	// Drop from up to 600 units, lower below the sky.
 	top = bulletTrace(ground + (0,0,4), ground + (0,0,604), false, undefined);
@@ -366,6 +373,27 @@ back2uo_artillery_flare(flare, target, viewerorigin)
 		playfx(level.back2uo_effect["artillery_marker_trail"], grenade.origin);
 
 		wait 0.05;
+	}
+
+	// Two bounces, each one a parabola: 72 units in 0.8 seconds, then 24 units in 0.45. The trail
+	// goes on, the small grenade alone is hard to see from a distance.
+	height = 72;
+	frames = 16;
+	for(bounce = 0; bounce < 2 && isdefined(flare); bounce++)
+	{
+		for(i = 1; i <= frames && isdefined(flare); i++)
+		{
+			s = i / (frames * 1.0);
+			grenade.origin = ground + (0, 0, height * 4 * s * (1 - s));
+			grenade.angles = (s * 360, 0, s * 180);
+
+			playfx(level.back2uo_effect["artillery_marker_trail"], grenade.origin);
+
+			wait 0.05;
+		}
+
+		height = height / 3;
+		frames = 9;
 	}
 
 	// Landed: the grenade itself disappears, the smoke and the ember stay.
