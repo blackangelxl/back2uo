@@ -80,6 +80,9 @@ run()
 		back2uo\test\_test_events::run();
 		back2uo\test\_test_pickup::run();
 		back2uo\test\_test_satchel::run();
+		back2uo\test\_test_artillery::run();
+		back2uo\test\_test_helmet::run();
+		back2uo\test\_test_damagedebug::run();
 		back2uo\test\_test_killcamfilter::run();
 		back2uo\test\_test_rage::run();
 		back2uo\test\_test_deathicons::run();

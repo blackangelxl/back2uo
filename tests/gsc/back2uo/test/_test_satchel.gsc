@@ -22,6 +22,9 @@ run()
 		return;
 	}
 
+	test_quake();
+	test_flat();
+
 	bot = undefined;
 	for(t = 0; t < 200 && !isdefined(bot); t++)
 	{
@@ -52,6 +55,7 @@ run()
 	bot test_throw();
 
 	if(isAlive(bot)) bot test_rankup();
+	if(isAlive(bot)) bot test_drop();
 
 	if(isAlive(bot))
 	{
@@ -60,6 +64,57 @@ run()
 	}
 
 	level.back2uo_testbots_attack = attack;
+}
+
+/*
+=============
+test_flat
+
+A lying pack has its thin axis (left-right) along the ground normal, on flat ground and on slopes.
+=============
+*/
+test_flat()
+{
+	normals = [];
+	normals[0] = (0, 0, 1);
+	normals[1] = vectorNormalize((0.5, 0, 1));
+	normals[2] = vectorNormalize((-0.3, 0.6, 1));
+
+	for(i = 0; i < normals.size; i++)
+	{
+		for(yaw = 0; yaw < 360; yaw += 135)
+		{
+			angles = back2uo\objects\_back2uo_satchel::back2uo_satchel_flatangles(normals[i], yaw);
+			back2uo\test\_assert::assert_true("flat on slope " + i + ", yaw " + yaw, distance(anglestoright(angles), normals[i]) < 0.01);
+		}
+	}
+}
+
+/*
+=============
+test_quake
+
+The screen shake comes at the end of the fuse, not for a charge that is removed before.
+The shake itself can only be seen on a game client. A script_origin stands in for the projectile.
+=============
+*/
+test_quake()
+{
+	charge = spawn("script_origin", (0, 0, 0));
+	start = gettime();
+	shaken = back2uo\objects\_back2uo_satchel::back2uo_satchel_quake(charge, start + 500);
+	back2uo\test\_assert::assert_eq("shake when the fuse is over", shaken, true);
+	back2uo\test\_assert::assert_eq("shake not before the end of the fuse", (gettime() - start >= 500), true);
+
+	charge thread test_quake_remove();
+	shaken = back2uo\objects\_back2uo_satchel::back2uo_satchel_quake(charge, gettime() + 1000);
+	back2uo\test\_assert::assert_eq("no shake for a removed charge", shaken, false);
+}
+
+test_quake_remove()
+{
+	wait 0.2;
+	self delete();
 }
 
 /*
@@ -91,6 +146,51 @@ test_rankup()
 	self back2uo\objects\_back2uo_satchel::back2uo_satchel_rankup(5);
 	wait 0.2;
 	back2uo\test\_assert::assert_eq("same rank again gives nothing", self.back2uo_satchels, 3);
+
+	level.back2uo_rank_satchels = saved;
+}
+
+/*
+=============
+test_drop
+
+A dropped charge: a burning one does not count, a player with room picks it up, a full one does not.
+Called on: self = test bot
+=============
+*/
+test_drop()
+{
+	saved = level.back2uo_rank_satchels;
+	for(i = 1; i <= 5; i++) level.back2uo_rank_satchels[i] = 1;
+
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(2);
+	back2uo\test\_assert::assert_eq("drop count", self back2uo\objects\_back2uo_satchel::back2uo_satchel_dropcount(), 2);
+	self.back2uo_satchel_fuse = gettime() + 3000;
+	back2uo\test\_assert::assert_eq("burning charge is not dropped", self back2uo\objects\_back2uo_satchel::back2uo_satchel_dropcount(), 1);
+	self.back2uo_satchel_fuse = undefined;
+
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(0);
+	pack = self back2uo\objects\_back2uo_satchel::back2uo_satchel_drop();
+	back2uo\test\_assert::assert_true("nothing dropped without a charge", !isdefined(pack));
+
+	// A bot with a charge drops it, then is left without one and picks it up
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(1);
+	pack = self back2uo\objects\_back2uo_satchel::back2uo_satchel_drop();
+	back2uo\test\_assert::assert_true("charge dropped", isdefined(pack));
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(0);
+	wait 0.25;
+
+	// Another bot may have been faster, or this one has moved away
+	if(self.back2uo_satchels == 1) back2uo\test\_assert::assert_true("picked up charge is gone", !isdefined(pack));
+	else back2uo\test\_assert::skip("satchel pickup", "bot moved away or another one was faster");
+
+	if(isdefined(pack)) pack delete();
+
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(1);
+	back2uo\test\_assert::assert_eq("no room with the charges of the rank", self back2uo\objects\_back2uo_satchel::back2uo_satchel_hasroom(), false);
+	self back2uo\objects\_back2uo_satchel::back2uo_satchel_give(0);
+	wait 0.1;
+	back2uo\test\_assert::assert_eq("room without a charge", self back2uo\objects\_back2uo_satchel::back2uo_satchel_hasroom(), true);
 
 	level.back2uo_rank_satchels = saved;
 }
@@ -248,7 +348,7 @@ test_flying()
 
 	for(i = 0; i < models.size; i++)
 	{
-		if(isdefined(models[i].model) && models[i].model == "xmodel/b2u_satchel_projectile") count++;
+		if(isdefined(models[i].model) && models[i].model == "xmodel/b2u_satchel_projectile" && (!isdefined(models[i].targetname) || models[i].targetname != "satchel_pickup")) count++;
 	}
 
 	return count;

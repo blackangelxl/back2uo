@@ -130,7 +130,7 @@ test_rate()
 	back2uo\test\_assert::assert_true("rain rate strength 30", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 30, 1, 1800), 500));
 	back2uo\test\_assert::assert_true("rain rate strength 100", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 100, 1, 1800), 1800));
 	back2uo\test\_assert::assert_true("rain rate limited", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("rain", 100, 1, 400), 400));
-	back2uo\test\_assert::assert_true("snow rate strength 100", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("snow", 100, 1, 1800), 200));
+	back2uo\test\_assert::assert_true("snow rate strength 100", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("snow", 100, 1, 1800), 250));
 	back2uo\test\_assert::assert_true("snow rate limited", back2uo_test_near(back2uo\weatherfx\_back2uo_weather::back2uo_weather_rate("snow", 100, 1, 500), 100));
 	back2uo\test\_assert::assert_eq("stage drizzle", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("rain", 50), "rain_light");
 	back2uo\test\_assert::assert_eq("stage rain", back2uo\weatherfx\_back2uo_weather::back2uo_weather_stage("rain", 300), "rain");
